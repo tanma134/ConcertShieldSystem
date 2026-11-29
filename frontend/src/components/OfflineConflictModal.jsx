@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import checkinApi from "../api/checkinApi";
+import offlineCheckinDb from "../utils/offlineCheckinDb";
 import "./OfflineConflictModal.css";
 
 export default function OfflineConflictModal({
@@ -12,30 +13,77 @@ export default function OfflineConflictModal({
   const navigate = useNavigate();
   const [conflicts, setConflicts] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [scopeFilter, setScopeFilter] = useState("CURRENT"); // "CURRENT" or "ALL"
+  const [statusFilter, setStatusFilter] = useState("ALL"); // "ALL", "PENDING", "RESOLVED"
 
-  const fetchConflicts = async () => {
+  const fetchConflicts = useCallback(async () => {
     try {
       setLoading(true);
+      setErrorMessage("");
+
       const params = {};
-      if (eventId && Number(eventId) > 0) {
+      if (scopeFilter === "CURRENT" && eventId && Number(eventId) > 0) {
         params.eventId = Number(eventId);
       }
-      const res = await checkinApi.getOfflineConflicts(params);
-      if (res?.data?.data) {
-        setConflicts(res.data.data);
+      if (statusFilter && statusFilter !== "ALL") {
+        params.status = statusFilter;
       }
+
+      let serverList = [];
+      let serverError = false;
+
+      // 1. Fetch from server API
+      try {
+        const res = await checkinApi.getOfflineConflicts(params);
+        const raw = res?.data?.data ?? res?.data;
+        if (Array.isArray(raw)) {
+          serverList = raw;
+        } else if (raw && Array.isArray(raw.conflicts)) {
+          serverList = raw.conflicts;
+        }
+      } catch (err) {
+        console.warn("Server offline conflicts fetch failed (checking offline local queue):", err);
+        serverError = true;
+      }
+
+      // 2. Fetch local offline duplicate conflicts from device IndexedDB
+      let localList = [];
+      try {
+        const targetEventId = scopeFilter === "CURRENT" && eventId ? Number(eventId) : null;
+        localList = await offlineCheckinDb.getOfflineConflicts(targetEventId);
+      } catch (dbErr) {
+        console.warn("Could not load local offline conflicts from IndexedDB:", dbErr);
+      }
+
+      // 3. Merge server and local duplicate conflicts
+      const existingIds = new Set(serverList.map((c) => String(c.conflictId)));
+      const merged = [...serverList];
+      for (const loc of localList) {
+        if (!existingIds.has(String(loc.conflictId))) {
+          merged.unshift(loc);
+        }
+      }
+
+      // If filtered by CURRENT event and nothing found, notify if server had an error
+      if (serverError && merged.length === 0) {
+        setErrorMessage("Could not connect to server and no local offline conflicts found. Click Refresh to retry.");
+      }
+
+      setConflicts(merged);
     } catch (err) {
       console.error("Failed to load offline conflicts:", err);
+      setErrorMessage(err.response?.data?.message || err.message || "Failed to load conflicts.");
     } finally {
       setLoading(false);
     }
-  };
+  }, [eventId, scopeFilter, statusFilter]);
 
   useEffect(() => {
     if (isOpen) {
       fetchConflicts();
     }
-  }, [isOpen, eventId]);
+  }, [isOpen, fetchConflicts]);
 
   if (!isOpen) return null;
 
@@ -60,7 +108,7 @@ export default function OfflineConflictModal({
             <div>
               <h3>Online / Offline Sync Duplicate Ticket Conflicts</h3>
               <p>
-                Information on tickets duplicated due to online and offline scan synchronization conflicts.
+                Review tickets flagged for duplicate check-in between online and offline operations.
               </p>
             </div>
           </div>
@@ -69,15 +117,83 @@ export default function OfflineConflictModal({
               {conflicts.length} Conflict(s)
             </span>
             <button className="btn-close-modal" onClick={onClose} title="Close">
-              Close
+              &times;
             </button>
           </div>
         </header>
 
-        <div className="conflict-toolbar" style={{ justifyContent: "space-between" }}>
-          <div style={{ fontSize: "13px", color: "#cbd5e1", fontWeight: 600 }}>
-            Showing all detected online/offline duplicate ticket records ({conflicts.length})
+        {/* Filter Controls Toolbar */}
+        <div className="conflict-toolbar" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: "10px" }}>
+          <div style={{ display: "flex", gap: "12px", alignItems: "center", flexWrap: "wrap" }}>
+            {/* Event Scope Filter */}
+            <div style={{ display: "flex", gap: "4px", background: "#f1f5f9", padding: "3px", borderRadius: "8px" }}>
+              <button
+                type="button"
+                style={{
+                  border: "none",
+                  padding: "5px 12px",
+                  borderRadius: "6px",
+                  fontSize: "12px",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                  background: scopeFilter === "CURRENT" ? "#3b82f6" : "transparent",
+                  color: scopeFilter === "CURRENT" ? "#ffffff" : "#475569",
+                }}
+                onClick={() => setScopeFilter("CURRENT")}
+              >
+                {eventId ? `Event #${eventId}` : "Current Event"}
+              </button>
+              <button
+                type="button"
+                style={{
+                  border: "none",
+                  padding: "5px 12px",
+                  borderRadius: "6px",
+                  fontSize: "12px",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                  background: scopeFilter === "ALL" ? "#3b82f6" : "transparent",
+                  color: scopeFilter === "ALL" ? "#ffffff" : "#475569",
+                }}
+                onClick={() => setScopeFilter("ALL")}
+              >
+                All Events
+              </button>
+            </div>
+
+            {/* Status Filter */}
+            <div style={{ display: "flex", gap: "4px", background: "#f1f5f9", padding: "3px", borderRadius: "8px" }}>
+              {[
+                { id: "ALL", label: "All Status" },
+                { id: "PENDING", label: "Pending" },
+                { id: "RESOLVED", label: "Resolved" },
+              ].map((st) => (
+                <button
+                  key={st.id}
+                  type="button"
+                  style={{
+                    border: "none",
+                    padding: "5px 10px",
+                    borderRadius: "6px",
+                    fontSize: "12px",
+                    fontWeight: 600,
+                    cursor: "pointer",
+                    background: statusFilter === st.id ? "#ffffff" : "transparent",
+                    color: statusFilter === st.id ? "#0f172a" : "#64748b",
+                    boxShadow: statusFilter === st.id ? "0 1px 3px rgba(0,0,0,0.1)" : "none",
+                  }}
+                  onClick={() => setStatusFilter(st.id)}
+                >
+                  {st.label}
+                </button>
+              ))}
+            </div>
+
+            <div style={{ fontSize: "13px", color: "#334155", fontWeight: 600 }}>
+              Showing {conflicts.length} conflict record(s)
+            </div>
           </div>
+
           <div style={{ display: "flex", gap: "8px" }}>
             <button
               type="button"
@@ -108,38 +224,92 @@ export default function OfflineConflictModal({
           </div>
         </div>
 
+        {errorMessage && (
+          <div style={{ background: "#fef2f2", color: "#991b1b", padding: "10px 20px", fontSize: "13px", borderBottom: "1px solid #fecaca", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <span>{errorMessage}</span>
+            <button
+              type="button"
+              onClick={fetchConflicts}
+              style={{ background: "#dc2626", color: "#fff", border: "none", borderRadius: "4px", padding: "3px 10px", fontSize: "12px", cursor: "pointer" }}
+            >
+              Retry
+            </button>
+          </div>
+        )}
+
         <div className="conflict-list-body">
           {loading && conflicts.length === 0 ? (
             <div className="conflict-empty-state">
               <span className="app-loading-spinner" role="status" aria-label="Loading" />
+              <p style={{ marginTop: "12px", color: "#64748b" }}>Loading duplicate ticket conflicts...</p>
             </div>
           ) : conflicts.length === 0 ? (
             <div className="conflict-empty-state">
               <h4>No Online / Offline Duplicate Ticket Conflicts Found</h4>
-              <p>All synchronized check-in records are consistent with no duplicate collisions.</p>
+              <p style={{ color: "#64748b", maxWidth: "480px", margin: "8px auto" }}>
+                {scopeFilter === "CURRENT" && eventId
+                  ? `No duplicate ticket conflicts recorded for Event #${eventId}. You can switch to 'All Events' above to see conflicts across other events.`
+                  : "All synchronized check-in records are consistent with no duplicate collisions."}
+              </p>
+              {scopeFilter === "CURRENT" && (
+                <button
+                  type="button"
+                  onClick={() => setScopeFilter("ALL")}
+                  style={{
+                    marginTop: "12px",
+                    background: "#e2e8f0",
+                    border: "none",
+                    borderRadius: "6px",
+                    padding: "8px 16px",
+                    fontSize: "13px",
+                    fontWeight: 700,
+                    color: "#334155",
+                    cursor: "pointer",
+                  }}
+                >
+                  View Conflicts Across All Events
+                </button>
+              )}
             </div>
           ) : (
             conflicts.map((c) => (
               <div
                 key={c.conflictId}
-                className="conflict-card pending"
+                className={`conflict-card ${c.status === "RESOLVED" ? "resolved" : "pending"}`}
               >
                 <div className="conflict-card-header">
                   <div className="conflict-meta">
-                    <span className="conflict-id">Conflict ID: {c.conflictId}</span>
-                    <span className="attendee-name" style={{ color: "#f8fafc", fontWeight: 700 }}>
+                    <span className="conflict-id">ID: {c.conflictId}</span>
+                    <span className="attendee-name" style={{ color: "#0f172a", fontWeight: 700, fontSize: "15px" }}>
                       {c.attendeeName || "Attendee"}
                     </span>
                     {c.zoneName && <span className="zone-tag">{c.zoneName}</span>}
+                    {c.ticketCode && (
+                      <span style={{ fontSize: "12px", color: "#64748b", fontFamily: "monospace" }}>
+                        Ticket: {c.ticketCode}
+                      </span>
+                    )}
                     {c.seatNumber && (
-                      <span style={{ fontSize: "12px", color: "#94a3b8" }}>
+                      <span style={{ fontSize: "12px", color: "#64748b" }}>
                         Seat: {c.seatNumber}
                       </span>
                     )}
+                    {c.eventId && (
+                      <span style={{ fontSize: "11px", background: "#f1f5f9", padding: "2px 6px", borderRadius: "4px", color: "#475569" }}>
+                        Event #{c.eventId}
+                      </span>
+                    )}
                   </div>
-                  <span className="status-pill pending">
-                    Online / Offline Duplicate Conflict
-                  </span>
+                  <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
+                    {c.isLocalOffline && (
+                      <span style={{ fontSize: "11px", fontWeight: 700, background: "#fef3c7", color: "#b45309", padding: "4px 8px", borderRadius: "999px", border: "1px solid #fde68a" }}>
+                        Local Offline (Pending Sync)
+                      </span>
+                    )}
+                    <span className={`status-pill ${c.status === "RESOLVED" ? "resolved" : "pending"}`}>
+                      {c.status === "RESOLVED" ? "Resolved" : "Online / Offline Duplicate Conflict"}
+                    </span>
+                  </div>
                 </div>
 
                 <div className="conflict-reason-banner">
@@ -224,7 +394,7 @@ export default function OfflineConflictModal({
                       padding: "12px 14px",
                     }}
                   >
-                    <span style={{ fontSize: "0.85rem", color: "#fde68a" }}>
+                    <span style={{ fontSize: "0.85rem", color: "#92400e", fontWeight: 600 }}>
                       Submit an incident report for this duplicate ticket conflict:
                     </span>
                     <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
