@@ -1,0 +1,38 @@
+-- Minimal branch upgrade from develop 55e57b5. Run with psql, not pgAdmin Query Tool.
+-- Does not recreate the five legacy/admin/check-in tables.
+-- Each database has a separate transaction; rerun after resolving any error.
+\set ON_ERROR_STOP on
+
+\connect event_db
+BEGIN;
+SET LOCAL lock_timeout = '5s';
+CREATE TABLE IF NOT EXISTS public.ticket_inventory_releases (
+    release_key varchar(100) PRIMARY KEY,
+    event_id integer NOT NULL,
+    ticket_type_id integer NOT NULL,
+    quantity integer NOT NULL CHECK (quantity > 0)
+);
+COMMIT;
+
+\connect ticket_db
+BEGIN;
+SET LOCAL lock_timeout = '5s';
+ALTER TABLE public.orders
+    ADD COLUMN IF NOT EXISTS refund_policy_json jsonb,
+    ADD COLUMN IF NOT EXISTS refund_state varchar(30) NOT NULL DEFAULT 'None';
+ALTER TABLE public.ticket_return_requests
+    ADD COLUMN IF NOT EXISTS proof_url text,
+    ADD COLUMN IF NOT EXISTS execution_mode varchar(30) NOT NULL DEFAULT 'Manual',
+    ADD COLUMN IF NOT EXISTS payout_claimed_by integer,
+    ADD COLUMN IF NOT EXISTS payout_claimed_at timestamptz,
+    ADD COLUMN IF NOT EXISTS bank_verification_json jsonb;
+COMMIT;
+
+\connect payment_db
+BEGIN;
+SET LOCAL lock_timeout = '5s';
+ALTER TABLE public.payment_refunds
+    ADD COLUMN IF NOT EXISTS operation_key varchar(100);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_payment_refunds_operation_key
+    ON public.payment_refunds(operation_key);
+COMMIT;

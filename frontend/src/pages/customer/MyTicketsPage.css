@@ -442,6 +442,12 @@
   color: #be123c;
 }
 
+.mt-return-badge.status-refundinforequired {
+  border-color: #fed7aa;
+  background: #fff7ed;
+  color: #c2410c;
+}
+
 .mt-return-amount {
   font-weight: 700;
   color: #2a2438;

@@ -65,6 +65,8 @@ public partial class PaymentDbContext : DbContext
 
             entity.HasIndex(e => e.ReturnRequestId, "uq_payment_refunds_return_request").IsUnique();
             entity.HasIndex(e => e.OrderId, "ix_payment_refunds_order_id");
+            entity.HasIndex(e => e.OperationKey, "uq_payment_refunds_operation_key").IsUnique();
+            entity.Property(e => e.OperationKey).HasMaxLength(100).HasColumnName("operation_key");
 
             entity.Property(e => e.PaymentRefundId)
                 .UseIdentityAlwaysColumn()

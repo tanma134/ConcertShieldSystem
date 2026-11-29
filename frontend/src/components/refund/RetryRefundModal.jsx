@@ -120,13 +120,7 @@ export default function RetryRefundModal({
               >
                 Retry Immediately
               </button>
-              <button
-                type="button"
-                className={`rf-strategy-btn ${strategy === "Scheduled" ? "active" : ""}`}
-                onClick={() => setStrategy("Scheduled")}
-              >
-                Schedule Retry
-              </button>
+
             </div>
           </div>
 

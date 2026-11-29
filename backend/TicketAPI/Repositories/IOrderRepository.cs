@@ -1,9 +1,12 @@
-﻿using TicketAPI.Models;
+using TicketAPI.Models;
 
 namespace TicketAPI.Repositories
 {
     public interface IOrderRepository
     {
+        Task<List<int>> GetBookedSeatIdsAsync(int eventId);
+        Task ReloadOrderAsync(Order order);
+        Task<bool> HasCancellationAsync(int eventId);
         Task AddCompleteOrderAsync(Order order);
 
         Task<Order> GetOrderByOrderId(int id);

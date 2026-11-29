@@ -19,6 +19,14 @@ namespace PaymentAPI.Tests
 {
     public class RefundServiceTests
     {
+        // Return an eligible legacy cancellation without making network requests.
+        private sealed class EligibleCancellationHandler : HttpMessageHandler
+        {
+            protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+                => Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.OK)
+                { Content = new StringContent("{\"eligible\":true}", System.Text.Encoding.UTF8, "application/json") });
+        }
+
         private PaymentDbContext CreateInMemoryDbContext()
         {
             var options = new DbContextOptionsBuilder<PaymentDbContext>()
@@ -32,6 +40,7 @@ namespace PaymentAPI.Tests
             var db = CreateInMemoryDbContext();
             var paymentsMock = new Mock<IPaymentTransactionRepository>();
             var httpFactoryMock = new Mock<IHttpClientFactory>();
+            httpFactoryMock.Setup(f => f.CreateClient("RefundTicket")).Returns(() => new HttpClient(new EligibleCancellationHandler()) { BaseAddress = new Uri("https://localhost/") });
             var vnPayOptions = Options.Create(new VnPayConfig
             {
                 TmnCode = "TEST",
@@ -88,7 +97,8 @@ namespace PaymentAPI.Tests
             var saved = await db.PaymentRefunds.FirstOrDefaultAsync(r => r.ReturnRequestId == 55);
             Assert.NotNull(saved);
             Assert.Equal("Refunded", saved.Status);
-            Assert.Equal("Matched", saved.ReconciliationStatus);
+            Assert.Equal("Simulated", saved.ReconciliationStatus);
+            Assert.Equal(0, saved.GatewayAmount);
         }
 
         [Fact]
@@ -117,6 +127,7 @@ namespace PaymentAPI.Tests
 
             var request = new ProcessRefundRequestDto
             {
+                OperationKey = Guid.NewGuid().ToString("N"),
                 OrderId = 202,
                 Amount = 300000, // Max refundable is 200,000
                 RefundType = "Partial",
@@ -145,6 +156,7 @@ namespace PaymentAPI.Tests
 
             var request = new ProcessRefundRequestDto
             {
+                OperationKey = Guid.NewGuid().ToString("N"),
                 OrderId = 303,
                 Amount = 250000,
                 RefundType = "Full",

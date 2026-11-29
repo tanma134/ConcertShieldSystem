@@ -488,6 +488,7 @@ namespace EventAPI.Controllers
         public async Task<IActionResult> ReleaseReturnedTicket(
             int eventId, int ticketTypeId,
             [FromQuery] int quantity,
+            [FromQuery] string? releaseKey,
             [FromHeader(Name = "X-Internal-Api-Key")] string apiKey,
             [FromServices] IConfiguration configuration)
         {
@@ -496,7 +497,9 @@ namespace EventAPI.Controllers
                 return Unauthorized(new { success = false, message = "Invalid service credentials." });
             if (quantity <= 0) return BadRequest(new { success = false, message = "Quantity must be positive." });
 
-            var released = await _eventService.ReleaseReturnedTicketAsync(eventId, ticketTypeId, quantity);
+            if (string.IsNullOrWhiteSpace(releaseKey) || releaseKey.Length > 100 || quantity != 1)
+                return BadRequest(new { success = false, message = "A stable ticket release key and quantity one are required." });
+            var released = await _eventService.ReleaseReturnedTicketOnceAsync(eventId, ticketTypeId, quantity, releaseKey);
             return released
                 ? Ok(new { success = true, message = "Returned ticket released back to inventory." })
                 : NotFound(new { success = false, message = "Event ticket type not found." });

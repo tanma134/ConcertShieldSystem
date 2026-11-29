@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import ticketApi from "../../api/ticketApi";
+import RefundInformationModal from "../../components/refund/RefundInformationModal";
 import ticketReturnApi from "../../api/ticketReturnApi";
 import { REFUND_REQUEST_SUCCESS_MESSAGE } from "../../utils/refundPolicy";
 import { useToast } from "../../components/ToastProvider";
@@ -104,7 +105,12 @@ function getStatusLabel(category, ticket) {
 
     return ticket.status || ticket.orderStatus || "Processing";
   }
-  if (category === "cancelled") return "Refunded";
+  if (category === "cancelled") {
+    if (ticket.latestReturn?.isSimulation) return "Simulated - no money transferred";
+    if (ticket.latestReturn?.status === "Refunded") return "Refunded";
+    if (normalize(ticket.status) === "returned") return "Returned - awaiting refund";
+    return "Ticket cancelled";
+  }
   if (category === "restricted") return "Blocked";
 
   return ticket.status || ticket.orderStatus || "Status unavailable";
@@ -166,6 +172,12 @@ export default function MyTicketsPage() {
   const toast = useToast();
   const [tickets, setTickets] = useState([]);
   const [restrictions, setRestrictions] = useState([]);
+  const [restrictionTime, setRestrictionTime] = useState(() => Date.now());
+  // Refresh expiry decisions without reading an impure clock during rendering.
+  useEffect(() => {
+    const timer = setInterval(() => setRestrictionTime(Date.now()), 30_000);
+    return () => clearInterval(timer);
+  }, []);
   const [activeTab, setActiveTab] = useState("all");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
@@ -183,6 +195,7 @@ export default function MyTicketsPage() {
   const [bankName, setBankName] = useState("");
   const [submittingBatch, setSubmittingBatch] = useState(false);
   const [batchTouched, setBatchTouched] = useState({});
+  const [correctionRequest, setCorrectionRequest] = useState(null);
   const [cancellingReturnId, setCancellingReturnId] = useState(null);
 
   const handleOpenBatchModal = (order) => {
@@ -277,15 +290,19 @@ export default function MyTicketsPage() {
       const accNum = bankAccountNumber.trim();
       const bName = bankName.trim();
 
-      await Promise.all(
+      const outcomes = await Promise.allSettled(
         selectedTicketIds.map((ticketId) =>
           ticketReturnApi.submit(ticketId, fullReason, holderName, accNum, bName, proofUrl)
         )
       );
 
-      toast.success(`${REFUND_REQUEST_SUCCESS_MESSAGE} (${selectedTicketIds.length} ticket(s).)`);
+      const succeeded = outcomes.filter(result => result.status === "fulfilled").length;
+      const failures = outcomes.flatMap((result, index) => result.status === "rejected" ? [`Ticket #${selectedTicketIds[index]}: ${result.reason?.response?.data?.message || "Submission failed"}`] : []);
+      if (succeeded) toast.success(`${REFUND_REQUEST_SUCCESS_MESSAGE} (${succeeded} ticket(s).)`);
+      if (failures.length) toast.error(failures.join("; "));
+      setSelectedTicketIds([]);
       setBatchModalOpen(false);
-      window.location.reload();
+      await loadTicketsData();
     } catch (err) {
       const errMsg =
         err.response?.data?.message ||
@@ -376,15 +393,15 @@ export default function MyTicketsPage() {
     for (const d of restrictions) {
       if (d.ticketId == null) continue;
       const active = d.status === "Active" &&
-        (!d.expiresAt || new Date(d.expiresAt).getTime() > Date.now());
+        (!d.expiresAt || new Date(d.expiresAt).getTime() > restrictionTime);
       if (!active && d.existingAppealId == null) continue;
       map.set(Number(d.ticketId), d);
     }
     return map;
-  }, [restrictions]);
+  }, [restrictions, restrictionTime]);
 
-  const categoryOf = (ticket) =>
-    getTicketCategory(ticket, restrictionByTicketId.has(Number(ticket.ticketId)));
+  const categoryOf = useCallback((ticket) =>
+    getTicketCategory(ticket, restrictionByTicketId.has(Number(ticket.ticketId))), [restrictionByTicketId]);
 
   const dateFilteredTickets = useMemo(() => {
     let filteredTickets = tickets;
@@ -401,7 +418,7 @@ export default function MyTicketsPage() {
     if (activeTab === "all") return dateFilteredTickets;
 
     return dateFilteredTickets.filter((ticket) => categoryOf(ticket) === activeTab);
-  }, [dateFilteredTickets, activeTab, restrictionByTicketId]);
+  }, [dateFilteredTickets, activeTab, categoryOf]);
 
   const visibleOrders = useMemo(
     () => groupTicketsByOrder(visibleTickets),
@@ -616,7 +633,16 @@ export default function MyTicketsPage() {
                             <div className="mt-return-status">
                               <span className="mt-return-label">Return request</span>
                               <span className={`mt-return-badge status-${normalize(ticket.latestReturn.status)}`}>
-                                {ticket.latestReturn.status}
+                                {ticket.latestReturn.isSimulation ? "Simulated - no money transferred"
+                                  : ticket.latestReturn.status === "RefundInfoRequired" ? "Action required - update bank account"
+                                  : ticket.latestReturn.status === "Approved" || ticket.latestReturn.status === "ApprovedPendingManualRefund" ? "Approved - awaiting bank transfer"
+                                  : ticket.latestReturn.status === "RefundProcessing" ? "Transfer in progress"
+                                  : ticket.latestReturn.status === "RefundFailed" ? "Transfer failed - admin reviewing"
+                                  : ticket.latestReturn.status === "Refunded" ? "Refunded"
+                                  : ticket.latestReturn.status === "Pending" ? "Pending review"
+                                  : ticket.latestReturn.status === "Rejected" ? "Rejected"
+                                  : ticket.latestReturn.status === "Cancelled" ? "Cancelled"
+                                  : ticket.latestReturn.status}
                               </span>
                               {ticket.latestReturn.refundAmount > 0 && (
                                 <span className="mt-return-amount">
@@ -633,6 +659,7 @@ export default function MyTicketsPage() {
                                   Note: {ticket.latestReturn.reviewNote}
                                 </span>
                               )}
+                              {ticket.latestReturn.status === "RefundInfoRequired" && <button type="button" className="mt-return-cancel" onClick={() => setCorrectionRequest(ticket.latestReturn)}>Update receiving account</button>}
                               {ticket.latestReturn.canCancel && (
                                 <button
                                   type="button"
@@ -658,6 +685,7 @@ export default function MyTicketsPage() {
         </div>
       </main>
 
+      {correctionRequest && <RefundInformationModal request={correctionRequest} onClose={() => setCorrectionRequest(null)} onSaved={async () => { setCorrectionRequest(null); await loadTicketsData(); }} />}
       {/* Batch Return Modal */}
       {batchModalOpen && selectedOrder && (
         <div
@@ -813,7 +841,7 @@ export default function MyTicketsPage() {
               <EvidenceUploader
                 value={batchProofUrl}
                 onChange={setBatchProofUrl}
-                maxSizeMb={8}
+                maxSizeMb={2} allowedTypes={["application/pdf", "image/png", "image/jpeg"]}
                 label="4. Supporting Document / Evidence"
               />
 
@@ -909,7 +937,7 @@ export default function MyTicketsPage() {
                         boxSizing: "border-box"
                       }}
                       placeholder="e.g. NGUYEN VAN A"
-                      value={bankAccountName}
+                      maxLength={100} value={bankAccountName}
                       onBlur={() => setBatchTouched((prev) => ({ ...prev, bankAccountName: true }))}
                       onChange={(e) => {
                         setBankAccountName(e.target.value.toUpperCase());

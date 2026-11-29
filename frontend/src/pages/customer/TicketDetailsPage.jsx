@@ -64,7 +64,7 @@ function getTicketStatus(ticket) {
     ticketStatus.includes("returned") ||
     ticketStatus.includes("revoked")
   ) {
-    return { label: "Refunded", className: "cancelled" };
+    return { label: orderStatus.includes("refunded") ? "Refunded" : ticketStatus.includes("returned") ? "Returned - check refund progress in My Tickets" : "Ticket cancelled", className: "cancelled" };
   }
 
   if (ticket.checkedInAt) {
@@ -267,7 +267,7 @@ export default function TicketDetailsPage() {
     if (ticketId) {
       loadTicketHistory();
     } else {
-      setHistoryLoading(false);
+      Promise.resolve().then(() => { if (!cancelled) setHistoryLoading(false); });
     }
 
     return () => {
@@ -894,6 +894,7 @@ export default function TicketDetailsPage() {
                 <textarea
                   className="ticket-modal-textarea"
                   style={getFieldError("returnReason") ? { borderColor: "#e11d48", boxShadow: "0 0 0 2px rgba(225, 29, 72, 0.15)" } : {}}
+                  maxLength={450}
                   rows={2}
                   placeholder="Please describe your reason clearly to help staff review your request..."
                   value={returnReason}
@@ -914,7 +915,7 @@ export default function TicketDetailsPage() {
               <EvidenceUploader
                 value={returnProofUrl}
                 onChange={setReturnProofUrl}
-                maxSizeMb={8}
+                maxSizeMb={2} allowedTypes={["application/pdf", "image/png", "image/jpeg"]}
               />
 
               {/* Bank Account Destination */}
@@ -983,7 +984,7 @@ export default function TicketDetailsPage() {
                       className="ticket-form-input"
                       style={getFieldError("bankAccountName") ? { borderColor: "#e11d48", boxShadow: "0 0 0 2px rgba(225, 29, 72, 0.15)" } : {}}
                       placeholder="e.g. NGUYEN VAN A"
-                      value={bankAccountName}
+                      maxLength={100} value={bankAccountName}
                       onBlur={() => setTouched((prev) => ({ ...prev, bankAccountName: true }))}
                       onChange={(e) => {
                         setBankAccountName(e.target.value.toUpperCase());

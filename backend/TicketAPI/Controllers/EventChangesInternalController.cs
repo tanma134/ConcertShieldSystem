@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using TicketAPI.Services;
+using TicketAPI.DTOs;
+using TicketAPI.Domain;
 namespace TicketAPI.Controllers;
 [ApiController]
 [Route("api/internal/event-changes")]

@@ -42,7 +42,7 @@ namespace TicketAPI.Services
                 {
                     Success = false,
                     ResultCode = "Invalid",
-                    Message = "Dữ liệu quét không hợp lệ."
+                    Message = "Invalid scan data."
                 };
             }
 
@@ -97,6 +97,10 @@ namespace TicketAPI.Services
             var eventInfo = await _eventApiClient.GetEventByIdAsync(ticket.EventId);
             var reEntryPolicy = eventInfo?.ReEntryPolicy ?? "NoReEntry";
             var isExit = request.ScanType.Equals("Exit", StringComparison.OrdinalIgnoreCase);
+            // Event cancellation blocks entry immediately, before its ticket outbox finishes applying.
+            if (!isExit && (eventInfo == null || string.Equals(eventInfo.Status, "Cancelled", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(eventInfo.Status, "Postponed", StringComparison.OrdinalIgnoreCase)))
+                return new CheckinScanResponseDto { Success = false, ResultCode = "EventUnavailable", Message = "Entry is unavailable for this event." };
 
             if (isExit)
             {

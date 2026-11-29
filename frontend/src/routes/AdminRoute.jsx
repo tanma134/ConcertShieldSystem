@@ -9,7 +9,7 @@ export default function AdminRoute({ children }) {
   }
 
   if (!isAdmin) {
-    return <Navigate to="/admin/login" replace />;
+    return <Navigate to="/unauthorized" replace />;
   }
 
   return children;

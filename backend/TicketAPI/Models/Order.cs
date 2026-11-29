@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace TicketAPI.Models;
@@ -6,6 +6,8 @@ namespace TicketAPI.Models;
 public partial class Order
 {
     public int OrderId { get; set; }
+    public string? RefundPolicyJson { get; set; }
+    public string RefundState { get; set; } = "None";
 
     public int CustomerId { get; set; }
 

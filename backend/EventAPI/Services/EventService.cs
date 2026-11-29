@@ -803,6 +803,14 @@ namespace EventAPI.Services
         public Task<bool> ReleaseReturnedTicketAsync(int eventId, int ticketTypeId, int quantity)
             => _eventRepository.ReleaseReturnedTicketAsync(eventId, ticketTypeId, quantity);
 
+        // Validate the delivery identity before delegating the atomic inventory update.
+        public Task<bool> ReleaseReturnedTicketOnceAsync(int eventId, int ticketTypeId, int quantity, string releaseKey)
+        {
+            if (string.IsNullOrWhiteSpace(releaseKey) || releaseKey.Length > 100 || quantity != 1)
+                throw new ArgumentException("A ticket release requires a stable key and a quantity of one.");
+            return _eventRepository.ReleaseReturnedTicketOnceAsync(eventId, ticketTypeId, quantity, releaseKey);
+        }
+
     }
 }
 

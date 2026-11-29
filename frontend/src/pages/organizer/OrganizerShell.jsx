@@ -1,7 +1,7 @@
 import PanelShell from "../../components/PanelShell";
 
 // Concert-scoped pages (revenue, check-in, seating, pricing, refunds) open from "My Concerts".
-export const ORGANIZER_LINKS = [
+const ORGANIZER_LINKS = [
   ["/organizer/dashboard", "Dashboard", true],
   ["/organizer/events", "My Concerts", true],
   ["/organizer/events/new", "Create Concert", true],

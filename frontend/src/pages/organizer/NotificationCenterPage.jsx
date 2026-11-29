@@ -21,7 +21,7 @@ export default function NotificationCenterPage() {
   const { user, isAuthenticated } = useAuth();
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
-  const [loading, setLoading] = useState(false);
+  const [loading] = useState(false);
   const [filter, setFilter] = useState("all"); // 'all' | 'unread'
   const [deleteConfirmId, setDeleteConfirmId] = useState(null);
 
@@ -54,7 +54,7 @@ export default function NotificationCenterPage() {
             if (localChanged) {
               localStorage.setItem(userNotifsKey, JSON.stringify(localSaved));
             }
-          } catch (_) {}
+          } catch { /* Ignore invalid optional notification cache. */ }
         }
 
         setNotifications(normalized);
@@ -69,7 +69,7 @@ export default function NotificationCenterPage() {
             const localSaved = JSON.parse(localStorage.getItem(userNotifsKey) || "[]");
             setNotifications(localSaved);
             setUnreadCount(localSaved.filter((n) => !n.isRead).length);
-          } catch (_) {}
+          } catch { /* Ignore invalid optional notification cache. */ }
         }
       });
   };
@@ -102,7 +102,7 @@ export default function NotificationCenterPage() {
               : n
           );
           localStorage.setItem(userNotifsKey, JSON.stringify(updatedLocal));
-        } catch (_) {}
+        } catch { /* Ignore invalid optional notification cache. */ }
       }
 
       try {
@@ -128,7 +128,7 @@ export default function NotificationCenterPage() {
         const localSaved = JSON.parse(localStorage.getItem(userNotifsKey) || "[]");
         const updatedLocal = localSaved.map((n) => ({ ...n, isRead: true }));
         localStorage.setItem(userNotifsKey, JSON.stringify(updatedLocal));
-      } catch (_) {}
+      } catch { /* Ignore invalid optional notification cache. */ }
     }
 
     try {

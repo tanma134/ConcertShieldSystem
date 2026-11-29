@@ -297,6 +297,28 @@ export default function AdminEventDetailPage() {
                 <button
                   type="button"
                   style={{
+                    backgroundColor: "#ffffff",
+                    color: "#1e40af",
+                    border: "1px solid #93c5fd",
+                    borderRadius: "8px",
+                    padding: "9px 18px",
+                    fontWeight: 600,
+                    fontSize: "14px",
+                    cursor: "pointer",
+                    marginRight: "10px"
+                  }}
+                  onClick={() => {
+                    setError("");
+                    document.getElementById("event-change-governance")
+                      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }}
+                  disabled={submitting}
+                >
+                  Postpone / Reschedule
+                </button>
+                <button
+                  type="button"
+                  style={{
                     backgroundColor: "#dc2626",
                     color: "#ffffff",
                     border: "none",

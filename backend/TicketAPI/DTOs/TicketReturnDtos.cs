@@ -15,6 +15,10 @@ public class SubmitTicketReturnDto
 // One return request as shown to the customer.
 public class TicketReturnDto
 {
+    public bool CanSimulateManualRefund { get; set; }
+    public string ExecutionMode { get; set; } = "Manual";
+    public int? PayoutClaimedBy { get; set; }
+    public bool IsSimulation { get; set; }
     public int TicketReturnRequestId { get; set; }
     public int TicketId { get; set; }
     public int OrderId { get; set; }
@@ -67,6 +71,7 @@ public class ConfirmManualRefundDto
 
 public class VerifyRefundAccountDto
 {
+    public string DestinationFingerprint { get; set; } = "";
     public string IdentityName { get; set; } = "";
     public string BankReportedName { get; set; } = "";
     public string? IdentityEvidence { get; set; }
@@ -74,6 +79,20 @@ public class VerifyRefundAccountDto
     public string? CustomerConfirmationEvidence { get; set; }
     public string Notes { get; set; } = "";
     public bool IsSimulation { get; set; }
+}
+
+public record RefundBankDetailsDto(string? BankName, string? BankAccountName, string? BankAccountNumber, string DestinationFingerprint);
+
+public class UpdateRefundInformationDto
+{
+    public string BankName { get; set; } = "";
+    public string BankAccountName { get; set; } = "";
+    public string BankAccountNumber { get; set; } = "";
+}
+
+public class RequestRefundInformationDto
+{
+    public string Note { get; set; } = "";
 }
 
 // One ticket in "My tickets", with whether it can be returned right now.

@@ -91,7 +91,7 @@ namespace TicketAPI.API
                 var body = await response.Content.ReadAsStringAsync();
 
                 _logger.LogError(
-                    "EventAPI không cập nhật được số vé đã bán cho Order {OrderId}. Status: {StatusCode}, Body: {Body}",
+                    "EventAPI could not update sold tickets for order {OrderId}. Status: {StatusCode}, Body: {Body}",
                     request.OrderId,
                     response.StatusCode,
                     body);
@@ -102,7 +102,7 @@ namespace TicketAPI.API
             {
                 _logger.LogError(
                     ex,
-                    "Lỗi gọi EventAPI cập nhật số vé đã bán cho Order {OrderId}",
+                    "Failed to update sold tickets through EventAPI for order {OrderId}",
                     request.OrderId);
 
                 return false;
@@ -113,11 +113,19 @@ namespace TicketAPI.API
             => (await TryReleaseReturnedTicketAsync(eventId, ticketTypeId, quantity)).Success;
 
         public async Task<InventoryReleaseOutcome> TryReleaseReturnedTicketAsync(int eventId, int ticketTypeId, int quantity)
+            => await ReleaseInventoryAsync(eventId, ticketTypeId, quantity, null);
+
+        // A stable ticket key prevents inventory from being released twice after a lost response.
+        public Task<InventoryReleaseOutcome> ReleaseTicketOnceAsync(int eventId, int ticketTypeId, int quantity, int ticketId)
+            => ReleaseInventoryAsync(eventId, ticketTypeId, quantity, $"ticket-{ticketId}");
+
+        // Send an authenticated inventory operation and distinguish missing inventory from transport failures.
+        private async Task<InventoryReleaseOutcome> ReleaseInventoryAsync(int eventId, int ticketTypeId, int quantity, string? releaseKey)
         {
             try
             {
                 using var response = await _httpClient.PutAsync(
-                    $"api/events/{eventId}/ticket-types/{ticketTypeId}/release-returned?quantity={quantity}", null);
+                    $"api/events/{eventId}/ticket-types/{ticketTypeId}/release-returned?quantity={quantity}&releaseKey={Uri.EscapeDataString(releaseKey ?? "")}", null);
                 if (response.IsSuccessStatusCode)
                     return new InventoryReleaseOutcome(true, false, null);
 

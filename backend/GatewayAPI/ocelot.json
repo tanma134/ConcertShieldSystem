@@ -4940,11 +4940,18 @@
             "DownstreamPathTemplate": "/api/ticket-returns/{id}/verify-refund-account",
             "DownstreamScheme": "https",
             "DownstreamHostAndPorts": [
-                { "Host": "localhost", "Port": 7268 }
+                {
+                    "Host": "localhost",
+                    "Port": 7268
+                }
             ],
             "UpstreamPathTemplate": "/api/ticket-returns/{id}/verify-refund-account",
-            "UpstreamHttpMethod": [ "Post" ],
-            "AuthenticationOptions": { "AuthenticationProviderKey": "Bearer" }
+            "UpstreamHttpMethod": [
+                "Post"
+            ],
+            "AuthenticationOptions": {
+                "AuthenticationProviderKey": "Bearer"
+            }
         },
         {
             "Key": "return-request-confirm-manual-refund",
@@ -5473,6 +5480,52 @@
             "UpstreamPathTemplate": "/api/refunds/{everything}",
             "UpstreamHttpMethod": [
                 "Get",
+                "Post"
+            ],
+            "AuthenticationOptions": {
+                "AuthenticationProviderKey": "Bearer"
+            }
+        },
+        {
+            "Key": "return-begin-manual-refund",
+            "DownstreamPathTemplate": "/api/ticket-returns/{id}/begin-manual-refund",
+            "DownstreamScheme": "https",
+            "DownstreamHostAndPorts": [{ "Host": "localhost", "Port": 7268 }],
+            "UpstreamPathTemplate": "/api/ticket-returns/{id}/begin-manual-refund",
+            "UpstreamHttpMethod": ["Post"],
+            "AuthenticationOptions": { "AuthenticationProviderKey": "Bearer" }
+        },
+        {
+            "Key": "return-bank-details",
+            "DownstreamPathTemplate": "/api/ticket-returns/{id}/bank-details",
+            "DownstreamScheme": "https",
+            "DownstreamHostAndPorts": [
+                {
+                    "Host": "localhost",
+                    "Port": 7268
+                }
+            ],
+            "UpstreamPathTemplate": "/api/ticket-returns/{id}/bank-details",
+            "UpstreamHttpMethod": [
+                "Get",
+                "Put"
+            ],
+            "AuthenticationOptions": {
+                "AuthenticationProviderKey": "Bearer"
+            }
+        },
+        {
+            "Key": "return-request-information",
+            "DownstreamPathTemplate": "/api/ticket-returns/{id}/request-information",
+            "DownstreamScheme": "https",
+            "DownstreamHostAndPorts": [
+                {
+                    "Host": "localhost",
+                    "Port": 7268
+                }
+            ],
+            "UpstreamPathTemplate": "/api/ticket-returns/{id}/request-information",
+            "UpstreamHttpMethod": [
                 "Post"
             ],
             "AuthenticationOptions": {

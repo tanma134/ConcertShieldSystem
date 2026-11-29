@@ -124,7 +124,7 @@ public class IncidentService : IIncidentService
         "Reported", "InProgress", "Escalated", "Resolved", "Closed"
     };
 
-    private static string NormalizeStatus(string raw)
+    private static string NormalizeStatus(string? raw)
     {
         var value = (raw ?? string.Empty).Trim();
         var match = AllowedStatuses.FirstOrDefault(
@@ -145,6 +145,9 @@ public class IncidentService : IIncidentService
         if (IsFinalStatus(incident.Status))
             throw new IncidentServiceException(409,
                 $"Incident #{id} is already {incident.Status} and can no longer be edited.");
+
+        if (!isAdmin && !string.IsNullOrWhiteSpace(req.Status) && IsFinalStatus(req.Status.Trim()))
+            throw new IncidentServiceException(403, "Only an administrator can resolve or close an incident.");
 
         var now = DateTime.UtcNow;
         var prevStatus = incident.Status;
@@ -203,6 +206,9 @@ public class IncidentService : IIncidentService
             throw new IncidentServiceException(409,
                 $"Incident #{id} is already {incident.Status} and its status can no longer be changed.");
 
+        if (!isAdmin && IsFinalStatus(req.Status?.Trim()))
+            throw new IncidentServiceException(403, "Only an administrator can resolve or close an incident.");
+
         var prevStatus = incident.Status;
         incident.Status = NormalizeStatus(req.Status);
         incident.UpdatedAt = DateTime.UtcNow;
@@ -234,6 +240,10 @@ public class IncidentService : IIncidentService
 
         if (incident.IsEscalated)
             throw new IncidentServiceException(409, "This incident has already been escalated to Admin.");
+        if (IsFinalStatus(incident.Status))
+            throw new IncidentServiceException(409, "A resolved or closed incident cannot be escalated.");
+        if (string.IsNullOrWhiteSpace(req.Reason))
+            throw new IncidentServiceException(400, "An escalation reason is required.");
 
         var now = DateTime.UtcNow;
         var prevStatus = incident.Status;
@@ -309,6 +319,11 @@ public class IncidentService : IIncidentService
         var incident = await _incidentRepository.GetIncidentByIdAsync(id, ct);
         if (incident == null)
             throw new IncidentServiceException(404, $"Incident #{id} not found.");
+
+        if (IsFinalStatus(incident.Status))
+            throw new IncidentServiceException(409, $"Incident #{id} is already {incident.Status}.");
+        if (string.IsNullOrWhiteSpace(req.ResolutionSummary) || string.IsNullOrWhiteSpace(req.ActionTaken))
+            throw new IncidentServiceException(400, "Resolution summary and action taken are required.");
 
         var now = DateTime.UtcNow;
         var prevStatus = incident.Status;

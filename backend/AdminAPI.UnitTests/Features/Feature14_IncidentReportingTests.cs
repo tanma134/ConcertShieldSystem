@@ -116,13 +116,13 @@ public class Feature14_IncidentReportingTests
 
         var updateReq = new UpdateStatusRequest
         {
-            Status = "Investigating",
+            Status = "InProgress",
             Note = "Security team arrived on scene to manage queue barricades."
         };
 
         var result = await service.UpdateStatusAsync(2, updateReq, 201, "Staff One", false);
 
-        Assert.Equal("Investigating", result.Status);
+        Assert.Equal("InProgress", result.Status);
         var updates = await db.IncidentUpdates.Where(u => u.IncidentId == 2).ToListAsync();
         Assert.NotEmpty(updates);
     }

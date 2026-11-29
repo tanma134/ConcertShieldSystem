@@ -7,7 +7,7 @@ import staffApi from "../../api/staffApi";
 import eventApi from "../../api/eventApi";
 import ticketTypeApi from "../../api/ticketTypeApi";
 import { apiErrorMessage } from "../../utils/apiError";
-import { formatDateTime } from "../../utils/format";
+
 import "../organizer/OrganizerWizard.css";
 import "./OrganizerDashboardPage.css";
 import "./OrganizerStaffPage.css";
@@ -36,14 +36,14 @@ export default function CheckinManagementPage() {
 
   // Assignment Form State per Candidate
   const [gateByStaff, setGateByStaff] = useState({});
-  const [shiftStartByStaff, setShiftStartByStaff] = useState({});
-  const [shiftEndByStaff, setShiftEndByStaff] = useState({});
-  const [shiftDateByStaff, setShiftDateByStaff] = useState({});
+
+
+
   const [shiftStartDateTimeByStaff, setShiftStartDateTimeByStaff] = useState({});
   const [shiftEndDateTimeByStaff, setShiftEndDateTimeByStaff] = useState({});
   const [checkinByStaff, setCheckinByStaff] = useState({});
   const [reviewByStaff, setReviewByStaff] = useState({});
-  const [incidentsByStaff, setIncidentsByStaff] = useState({});
+
   const [supportByStaff, setSupportByStaff] = useState({});
 
   // Active section tab: "OPERATIONS", "GATES", "STAFF", "REPORT"
@@ -635,7 +635,7 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
     }
   };
 
-  const onDutyCount = staff.filter((s) => isShiftActiveNow(s.shiftStartTime, s.shiftEndTime, s.shiftDate, s.shiftEndDate)).length;
+
   const summary = checkin?.summary;
 
   return (
@@ -1151,7 +1151,7 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
                             const currentEndDt = shiftEndDateTimeByStaff[candidate.userId] ?? defaultEnd;
                             const isCheckin = checkinByStaff[candidate.userId] ?? true;
                             const canReview = !!reviewByStaff[candidate.userId];
-                            const canIncidents = !!incidentsByStaff[candidate.userId];
+
                             const canSupport = !!supportByStaff[candidate.userId];
                             const gateCfg = findGateConfig(currentChosenGate);
 
@@ -1570,7 +1570,7 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
             <form onSubmit={handleSaveGate}>
               <div className="osp-modal-body">
                 {gateFormError && <div className="tb-error" style={{ marginBottom: "16px" }}>{gateFormError}</div>}
-                
+
                 <div className="osp-form-group">
                   <label>Gate Name *</label>
                   <input
@@ -1605,7 +1605,7 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
                       </button>
                     )}
                   </div>
-                  
+
                   {ticketTypes.length === 0 ? (
                     <p style={{ fontSize: "0.85rem", color: "#6b7280" }}>
                       No ticket types created for this event yet. Gate will default to accepting all tickets.

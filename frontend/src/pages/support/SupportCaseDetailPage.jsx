@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { useParams, useNavigate, useLocation, Link } from "react-router-dom";
+import { useParams, useLocation, Link } from "react-router-dom";
 import supportCaseApi from "../../api/supportCaseApi";
 import adminApi from "../../api/adminApi";
 import ticketApi from "../../api/ticketApi";
-import { useAuth } from "../../context/AuthContext";
+
 import { useToast } from "../../components/ToastProvider";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
@@ -13,7 +13,7 @@ import ProcessRefundModal from "../../components/refund/ProcessRefundModal";
 import "../../styles/supportCaseManagement.css";
 
 // Customer wrapper shell
-function CustomerSupportShell({ title, children }) {
+function CustomerSupportShell({  children }) {
   return (
     <>
       <Header />
@@ -40,9 +40,9 @@ const formatDate = (dateStr) => {
 
 export default function SupportCaseDetailPage() {
   const { id } = useParams();
-  const navigate = useNavigate();
+
   const location = useLocation();
-  const { user } = useAuth();
+
   const toast = useToast();
 
   const isAdminPath = location.pathname.startsWith("/admin");
@@ -135,7 +135,7 @@ export default function SupportCaseDetailPage() {
           });
         });
         setStaffList(eligible);
-      } catch (err) {
+      } catch {
         // Fallback to manual entry if needed
       }
     }

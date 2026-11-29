@@ -202,7 +202,7 @@ namespace TicketAPI.Services
                 .ToList();
         }
 
-        // Approved ticket returns count as refunds on the day they were approved.
+        // Completed real transfers count on the transfer date, with a fallback for legacy records.
         private async Task<List<RefundLine>> LoadRefundsAsync(int eventId)
         {
             var approved = await _reportRepository.GetRefundableReturnRequestsAsync(eventId);

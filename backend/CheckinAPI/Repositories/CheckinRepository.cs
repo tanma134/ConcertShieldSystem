@@ -202,6 +202,16 @@ namespace CheckinAPI.Repositories
 
         public async Task SaveCheckinSuccessAsync(Ticket ticket, TicketQrToken? qrToken, CheckinLog log)
         {
+            // Lock the event before reloading a potentially stale offline ticket.
+            await using var transaction = _context.Database.IsRelational() ? await _context.Database.BeginTransactionAsync() : null;
+            if (transaction != null)
+            {
+                await _context.Database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock(7421, {ticket.EventId})");
+                await _context.Entry(ticket).ReloadAsync();
+            }
+            var paid = await _context.Orders.AnyAsync(o => o.OrderId == ticket.OrderId && o.Status == "Paid" && !o.IsDeleted);
+            if (ticket.Status != "Active" || ticket.CheckedInAt.HasValue || ticket.IsDeleted || !paid)
+                throw new InvalidOperationException("The ticket is no longer eligible for admission.");
             var now = DateTime.UtcNow;
 
             ticket.IsCheckedIn = true;
@@ -221,6 +231,7 @@ namespace CheckinAPI.Repositories
 
             await _context.CheckinLogs.AddAsync(log);
             await _context.SaveChangesAsync();
+            if (transaction != null) await transaction.CommitAsync();
         }
 
         public async Task SaveReEntrySuccessAsync(Ticket ticket, CheckinLog log)
@@ -402,7 +413,7 @@ namespace CheckinAPI.Repositories
                 .Include(t => t.TicketQrTokens)
                 .Where(t => t.EventId == eventId &&
                             !t.IsDeleted &&
-                            (t.Status == null || (t.Status != "Revoked" && t.Status != "REVOKED")));
+                            (t.Status == "Active" || t.Status == "Used") && t.Order != null && t.Order.Status == "Paid");
 
             if (allowedTiers != null && allowedTiers.Count > 0)
             {

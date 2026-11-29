@@ -23,7 +23,7 @@ namespace TicketAPI.Repositories
                 .Include(t => t.Order)
                 .Where(t => t.EventId == eventId &&
                             !t.IsDeleted &&
-                            (t.Status == null || (t.Status != "Revoked" && t.Status != "REVOKED" && t.Status != "Refunded")))
+                            t.CheckedInAt == null && (t.Status == "Active" || t.Status == "ReturnPending" || t.Status == "Blocked" || t.Status == "Cancelled"))
                 .ToListAsync();
         }
 
@@ -34,27 +34,26 @@ namespace TicketAPI.Repositories
             List<TicketRevocation> revocations)
         {
             await using var tx = await _context.Database.BeginTransactionAsync();
+            await _context.Database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock(7421, {eventId})");
 
             try
             {
                 var now = DateTime.UtcNow;
 
-                // 1. Lấy và cập nhật toàn bộ vé còn hiệu lực của sự kiện sang Revoked
-                var tickets = await _context.Tickets
+                // 1. Revoke all eligible tickets belonging to the event.
+                var tickets = await _context.Tickets.Include(t => t.Order).ThenInclude(o => o.OrderDetails)
+                    .Include(t => t.Order).ThenInclude(o => o.OrderAttendees)
                     .Where(t => t.EventId == eventId &&
                                 !t.IsDeleted &&
-                                (t.Status == null || (t.Status != "Revoked" && t.Status != "REVOKED" && t.Status != "Refunded")))
+                                t.CheckedInAt == null && (t.Status == "Active" || t.Status == "ReturnPending" || t.Status == "Blocked" || t.Status == "Cancelled"))
                     .ToListAsync();
 
                 foreach (var ticket in tickets)
                 {
                     ticket.Status = "Revoked";
-                    ticket.IsDeleted = true;
-                    ticket.DeletedAt = now;
-                    ticket.DeletedBy = adminId;
                 }
 
-                // 2. Vô hiệu hóa toàn bộ Dynamic QR Tokens của các vé này
+                // 2. Revoke all dynamic QR tokens belonging to these tickets.
                 var ticketIds = tickets.Select(t => t.TicketId).ToList();
                 if (ticketIds.Count > 0)
                 {
@@ -69,11 +68,14 @@ namespace TicketAPI.Repositories
                     }
                 }
 
-                // 3. Ghi nhận bản ghi đối soát ticket_reconciliations
+                reconciliation.TotalTicketsRevoked = tickets.Count;
+                revocations = revocations.Where(r => tickets.Any(t => t.TicketCode.ToString() == r.TicketCode)).ToList();
+
+                // 3. Create the ticket_reconciliations record.
                 await _context.TicketReconciliations.AddAsync(reconciliation);
                 await _context.SaveChangesAsync();
 
-                // 4. Gắn reconciliation_id và lưu chi tiết vé vào ticket_revocations
+                // 4. Link reconciliation_id and persist ticket_revocations.
                 foreach (var rev in revocations)
                 {
                     rev.ReconciliationId = reconciliation.ReconciliationId;
@@ -102,7 +104,7 @@ namespace TicketAPI.Repositories
                 .AsNoTracking()
                 .Where(t => idList.Contains(t.EventId) &&
                             !t.IsDeleted &&
-                            (t.Status == null || (t.Status != "Revoked" && t.Status != "REVOKED" && t.Status != "Refunded")))
+                            t.CheckedInAt == null && (t.Status == "Active" || t.Status == "ReturnPending" || t.Status == "Blocked" || t.Status == "Cancelled"))
                 .GroupBy(t => t.EventId)
                 .Select(g => new { EventId = g.Key, Count = g.Count() })
                 .ToDictionaryAsync(x => x.EventId, x => x.Count);
@@ -128,7 +130,7 @@ namespace TicketAPI.Repositories
             page = Math.Max(1, page);
             pageSize = pageSize <= 0 ? 10 : Math.Min(100, pageSize);
 
-            // 1. Lấy danh sách từ bảng ticket_revocations
+            // 1. Load entries from ticket_revocations.
             var bulkQuery = _context.TicketRevocations.AsNoTracking().AsQueryable();
 
             if (eventId.HasValue && eventId.Value > 0)
@@ -154,7 +156,7 @@ namespace TicketAPI.Repositories
 
             var bulkItems = await bulkQuery.ToListAsync();
 
-            // 2. Lấy thêm các vé thu hồi đơn lẻ từ bảng status_histories (action = 'AdminRevoke')
+            // 2. Include individual revocations from status_histories (action = 'AdminRevoke').
             var singleQuery = from h in _context.StatusHistories.AsNoTracking()
                               where h.TargetType == "Ticket" && h.Action == "AdminRevoke" && h.NewStatus == "Revoked"
                               join t in _context.Tickets.AsNoTracking() on h.TargetId equals t.TicketId into tGroup
@@ -178,7 +180,7 @@ namespace TicketAPI.Repositories
                 var rt = reasonType.Trim();
                 if (rt.Equals("INDIVIDUAL_REVOCATION", StringComparison.OrdinalIgnoreCase))
                 {
-                    // Lấy tất cả thu hồi đơn lẻ
+                    // Load all individual revocations.
                 }
                 else
                 {
@@ -204,7 +206,7 @@ namespace TicketAPI.Repositories
 
             var singleRows = await singleQuery.ToListAsync();
 
-            // Chống trùng lặp nếu vé đã tồn tại trong ticket_revocations
+            // Exclude tickets already present in ticket_revocations.
             var existingCodes = new HashSet<string>(bulkItems.Select(b => b.TicketCode), StringComparer.OrdinalIgnoreCase);
 
             var singleItems = singleRows

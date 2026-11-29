@@ -76,7 +76,7 @@ public static class TicketReturnPolicy
             return Reject("REFUND_POLICY_UNAVAILABLE",
                 "Refund availability could not be checked right now. Please try again later.");
 
-        if (tiers.Count == 0)
+        if (!tiers.Any(t => t.RefundPercent > 0 && t.DeadlineHours >= 0))
             return Reject("REFUNDS_NOT_ALLOWED", "This event does not offer customer-requested ticket refunds.");
 
         var effective = tiers;
@@ -100,7 +100,7 @@ public static class TicketReturnPolicy
     public static RefundTier? SelectTier(IEnumerable<RefundTier> tiers, TimeSpan untilEvent)
     {
         return tiers
-            .Where(t => untilEvent >= TimeSpan.FromHours(t.DeadlineHours))
+            .Where(t => t.RefundPercent > 0 && t.DeadlineHours >= 0 && untilEvent >= TimeSpan.FromHours(t.DeadlineHours))
             .OrderByDescending(t => t.DeadlineHours)
             .ThenByDescending(t => t.RefundPercent)
             .FirstOrDefault();
@@ -140,7 +140,8 @@ public static class TicketReturnPolicy
         if (orderGross <= 0 || orderDiscount is null or <= 0)
             return Math.Max(unitPrice, 0);
 
-        var share = (long)((decimal)orderDiscount.Value * unitPrice / orderGross);
+        // Round the discount share upward so independently returned tickets never exceed the paid total.
+        var share = (long)Math.Ceiling((decimal)orderDiscount.Value * unitPrice / orderGross);
         return Math.Max(unitPrice - share, 0);
     }
 

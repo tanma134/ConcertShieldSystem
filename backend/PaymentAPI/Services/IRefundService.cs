@@ -6,6 +6,7 @@ namespace PaymentAPI.Services
 {
     public interface IRefundService
     {
+        Task<RefundResultDto> ReserveManualRefundAsync(ReserveManualRefundDto request, CancellationToken ct = default);
         // Internal ticket return refund (called by TicketAPI)
         Task<RefundResultDto> RefundAsync(CreateRefundRequestDto request, CancellationToken ct = default);
 

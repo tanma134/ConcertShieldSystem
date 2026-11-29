@@ -109,7 +109,7 @@ export default function SupportCaseCreatePage() {
               to={isAdminPath ? "/admin/support-cases" : "/staff/support-cases"}
               className="sc-btn sc-btn-outline"
             >
-              â† Back to List
+              ← Back to List
             </Link>
           </div>
         </div>

@@ -15,6 +15,8 @@ public sealed record RefundAccountCheck(
 
 public static class RefundAccountVerification
 {
+    // Bind accounting evidence to the exact destination revealed by the audited endpoint.
+    public static string GetDestinationFingerprint(TicketReturnRequest request) => Fingerprint(request);
     public static string? MaskAccountNumber(string? accountNumber)
     {
         if (string.IsNullOrWhiteSpace(accountNumber)) return accountNumber;

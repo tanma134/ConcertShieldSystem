@@ -391,5 +391,35 @@ namespace EventAPI.Repositories
             return true;
         }
 
+        public async Task<bool> ReleaseReturnedTicketOnceAsync(int eventId, int ticketTypeId, int quantity, string releaseKey)
+        {
+            if (quantity <= 0 || string.IsNullOrWhiteSpace(releaseKey) || releaseKey.Length > 100) return false;
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+            var inserted = await _context.Database.ExecuteSqlInterpolatedAsync($"""
+                INSERT INTO ticket_inventory_releases(release_key,event_id,ticket_type_id,quantity)
+                VALUES ({releaseKey},{eventId},{ticketTypeId},{quantity}) ON CONFLICT DO NOTHING
+                """);
+            if (inserted == 0)
+            {
+                var matches = await _context.Database.SqlQuery<int>($"""
+                    SELECT count(*)::integer AS "Value" FROM ticket_inventory_releases
+                    WHERE release_key={releaseKey} AND event_id={eventId} AND ticket_type_id={ticketTypeId} AND quantity={quantity}
+                    """).SingleAsync();
+                await transaction.CommitAsync();
+                return matches == 1;
+            }
+            var updated = await _context.Database.ExecuteSqlInterpolatedAsync($"""
+                UPDATE ticket_types SET sold_quantity=GREATEST(sold_quantity-{quantity},0), updated_at=now()
+                WHERE event_id={eventId} AND ticket_type_id={ticketTypeId} AND is_deleted=false
+                """);
+            if (updated != 1) return false;
+            var eventUpdated = await _context.Database.ExecuteSqlInterpolatedAsync($"""
+                UPDATE events SET sold_tickets=GREATEST(COALESCE(sold_tickets,0)-{quantity},0), updated_at=now()
+                WHERE event_id={eventId} AND is_deleted=false
+                """);
+            if (eventUpdated != 1) return false;
+            await transaction.CommitAsync();
+            return true;
+        }
     }
 }

@@ -37,7 +37,7 @@ namespace TicketAPI.Services
             }
             catch (Exception ex)
             {
-                // Không để lỗi ghi audit log làm hỏng luồng nghiệp vụ chính (vd: login vẫn phải thành công)
+                // Do not fail the main operation when audit logging is unavailable.
                 _logger.LogWarning(ex, "Failed to write audit log for action {Action}", action);
             }
         }

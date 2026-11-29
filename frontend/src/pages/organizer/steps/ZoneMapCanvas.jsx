@@ -21,14 +21,7 @@ function hexToRgba(hex, alpha) {
 }
 
 // Pick black or white text based on background luminance for contrast.
-function readableTextColor(hex) {
-  const h = hex.replace("#", "");
-  const r = parseInt(h.substring(0, 2), 16);
-  const g = parseInt(h.substring(2, 4), 16);
-  const b = parseInt(h.substring(4, 6), 16);
-  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-  return luminance > 0.6 ? "#14151a" : "#ffffff";
-}
+
 
 function getStageHitboxes(stage) {
   if (!stage) return [];
@@ -547,17 +540,7 @@ function horizontalSpansAtY(points, y) {
   return spans;
 }
 
-function pointAcrossSpans(spans, fraction) {
-  const lengths = spans.map(([a, b]) => Math.max(b - a, 0));
-  const total = lengths.reduce((sum, n) => sum + n, 0);
-  if (total <= 0) return spans[0]?.[0] ?? 0;
-  let target = clamp(fraction, 0, 1) * total;
-  for (let i = 0; i < spans.length; i += 1) {
-    if (target <= lengths[i]) return spans[i][0] + target;
-    target -= lengths[i];
-  }
-  return spans[spans.length - 1][1];
-}
+
 
 // Use a shared column grid across the polygon bounding box so narrower rows align vertically with wider rows.
 function seatPositionsForPoints(seats, points) {
@@ -711,7 +694,7 @@ export default function ZoneMapCanvas({
     setStageShape(next);
     try {
       localStorage.setItem("concertshield_venue_stage", JSON.stringify(next));
-    } catch { }
+    } catch { /* The current stage remains usable when local storage is unavailable. */ }
     if (onLayoutChange) {
       const curr = parsedLayout || {};
       onLayoutChange({
@@ -1080,7 +1063,7 @@ function zoneCapacityText(zone) {
   return zone.zoneType === "Standing" ? `${capacity} standing` : `${capacity} seats`;
 }
 
-function zoneDimensionsText(bounds, stageWidth, stageHeight) {
+function zoneDimensionsText(bounds) {
   // Venue convention: canvas represents 160 m x 100 m. Geometry is stored in percent.
   const widthM = (Number(bounds.w || 0) / 100) * 160;
   const heightM = (Number(bounds.h || 0) / 100) * 100;
@@ -1088,7 +1071,7 @@ function zoneDimensionsText(bounds, stageWidth, stageHeight) {
   return `${fmt(widthM)} m × ${fmt(heightM)} m`;
 }
 
-function RectangleZoneShape({ zone, shape, stageWidth, stageHeight, color, ticketType, readOnly, selected, onSelect, onChange }) {
+function RectangleZoneShape({ zone, shape, stageWidth, stageHeight, color, readOnly, selected, onSelect, onChange }) {
   const groupRef = useRef(null);
   const trRef = useRef(null);
   const [hovered, setHovered] = useState(false);
@@ -1105,7 +1088,7 @@ function RectangleZoneShape({ zone, shape, stageWidth, stageHeight, color, ticke
   const ph = (shape.h / 100) * stageHeight;
   // Show only zone name and metrics here; ticket tier and price live in the adjacent Ticket prices table.
   const label = `${zone.zoneName}\n${zoneCapacityText(zone)}\n${zoneDimensionsText(shape, stageWidth, stageHeight)}`;
-  const labelH = Math.min(ph, Math.max(42, ph * .58));
+
   const labelFontSize = clamp(Math.min(pw, ph) * .12, 9, 13);
   const cardFill = hexToRgba(color, 0.32);
 
@@ -1162,14 +1145,14 @@ function RectangleZoneShape({ zone, shape, stageWidth, stageHeight, color, ticke
   </>;
 }
 
-function PolygonZoneShape({ zone, shape, stageWidth, stageHeight, color, ticketType, readOnly, selected, onSelect, onChange }) {
+function PolygonZoneShape({ zone, shape, stageWidth, stageHeight, color, readOnly, selected, onSelect, onChange }) {
   const [hovered, setHovered] = useState(false);
   const [hoverVertex, setHoverVertex] = useState(null);
   const pointsPx = shape.points.flatMap((p) => [(p.x / 100) * stageWidth, (p.y / 100) * stageHeight]);
   const bounds = polygonBounds(shape.points);
   const label = `${zone.zoneName}\n${zoneCapacityText(zone)}\n${zoneDimensionsText(bounds, stageWidth, stageHeight)}`;
   const seatPositions = seatPositionsForPolygon(zone, shape);
-  const textColor = readableTextColor(color);
+
   const cardFill = hexToRgba(color, 0.32);
   const labelWpx = (bounds.w / 100) * stageWidth;
   const labelXpx = (bounds.x / 100) * stageWidth;

@@ -26,11 +26,11 @@ public class CloudinaryService : ICloudinaryService
         _logger = logger;
 
         var cloudName = config["Cloudinary:CloudName"]
-            ?? throw new InvalidOperationException("Thiếu cấu hình Cloudinary:CloudName");
+            ?? throw new InvalidOperationException("Missing Cloudinary:CloudName configuration");
         var apiKey = config["Cloudinary:ApiKey"]
-            ?? throw new InvalidOperationException("Thiếu cấu hình Cloudinary:ApiKey");
+            ?? throw new InvalidOperationException("Missing Cloudinary:ApiKey configuration");
         var apiSecret = config["Cloudinary:ApiSecret"]
-            ?? throw new InvalidOperationException("Thiếu cấu hình Cloudinary:ApiSecret");
+            ?? throw new InvalidOperationException("Missing Cloudinary:ApiSecret configuration");
 
         var account = new Account(cloudName, apiKey, apiSecret);
         _cloudinary = new Cloudinary(account);
@@ -40,14 +40,14 @@ public class CloudinaryService : ICloudinaryService
     public async Task<CloudinaryUploadResult> UploadFileAsync(IFormFile file, string folder, CancellationToken ct = default)
     {
         if (file == null || file.Length == 0)
-            throw new IncidentServiceException(400, "File không hợp lệ hoặc rỗng.");
+            throw new IncidentServiceException(400, "The file is invalid or empty.");
 
         if (file.Length > MaxFileSizeBytes)
-            throw new IncidentServiceException(400, $"File vượt quá giới hạn {MaxFileSizeBytes / 1024 / 1024}MB.");
+            throw new IncidentServiceException(400, $"The file exceeds the {MaxFileSizeBytes / 1024 / 1024} MB limit.");
 
         var mimeType = file.ContentType?.ToLowerInvariant() ?? "";
         if (!AllowedMimeTypes.Contains(mimeType))
-            throw new IncidentServiceException(400, $"Loại file không được hỗ trợ: {mimeType}. Chỉ chấp nhận ảnh, video, PDF và audio.");
+            throw new IncidentServiceException(400, $"Unsupported file type: {mimeType}. Only images, videos, PDFs and audio are accepted.");
 
         var resourceType = mimeType.StartsWith("image/") ? ResourceType.Image
             : mimeType.StartsWith("video/") ? ResourceType.Video
@@ -74,7 +74,7 @@ public class CloudinaryService : ICloudinaryService
 
                 var imageResult = await _cloudinary.UploadAsync(imageParams, ct);
                 if (imageResult.Error != null)
-                    throw new IncidentServiceException(502, $"Cloudinary lỗi: {imageResult.Error.Message}");
+                    throw new IncidentServiceException(502, $"Cloudinary error: {imageResult.Error.Message}");
 
                 return new CloudinaryUploadResult
                 {
@@ -96,7 +96,7 @@ public class CloudinaryService : ICloudinaryService
 
                 var videoResult = await _cloudinary.UploadAsync(videoParams, ct);
                 if (videoResult.Error != null)
-                    throw new IncidentServiceException(502, $"Cloudinary lỗi: {videoResult.Error.Message}");
+                    throw new IncidentServiceException(502, $"Cloudinary error: {videoResult.Error.Message}");
 
                 return new CloudinaryUploadResult
                 {
@@ -118,7 +118,7 @@ public class CloudinaryService : ICloudinaryService
 
                 var rawResult = await _cloudinary.UploadAsync(rawParams, "upload", ct);
                 if (rawResult.Error != null)
-                    throw new IncidentServiceException(502, $"Cloudinary lỗi: {rawResult.Error.Message}");
+                    throw new IncidentServiceException(502, $"Cloudinary error: {rawResult.Error.Message}");
 
                 return new CloudinaryUploadResult
                 {
@@ -136,8 +136,8 @@ public class CloudinaryService : ICloudinaryService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Lỗi khi upload file lên Cloudinary: {FileName}", file.FileName);
-            throw new IncidentServiceException(502, "Không thể upload file lên Cloudinary. Vui lòng thử lại.");
+            _logger.LogError(ex, "Failed to upload file to Cloudinary: {FileName}", file.FileName);
+            throw new IncidentServiceException(502, "Unable to upload the file. Please try again.");
         }
     }
 
@@ -153,7 +153,7 @@ public class CloudinaryService : ICloudinaryService
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Không thể xóa file Cloudinary: {PublicId}", publicId);
+            _logger.LogWarning(ex, "Unable to delete Cloudinary file: {PublicId}", publicId);
             return false;
         }
     }

@@ -19,6 +19,31 @@ namespace PaymentAPI.Repositories
             _db = db;
         }
 
+        // Serialize every payout for an order across all PaymentAPI instances.
+        public async Task<IAsyncDisposable?> LockOrderAsync(int orderId, CancellationToken ct = default)
+        {
+            if (!_db.Database.IsRelational()) return null;
+            await _db.Database.OpenConnectionAsync(ct);
+            try
+            {
+                await _db.Database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_lock(7432, {orderId})", ct);
+                return new RefundOrderLock(_db, orderId);
+            }
+            catch { await _db.Database.CloseConnectionAsync(); throw; }
+        }
+
+        // Locate a replay without creating another refund record or gateway request.
+        public Task<PaymentRefund?> GetByOperationKeyAsync(string key, CancellationToken ct = default)
+            => _db.PaymentRefunds.FirstOrDefaultAsync(r => r.OperationKey == key, ct);
+
+        // Pending and uncertain payouts reserve money until their result is resolved.
+        public async Task<long> GetReservedAmountAsync(int orderId, int? excludedRefundId, CancellationToken ct = default, bool includeSimulation = true)
+            => await _db.PaymentRefunds.Where(r => r.OrderId == orderId &&
+                (includeSimulation || (r.ReconciliationStatus != "Simulated" && r.Gateway != "SimulatedLedger" && r.Gateway != "SimulatedBankTransfer")) &&
+                (!excludedRefundId.HasValue || r.PaymentRefundId != excludedRefundId.Value) &&
+                (r.Status == "Refunded" || r.Status == "Pending" || r.Status == "Uncertain"))
+                .SumAsync(r => (long?)r.Amount, ct) ?? 0;
+
         public async Task<PaymentRefund?> GetByReturnRequestIdAsync(int returnRequestId, CancellationToken ct = default)
         {
             return await _db.PaymentRefunds.FirstOrDefaultAsync(r => r.ReturnRequestId == returnRequestId, ct);
@@ -42,7 +67,7 @@ namespace PaymentAPI.Repositories
         public async Task<long> GetRefundedAmountByOrderIdAsync(int orderId, CancellationToken ct = default)
         {
             return await _db.PaymentRefunds
-                .Where(r => r.OrderId == orderId && r.Status == "Refunded")
+                .Where(r => r.OrderId == orderId && r.Status == "Refunded" && r.ReconciliationStatus != "Simulated")
                 .SumAsync(r => (long?)r.Amount, ct) ?? 0;
         }
 
@@ -73,7 +98,11 @@ namespace PaymentAPI.Repositories
             if (!string.IsNullOrWhiteSpace(filter.Status) && !string.Equals(filter.Status, "All", StringComparison.OrdinalIgnoreCase))
             {
                 if (filter.Status.Equals("Completed", StringComparison.OrdinalIgnoreCase) || filter.Status.Equals("Refunded", StringComparison.OrdinalIgnoreCase))
-                    query = query.Where(r => r.Status == "Refunded");
+                    query = query.Where(r => r.Status == "Refunded" && r.ReconciliationStatus != "Simulated");
+                else if (filter.Status.Equals("Simulated", StringComparison.OrdinalIgnoreCase))
+                    query = query.Where(r => r.ReconciliationStatus == "Simulated");
+                else if (filter.Status.Equals("Pending", StringComparison.OrdinalIgnoreCase))
+                    query = query.Where(r => r.Status == "Pending" || r.Status == "Uncertain");
                 else
                     query = query.Where(r => r.Status == filter.Status);
             }

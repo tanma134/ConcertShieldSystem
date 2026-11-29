@@ -72,6 +72,8 @@ namespace CheckinAPI.Services
                 }
             }
 
+            if (eventInfo == null || eventInfo.Status.Equals("Cancelled", StringComparison.OrdinalIgnoreCase) || eventInfo.Status.Equals("Postponed", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("An offline admission package is unavailable for this event.");
             var gates = await _eventApiClient.GetEventGatesAsync(eventId);
 
             if (string.IsNullOrWhiteSpace(gateName) && staffUserId > 0)
@@ -180,6 +182,9 @@ namespace CheckinAPI.Services
             }
 
             int newlyCheckedIn = 0;
+            var eventInfo = await _eventApiClient.GetEventInfoAsync(request.EventId);
+            if (eventInfo == null || eventInfo.Status.Equals("Cancelled", StringComparison.OrdinalIgnoreCase) || eventInfo.Status.Equals("Postponed", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("This event is unavailable for offline admission synchronization.");
             int alreadyUsedCount = 0;
             var conflictsList = new List<OfflineSyncConflictDTO>();
 
@@ -190,6 +195,15 @@ namespace CheckinAPI.Services
 
                 var ticket = await _repository.GetTicketByCodeAsync(code);
                 if (ticket == null) continue;
+                // Never revive a cancelled or returned ticket from an outdated offline package.
+                if (ticket.EventId != request.EventId ||
+                    string.Equals(ticket.Status, "Cancelled", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(ticket.Status, "Returned", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(ticket.Status, "Refunded", StringComparison.OrdinalIgnoreCase))
+                {
+                    _logger.LogWarning("Rejected offline admission for inactive ticket {TicketId}", ticket.TicketId);
+                    continue;
+                }
 
                 var gateId = scan.GateId ?? request.GateId ?? "GATE_A";
                 var gateName = gateId.Contains("Gate", StringComparison.OrdinalIgnoreCase)

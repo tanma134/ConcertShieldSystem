@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams, useNavigate, Link } from "react-router-dom";
+
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import EventCard from "../components/EventCard";
@@ -105,6 +106,8 @@ function SpotlightCard({ event }) {
 }
 
 export default function HomePage() {
+
+
   const [searchParams] = useSearchParams();
   const q = searchParams.get("q") || "";
 

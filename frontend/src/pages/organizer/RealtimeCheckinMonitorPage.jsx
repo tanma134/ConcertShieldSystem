@@ -1,9 +1,9 @@
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import OrganizerShell from "./OrganizerShell";
 import checkinApi from "../../api/checkinApi";
 import eventApi from "../../api/eventApi";
-import reportApi, { saveBlob } from "../../api/reportApi";
+import  { saveBlob } from "../../api/reportApi";
 import { useAuth } from "../../context/AuthContext";
 import OfflineConflictModal from "../../components/OfflineConflictModal";
 import "./RealtimeCheckinMonitorPage.css";
@@ -11,7 +11,7 @@ import "./RealtimeCheckinMonitorPage.css";
 export default function RealtimeCheckinMonitorPage() {
   const { eventId } = useParams();
   const navigate = useNavigate();
-  const { user, isAuthenticated, isAdmin, isOrganizer } = useAuth();
+  const {   isAdmin, isOrganizer } = useAuth();
 
   const [activeEventId, setActiveEventId] = useState(eventId ? Number(eventId) : null);
   const [eventList, setEventList] = useState([]);
@@ -34,7 +34,7 @@ export default function RealtimeCheckinMonitorPage() {
   const [refreshing, setRefreshing] = useState(false);
   const [exporting, setExporting] = useState(false);
 
-  const isInitialMount = useRef(true);
+
 
   useEffect(() => {
     if (eventId) {
@@ -87,17 +87,16 @@ export default function RealtimeCheckinMonitorPage() {
     };
     loadEvents();
   }, [isOrganizer, isAdmin]);
-
-  const fetchPendingConflictsCount = useCallback(async () => {
-    try {
-      const res = await checkinApi.getOfflineConflicts({ eventId: Number(activeEventId), status: "PENDING" });
-      const raw = res?.data?.data ?? res?.data;
-      const list = Array.isArray(raw) ? raw : (Array.isArray(raw?.conflicts) ? raw.conflicts : []);
-      setPendingConflictsCount(list.length);
-    } catch (e) {
-      // ignore
-    }
-  }, [activeEventId]);
+const fetchPendingConflictsCount = useCallback(async () => {
+  try {
+    const res = await checkinApi.getOfflineConflicts({ eventId: Number(activeEventId), status: "PENDING" });
+    const raw = res?.data?.data ?? res?.data;
+    const list = Array.isArray(raw) ? raw : (Array.isArray(raw?.conflicts) ? raw.conflicts : []);
+    setPendingConflictsCount(list.length);
+  } catch {
+    // ignore
+  }
+}, [activeEventId]);
 
   // Fetch telemetry from API
   const fetchMonitorData = useCallback(async (isManualTrigger = false) => {
@@ -280,8 +279,6 @@ export default function RealtimeCheckinMonitorPage() {
     checkedIn = 0,
     pending = 0,
     occupancyRate = 0,
-    currentScanRatePerMin = 0,
-    peakScanRatePerMin = 0,
     gates = [],
     zones = [],
     recentScans = []

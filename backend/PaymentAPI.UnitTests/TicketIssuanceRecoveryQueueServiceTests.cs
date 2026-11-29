@@ -1,4 +1,4 @@
-﻿using Moq;
+using Moq;
 using PaymentAPI.API;
 using PaymentAPI.DTOs;
 using PaymentAPI.Models;
@@ -8,7 +8,7 @@ using Xunit;
 
 namespace PaymentAPI.Tests;
 
-public class PaymentReconciliationFailedQueueServiceTests
+public class TicketIssuanceRecoveryQueueServiceTests
 {
     private const long PaymentAmount = 1000;
 
@@ -18,7 +18,7 @@ public class PaymentReconciliationFailedQueueServiceTests
         var (service, repository, _, _) = CreateService();
 
         await Assert.ThrowsAsync<ArgumentException>(() =>
-            service.GetFailedTransactionQueueAsync(
+            service.GetTicketIssuanceRecoveryQueueAsync(
                 from: new DateTime(2026, 10, 20),
                 to: new DateTime(2026, 10, 19),
                 page: 1,
@@ -34,7 +34,7 @@ public class PaymentReconciliationFailedQueueServiceTests
     {
         var (service, _, _, _) = CreateService();
 
-        var result = await service.GetFailedTransactionQueueAsync(
+        var result = await service.GetTicketIssuanceRecoveryQueueAsync(
             from: null,
             to: null,
             page: 0,
@@ -67,7 +67,7 @@ public class PaymentReconciliationFailedQueueServiceTests
             transactions: transactions,
             orders: orders);
 
-        var result = await service.GetFailedTransactionQueueAsync(
+        var result = await service.GetTicketIssuanceRecoveryQueueAsync(
             from: null,
             to: null,
             page: 1,
@@ -84,7 +84,7 @@ public class PaymentReconciliationFailedQueueServiceTests
     {
         var (service, _, ticketApi, _) = CreateService();
 
-        var result = await service.GetFailedTransactionQueueAsync(
+        var result = await service.GetTicketIssuanceRecoveryQueueAsync(
             from: null,
             to: null,
             page: 1,
@@ -122,7 +122,7 @@ public class PaymentReconciliationFailedQueueServiceTests
             transactions: transactions,
             orders: orders);
 
-        var result = await service.GetFailedTransactionQueueAsync(
+        var result = await service.GetTicketIssuanceRecoveryQueueAsync(
             from: null,
             to: null,
             page: 1,
@@ -183,7 +183,7 @@ public class PaymentReconciliationFailedQueueServiceTests
             transactions: new[] { olderSuccess, latestSuccess, laterFailure },
             orders: orders);
 
-        var item = Assert.Single((await service.GetFailedTransactionQueueAsync(
+        var item = Assert.Single((await service.GetTicketIssuanceRecoveryQueueAsync(
             from: null,
             to: null,
             page: 1,
@@ -209,7 +209,7 @@ public class PaymentReconciliationFailedQueueServiceTests
             transactions: new[] { transaction },
             resolvedIds: new HashSet<int> { 701 });
 
-        var result = await service.GetFailedTransactionQueueAsync(
+        var result = await service.GetTicketIssuanceRecoveryQueueAsync(
             from: null,
             to: null,
             page: 1,
@@ -250,7 +250,7 @@ public class PaymentReconciliationFailedQueueServiceTests
             transactions: transactions,
             orders: orders);
 
-        var result = await service.GetFailedTransactionQueueAsync(
+        var result = await service.GetTicketIssuanceRecoveryQueueAsync(
             from: from,
             to: to,
             page: 1,
@@ -283,7 +283,7 @@ public class PaymentReconciliationFailedQueueServiceTests
             transactions: new[] { transaction },
             orders: orders);
 
-        var result = await service.GetFailedTransactionQueueAsync(
+        var result = await service.GetTicketIssuanceRecoveryQueueAsync(
             from: null,
             to: null,
             page: 1,
@@ -320,7 +320,7 @@ public class PaymentReconciliationFailedQueueServiceTests
             transactions: transactions,
             orders: orders);
 
-        var item = Assert.Single((await service.GetFailedTransactionQueueAsync(
+        var item = Assert.Single((await service.GetTicketIssuanceRecoveryQueueAsync(
             from: null,
             to: null,
             page: 1,
@@ -349,7 +349,7 @@ public class PaymentReconciliationFailedQueueServiceTests
             transactions: new[] { transaction },
             orders: orders);
 
-        var result = await service.GetFailedTransactionQueueAsync(
+        var result = await service.GetTicketIssuanceRecoveryQueueAsync(
             from: null,
             to: null,
             page: 1,
@@ -378,7 +378,7 @@ public class PaymentReconciliationFailedQueueServiceTests
             transactions: new[] { transaction },
             orders: orders);
 
-        var item = Assert.Single((await service.GetFailedTransactionQueueAsync(
+        var item = Assert.Single((await service.GetTicketIssuanceRecoveryQueueAsync(
             from: null,
             to: null,
             page: 1,
@@ -420,7 +420,7 @@ public class PaymentReconciliationFailedQueueServiceTests
             transactions: new[] { transaction },
             orders: orders);
 
-        var item = Assert.Single((await service.GetFailedTransactionQueueAsync(
+        var item = Assert.Single((await service.GetTicketIssuanceRecoveryQueueAsync(
             from: null,
             to: null,
             page: 1,
@@ -453,7 +453,7 @@ public class PaymentReconciliationFailedQueueServiceTests
             transactions: new[] { transaction },
             orders: orders);
 
-        var item = Assert.Single((await service.GetFailedTransactionQueueAsync(
+        var item = Assert.Single((await service.GetTicketIssuanceRecoveryQueueAsync(
             from: null,
             to: null,
             page: 1,
@@ -495,7 +495,7 @@ public class PaymentReconciliationFailedQueueServiceTests
             transactions: transactions,
             orders: orders);
 
-        var result = await service.GetFailedTransactionQueueAsync(
+        var result = await service.GetTicketIssuanceRecoveryQueueAsync(
             from: null,
             to: null,
             page: 1,
@@ -533,7 +533,7 @@ public class PaymentReconciliationFailedQueueServiceTests
             transactions: transactions,
             orders: orders);
 
-        var result = await service.GetFailedTransactionQueueAsync(
+        var result = await service.GetTicketIssuanceRecoveryQueueAsync(
             from: null,
             to: null,
             page: 2,
@@ -555,7 +555,7 @@ public class PaymentReconciliationFailedQueueServiceTests
             .ThrowsAsync(new InvalidOperationException("Database unavailable"));
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            service.GetFailedTransactionQueueAsync(
+            service.GetTicketIssuanceRecoveryQueueAsync(
                 from: null,
                 to: null,
                 page: 1,
@@ -578,7 +578,7 @@ public class PaymentReconciliationFailedQueueServiceTests
                 new InvalidOperationException("Resolution store unavailable"));
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            service.GetFailedTransactionQueueAsync(
+            service.GetTicketIssuanceRecoveryQueueAsync(
                 from: null,
                 to: null,
                 page: 1,
@@ -607,7 +607,7 @@ public class PaymentReconciliationFailedQueueServiceTests
             .ThrowsAsync(new InvalidOperationException("TicketAPI unavailable"));
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            service.GetFailedTransactionQueueAsync(
+            service.GetTicketIssuanceRecoveryQueueAsync(
                 from: null,
                 to: null,
                 page: 1,
@@ -643,6 +643,15 @@ public class PaymentReconciliationFailedQueueServiceTests
 
         orders ??= new Dictionary<int, TicketOrderReconciliationInfoDto?>();
 
+        // Recovery requires the successful payment reference stored on the paid order.
+        foreach (var pair in orders)
+        {
+            if (pair.Value != null && string.IsNullOrWhiteSpace(pair.Value.PaymentGatewayRef))
+                pair.Value.PaymentGatewayRef = transactions?.Where(t => t.OrderId == pair.Key &&
+                    string.Equals(t.Status, "Success", StringComparison.OrdinalIgnoreCase) && t.Amount == pair.Value.FinalAmount)
+                    .OrderByDescending(t => t.RequestedAt).ThenByDescending(t => t.PaymentTransactionId)
+                    .FirstOrDefault()?.GatewayTransactionRef;
+        }
         ticketApi
             .Setup(client => client.GetOrderReconciliationInfoAsync(
                 It.IsAny<int>()))

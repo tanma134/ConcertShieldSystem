@@ -52,14 +52,17 @@ public partial class TicketDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<Ticket>().Property(t => t.Status).IsConcurrencyToken();
 
-        modelBuilder.Entity<AppliedEventChange>(b => {
+        modelBuilder.Entity<AppliedEventChange>(b =>
+        {
             b.ToTable("applied_event_changes"); b.HasKey(x => x.ChangeId);
             b.HasIndex(x => new { x.EventId, x.ScheduleVersion }).IsUnique();
             foreach (var p in typeof(AppliedEventChange).GetProperties()) b.Property(p.Name).HasColumnName(System.Text.RegularExpressions.Regex.Replace(p.Name, "([a-z0-9])([A-Z])", "$1_$2").ToLowerInvariant());
             b.Property(x => x.ChangeId).ValueGeneratedNever();
         });
-        modelBuilder.Entity<AffectedTicket>(b => {
+        modelBuilder.Entity<AffectedTicket>(b =>
+        {
             b.ToTable("affected_tickets"); b.HasKey(x => x.Id);
             foreach (var p in typeof(AffectedTicket).GetProperties()) b.Property(p.Name).HasColumnName(System.Text.RegularExpressions.Regex.Replace(p.Name, "([a-z0-9])([A-Z])", "$1_$2").ToLowerInvariant());
             b.Property(x => x.Id).UseIdentityAlwaysColumn();
@@ -73,6 +76,8 @@ public partial class TicketDbContext : DbContext
             entity.HasKey(e => e.OrderId).HasName("orders_pkey");
 
             entity.ToTable("orders");
+            entity.Property(e => e.RefundPolicyJson).HasColumnName("refund_policy_json").HasColumnType("jsonb");
+            entity.Property(e => e.RefundState).HasColumnName("refund_state").HasMaxLength(30).HasDefaultValue("None");
 
             entity.HasIndex(e => e.CustomerId, "ix_orders_customer_id");
 
@@ -342,6 +347,9 @@ public partial class TicketDbContext : DbContext
             entity.Property(e => e.ManualRefundProcessedAt).HasColumnName("manual_refund_processed_at");
             entity.Property(e => e.ProofUrl).HasColumnName("proof_url");
             entity.Property(e => e.BankVerificationJson).HasColumnName("bank_verification_json").HasColumnType("jsonb");
+            entity.Property(e => e.ExecutionMode).HasMaxLength(30).HasColumnName("execution_mode").HasDefaultValue("Manual");
+            entity.Property(e => e.PayoutClaimedBy).HasColumnName("payout_claimed_by");
+            entity.Property(e => e.PayoutClaimedAt).HasColumnName("payout_claimed_at");
 
             entity.HasOne(d => d.Ticket).WithMany()
                 .HasForeignKey(d => d.TicketId)

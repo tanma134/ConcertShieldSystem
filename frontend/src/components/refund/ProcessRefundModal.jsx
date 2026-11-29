@@ -9,6 +9,13 @@ export default function ProcessRefundModal({
   onClose,
   onSuccess,
 }) {
+  // Reuse the key for retries while this refund command remains open.
+  const [operationKey] = useState(() => {
+    const storageKey = `refund-operation:${orderId}`;
+    const key = sessionStorage.getItem(storageKey) || crypto.randomUUID();
+    sessionStorage.setItem(storageKey, key);
+    return key;
+  });
   const [loadingOrder, setLoadingOrder] = useState(true);
   const [orderSummary, setOrderSummary] = useState(null);
   const [refundType, setRefundType] = useState("Full"); // "Full" | "Partial"
@@ -28,7 +35,8 @@ export default function ProcessRefundModal({
         const data = res.data?.data || res.data;
         if (active) {
           setOrderSummary(data);
-          const max = data.maxRefundableAmount || data.originalAmount || 0;
+          if (!data.canProcessDirectRefund) setError("This order must be handled through its ticket return requests or automatic cancellation refunds.");
+          const max = data.maxRefundableAmount ?? 0;
           setAmount(max.toString());
         }
       } catch (err) {
@@ -58,6 +66,10 @@ export default function ProcessRefundModal({
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!orderSummary?.canProcessDirectRefund) {
+      setError("Use this order's ticket return or automatic cancellation workflow.");
+      return;
+    }
     setError("");
 
     const numericAmount = parseInt(amount, 10);
@@ -76,6 +88,7 @@ export default function ProcessRefundModal({
     try {
       setSubmitting(true);
       const payload = {
+        operationKey,
         orderId: parseInt(orderId, 10),
         refundType,
         amount: numericAmount,
@@ -84,13 +97,14 @@ export default function ProcessRefundModal({
 
       const res = await refundApi.processRefund(payload);
       const data = res.data?.data || res.data;
+      sessionStorage.removeItem(`refund-operation:${orderId}`);
       if (onSuccess) onSuccess(data);
       if (onClose) onClose();
     } catch (err) {
       // EX-02: VNPay Refund Failure/Timeout
       const msg =
         err.response?.data?.message ||
-        "Refund request failed or timed out at the payment gateway. The attempt is logged for review/retry.";
+      "Refund request failed or timed out. Keep this request identity and inspect its recorded result before retrying.";
       setError(msg);
     } finally {
       setSubmitting(false);
@@ -119,7 +133,7 @@ export default function ProcessRefundModal({
           <div className="rf-header-title">
             <div>
               <h2>Process Refund</h2>
-              <p>Issue a full or partial refund via VNPay gateway.</p>
+              <p>Process an eligible cancellation refund. Ledger mode simulates the result without transferring money.</p>
             </div>
           </div>
           <button
@@ -251,7 +265,7 @@ export default function ProcessRefundModal({
               <button
                 type="submit"
                 className="rf-btn-submit"
-                disabled={submitting || maxRefundable <= 0}
+                disabled={submitting || maxRefundable <= 0 || !orderSummary?.canProcessDirectRefund}
               >
                 {submitting ? <span className="app-loading-spinner" role="status" aria-label="Loading" /> : "Process Refund"}
               </button>

@@ -44,6 +44,8 @@ public class IncidentRepository : IIncidentRepository
         IncidentQuery query, int requestingUserId, bool isAdmin, CancellationToken ct = default)
     {
         var q = _db.Incidents.AsNoTracking().AsQueryable();
+        if (query.AccessibleEventIds != null)
+            q = q.Where(i => query.AccessibleEventIds.Contains(i.EventId));
 
         if (query.EventId.HasValue)
             q = q.Where(i => i.EventId == query.EventId.Value);

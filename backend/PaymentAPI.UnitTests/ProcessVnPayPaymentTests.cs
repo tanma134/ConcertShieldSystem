@@ -1,4 +1,4 @@
-﻿using System.Security.Cryptography;
+using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -71,7 +71,7 @@ public class ProcessVnPayPaymentTests
                 OrderId,
                 VnPayAmount,
                 "987654321",
-                "Failed",
+                responseCode == "24" ? "Cancelled" : "Failed",
                 It.IsAny<string?>()))
             .ReturnsAsync(true);
 
@@ -84,13 +84,13 @@ public class ProcessVnPayPaymentTests
             callback.Query,
             callback.RawQuery);
 
-        Assert.Equal("Payment failed or cancelled", result);
+        Assert.Equal(responseCode == "24" ? "Payment cancelled" : "Payment failed", result);
 
         paymentTransactions.Verify(s => s.UpdatePaymentTransactionAsync(
             OrderId,
             VnPayAmount,
             "987654321",
-            "Failed",
+            responseCode == "24" ? "Cancelled" : "Failed",
             It.IsAny<string?>()),
             Times.Once);
     }

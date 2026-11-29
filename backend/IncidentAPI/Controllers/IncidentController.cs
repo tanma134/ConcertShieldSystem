@@ -9,6 +9,7 @@ namespace IncidentAPI.Controllers;
 [ApiController]
 [Route("api/incidents")]
 [Authorize]
+[ServiceFilter(typeof(IncidentScopeFilter))]
 public class IncidentController : ControllerBase
 {
     private readonly IIncidentService _service;
@@ -89,7 +90,7 @@ public class IncidentController : ControllerBase
         });
 
     [HttpPost("{id:int}/resolve")]
-    [Authorize(Policy = "CanManageIncidents")]
+    [Authorize(Policy = "CanResolveIncident")]
     public Task<IActionResult> Resolve(int id, [FromBody] ResolveIncidentRequest req) =>
         Run(async () =>
         {

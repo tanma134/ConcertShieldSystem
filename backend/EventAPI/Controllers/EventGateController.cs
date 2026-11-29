@@ -84,7 +84,7 @@ namespace EventAPI.Controllers
 
         /// <summary>
         /// GET api/events/{eventId}/gates
-        /// Lấy danh sách cổng của sự kiện kèm loại vé được phân công
+        /// List event gates and their assigned ticket types.
         /// </summary>
         [HttpGet]
         [AllowAnonymous]
@@ -105,7 +105,7 @@ namespace EventAPI.Controllers
 
         /// <summary>
         /// POST api/events/{eventId}/gates
-        /// Tạo cổng mới cho sự kiện và gán loại vé tương ứng
+        /// Create an event gate and assign its ticket types.
         /// </summary>
         [HttpPost]
         [Authorize(Policy = "RequireOrganizer")]
@@ -126,7 +126,7 @@ namespace EventAPI.Controllers
                 if (duplicateExists)
                     return BadRequest(ApiResponseDTO<object>.FailResponse($"A gate with the name '{trimmedName}' already exists for this event."));
 
-                // Chuyển AllowedTicketTypeList sang chuỗi comma-separated nếu có
+                // Serialize AllowedTicketTypeList as comma-separated values when supplied.
                 string? allowedTypes = dto.AllowedTicketTypes?.Trim();
                 if (dto.AllowedTicketTypeList != null && dto.AllowedTicketTypeList.Count > 0)
                 {
@@ -155,7 +155,7 @@ namespace EventAPI.Controllers
 
         /// <summary>
         /// PUT api/events/{eventId}/gates/{gateId}
-        /// Cập nhật thông tin cổng và loại vé phân công
+        /// Update the gate and its assigned ticket types.
         /// </summary>
         [HttpPut("{gateId:int}")]
         [Authorize(Policy = "RequireOrganizer")]
@@ -206,7 +206,7 @@ namespace EventAPI.Controllers
 
         /// <summary>
         /// DELETE api/events/{eventId}/gates/{gateId}
-        /// Xóa cổng của sự kiện
+        /// Delete an event gate.
         /// </summary>
         [HttpDelete("{gateId:int}")]
         [Authorize(Policy = "RequireOrganizer")]

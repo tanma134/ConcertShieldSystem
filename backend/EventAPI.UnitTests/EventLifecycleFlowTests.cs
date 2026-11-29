@@ -95,7 +95,8 @@ public class EventLifecycleFlowTests
         Assert.False(ex.Result.IsValid);
         Assert.Contains(ex.Result.Errors, e => e.Contains("poster", StringComparison.OrdinalIgnoreCase));
         Assert.Contains(ex.Result.Errors, e => e.Contains("ticket type", StringComparison.OrdinalIgnoreCase));
-        Assert.Contains(ex.Result.Errors, e => e.Contains("refund", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(ex.Result.Errors, e => e.Contains("EventPermit", StringComparison.Ordinal));
+        Assert.Contains(ex.Result.Errors, e => e.Contains("SafetyPlan", StringComparison.Ordinal));
     }
 
     [PostgresFact]

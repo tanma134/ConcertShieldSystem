@@ -22,7 +22,8 @@ namespace TicketAPI.Repositories
             return await _context.Orders
                 .AsNoTracking()
                 .Include(o => o.OrderDetails)
-                .Where(o => o.EventId == eventId && !o.IsDeleted && (o.Status == "Paid" || o.Status == "Refunded"))
+                .Where(o => o.EventId == eventId && !o.IsDeleted && (o.Status == "Paid" || o.Status == "Refunded" ||
+                    (o.Status == "Cancelled" && o.PaymentGatewayRef != null)))
                 .ToListAsync();
         }
 
@@ -31,10 +32,8 @@ namespace TicketAPI.Repositories
             return await _context.TicketReturnRequests
                 .AsNoTracking()
                 .Include(r => r.Ticket)
-                .Where(r => r.EventId == eventId && 
-                    (r.Status == ReturnRequestStatuses.Approved || 
-                     r.Status == ReturnRequestStatuses.Refunded || 
-                     r.Status == ReturnRequestStatuses.RefundFailed))
+                .Where(r => r.EventId == eventId && r.Status == ReturnRequestStatuses.Refunded &&
+                    r.RefundReference != null && !r.RefundReference.StartsWith("SIM-") && !r.RefundReference.StartsWith("LEDGER-"))
                 .ToListAsync();
         }
 

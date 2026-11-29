@@ -10,6 +10,7 @@ namespace IncidentAPI.Controllers;
 [Route("api/incidents/{incidentId:int}/evidences")]
 [Route("api/incidents/{incidentId:int}/evidence")]
 [Authorize]
+[ServiceFilter(typeof(IncidentScopeFilter))]
 public class EvidenceController : ControllerBase
 {
     private readonly IEvidenceService _evidenceService;
