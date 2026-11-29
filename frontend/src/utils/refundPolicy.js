@@ -6,6 +6,7 @@ export const REFUND_POLICY_WARNING = (hours) =>
 
 export function getRefundDeadlineHours(policies) {
   const deadlines = (policies || [])
+    .filter((policy) => policy?.isActive !== false && Number(policy?.refundPercent) > 0)
     .map((policy) => Number(policy?.deadlineBeforeEventHours))
     .filter((hours) => Number.isFinite(hours) && hours >= 0);
   return deadlines.length ? Math.min(...deadlines) : null;
@@ -17,7 +18,7 @@ export function getCustomerRefundWarning(event, now = Date.now()) {
   if (hours == null || !Number.isFinite(startsAt)) return null;
 
   const deadline = startsAt - hours * 60 * 60 * 1000;
-  return now >= deadline ? REFUND_POLICY_WARNING(hours) : null;
+  return now > deadline ? REFUND_POLICY_WARNING(hours) : null;
 }
 
 export function maskAccountNumber(accountNumber) {

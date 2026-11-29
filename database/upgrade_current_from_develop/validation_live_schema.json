@@ -1,0 +1,68 @@
+﻿[
+    {
+        "Database":  "event",
+        "Baseline":  "Configured local database schema (no source data copied)",
+        "AppliedTwice":  true,
+        "MappedColumnsVerified":  true,
+        "ExistingDataUnchanged":  true,
+        "AddedColumns":  [
+                             "event_staff.shift_end_date"
+                         ],
+        "BaselineTables":  26
+    },
+    {
+        "Database":  "ticket",
+        "Baseline":  "Configured local database schema (no source data copied)",
+        "AppliedTwice":  true,
+        "MappedColumnsVerified":  true,
+        "ExistingDataUnchanged":  true,
+        "AddedColumns":  [
+                             "checkin_logs.customer_name",
+                             "checkin_logs.event_id",
+                             "checkin_logs.gate_id",
+                             "checkin_logs.gate_name",
+                             "checkin_logs.log_id",
+                             "checkin_logs.scan_method",
+                             "checkin_logs.scan_time",
+                             "checkin_logs.scanned_at",
+                             "checkin_logs.staff_user_id",
+                             "checkin_logs.status",
+                             "checkin_logs.ticket_code",
+                             "checkin_logs.zone_name",
+                             "offline_sync_conflicts.attendee_name",
+                             "offline_sync_conflicts.conflict_id",
+                             "offline_sync_conflicts.duplicate_gate_id",
+                             "offline_sync_conflicts.duplicate_gate_name",
+                             "offline_sync_conflicts.duplicate_method",
+                             "offline_sync_conflicts.duplicate_scanned_at",
+                             "offline_sync_conflicts.duplicate_staff_name",
+                             "offline_sync_conflicts.earlier_gate_id",
+                             "offline_sync_conflicts.earlier_gate_name",
+                             "offline_sync_conflicts.earlier_method",
+                             "offline_sync_conflicts.earlier_scanned_at",
+                             "offline_sync_conflicts.earlier_staff_name",
+                             "offline_sync_conflicts.event_id",
+                             "offline_sync_conflicts.resolution_action",
+                             "offline_sync_conflicts.resolution_notes",
+                             "offline_sync_conflicts.resolved_at",
+                             "offline_sync_conflicts.resolved_by_name",
+                             "offline_sync_conflicts.resolved_by_user_id",
+                             "offline_sync_conflicts.seat_number",
+                             "offline_sync_conflicts.status",
+                             "offline_sync_conflicts.ticket_code",
+                             "offline_sync_conflicts.zone_name"
+                         ],
+        "BaselineTables":  15
+    },
+    {
+        "Database":  "payment",
+        "Baseline":  "Configured local database schema (no source data copied)",
+        "AppliedTwice":  true,
+        "MappedColumnsVerified":  true,
+        "ExistingDataUnchanged":  true,
+        "AddedColumns":  [
+
+                         ],
+        "BaselineTables":  6
+    }
+]

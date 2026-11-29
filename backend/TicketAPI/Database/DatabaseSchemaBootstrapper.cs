@@ -64,5 +64,8 @@ public static class DatabaseSchemaBootstrapper
             ALTER TABLE public.tickets ADD COLUMN IF NOT EXISTS is_inside boolean NOT NULL DEFAULT false;
             ALTER TABLE public.tickets ADD COLUMN IF NOT EXISTS re_entry_count integer NOT NULL DEFAULT 0;
             """);
+        using var migration = new StreamReader(typeof(DatabaseSchemaBootstrapper).Assembly
+            .GetManifestResourceStream("TicketAPI.Database.010_refund_safety.sql")!);
+        await db.Database.ExecuteSqlRawAsync(await migration.ReadToEndAsync());
     }
 }

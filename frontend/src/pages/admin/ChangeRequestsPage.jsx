@@ -43,13 +43,13 @@ export default function ChangeRequestsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   },[items]);
 
-  const open=async item=>{
+  async function open(item) {
     setSelected(item);setNote('');setNotice('');setError('');setImpact(null);
     try{
       const r=await api.affected(item.eventId,item.id,{tab:'orders',page:1,pageSize:1});
       setImpact(r.data.data.summary);
     }catch{setImpact(undefined);}
-  };
+  }
 
   const [confirmAction, setConfirmAction] = useState(null);
 
@@ -57,8 +57,8 @@ export default function ChangeRequestsPage() {
     const problem = validateChangeReview(decision, note);
     if (problem) { setError(problem); return; }
     const title = decision === 'Approved' ? 'Approve Change Request' : 'Reject Change Request';
-    const message = decision === 'Approved' 
-      ? 'Are you sure you want to approve this change? Customers will be notified immediately.' 
+    const message = decision === 'Approved'
+      ? 'Are you sure you want to approve this change? Customers will be notified immediately.'
       : 'Are you sure you want to reject this change request?';
     setConfirmAction({ decision, title, message });
   };

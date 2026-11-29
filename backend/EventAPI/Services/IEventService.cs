@@ -57,5 +57,6 @@ namespace EventAPI.Services
         Task<bool> ConfirmPaidOrderSaleAsync(int eventId, ConfirmEventSaleRequestDTO request);
 
         Task<bool> ReleaseReturnedTicketAsync(int eventId, int ticketTypeId, int quantity);
+        Task<bool> ReleaseReturnedTicketOnceAsync(int eventId, int ticketTypeId, int quantity, string releaseKey);
     }
 }

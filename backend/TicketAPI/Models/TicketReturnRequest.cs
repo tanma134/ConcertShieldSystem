@@ -16,6 +16,9 @@ public partial class TicketReturnRequest
     public string Reason { get; set; } = null!;
 
     public string Status { get; set; } = "Pending";
+    public string ExecutionMode { get; set; } = "Manual";
+    public int? PayoutClaimedBy { get; set; }
+    public DateTime? PayoutClaimedAt { get; set; }
 
     public long RefundAmount { get; set; }
 

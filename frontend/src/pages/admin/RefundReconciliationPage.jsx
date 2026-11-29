@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState } from "react";
 import AdminShell from "./AdminShell";
 import refundApi from "../../api/refundApi";
 import ProcessRefundModal from "../../components/refund/ProcessRefundModal";
@@ -54,7 +54,9 @@ export default function RefundReconciliationPage() {
   };
 
   useEffect(() => {
-    fetchReport();
+    // Schedule loading after the filter render and cancel superseded effects.
+    const timer = setTimeout(() => { fetchReport(); }, 0);
+    return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [statusFilter, selectedEventId]);
 
@@ -65,7 +67,7 @@ export default function RefundReconciliationPage() {
 
   const handleProcessRefundSuccess = (res) => {
     toast.success(
-      `Refund processed successfully (${res.reference || "Gateway confirmed"}).`
+      res.reference?.startsWith("LEDGER-") ? `Refund simulated (${res.reference}). No money transferred.` : `Refund processed successfully (${res.reference || "Recorded"}).`
     );
     fetchReport();
   };
@@ -335,6 +337,7 @@ export default function RefundReconciliationPage() {
               { id: "Pending", label: "Pending Refunds" },
               { id: "Mismatched", label: "Mismatched" },
               { id: "Completed", label: "Completed" },
+              { id: "Simulated", label: "Simulated (no transfer)" },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -358,7 +361,7 @@ export default function RefundReconciliationPage() {
         {/* Zero Mismatches Banner (A.1) */}
         {!loading && mismatchedCount === 0 && (
           <div className="rr-banner-match">
-            
+
             <span>
               All compared refund records reconcile successfully (0 mismatches detected).
             </span>
@@ -436,20 +439,7 @@ export default function RefundReconciliationPage() {
                       </td>
                       <td className="rr-cell-actions" style={{ textAlign: "right" }}>
                         <div style={{ display: "inline-flex", alignItems: "center", justifyContent: "flex-end", gap: "6px" }}>
-                          {r.status === "Pending" && (
-                            <button
-                              type="button"
-                              className="rr-action-process-btn"
-                              style={{ margin: 0, padding: "4px 10px", fontSize: "12px" }}
-                              onClick={() => {
-                                setProcessOrderId(r.orderId);
-                                setProcessCustomerName(r.customerName);
-                              }}
-                              title="Process refund for this order"
-                            >
-                              Process
-                            </button>
-                          )}
+                          {["Pending", "Uncertain"].includes(r.status) && <span className="ow-hint">Awaiting processing / reconciliation</span>}
                           {r.status === "Failed" && (
                             <button
                               type="button"

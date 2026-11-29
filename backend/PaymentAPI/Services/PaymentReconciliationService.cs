@@ -87,9 +87,6 @@ namespace PaymentAPI.Services
                     await _ticketApiClient.GetOrderReconciliationInfoAsync(
                         latest.OrderId);
 
-                // Mặc định dùng transaction mới nhất.
-                // Nếu order Paid đang thiếu vé/QR, chọn một payment Success
-                // hợp lệ để hành động Repair có thể xác thực được transaction.
                 var transactionForResolution = latest;
 
                 if (order != null)
@@ -542,8 +539,7 @@ namespace PaymentAPI.Services
                 if (missingTicketCount == 0 && order.TicketsWithoutQrCount == 0)
                     continue;
 
-                // Chỉ đưa vào queue payment Success khớp đúng số tiền và
-                // gateway reference mà TicketAPI đã lưu trên order.
+
                 var matchingPayment = candidatePayments
                     .Where(transaction =>
                         transaction.Amount == order.FinalAmount &&

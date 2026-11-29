@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import supportCaseApi from "../../api/supportCaseApi";
-import { useAuth } from "../../context/AuthContext";
+
 import { useToast } from "../../components/ToastProvider";
 import StaffShell from "../staff/StaffShell";
 import AdminShell from "../admin/AdminShell";
@@ -24,7 +24,7 @@ const PlusIcon = () => (
 
 // Format helper
 const formatDate = (dateStr) => {
-  if (!dateStr) return "â€”";
+  if (!dateStr) return "—";
   const d = new Date(dateStr);
   return d.toLocaleString("en-US", {
     year: "numeric",
@@ -38,7 +38,7 @@ const formatDate = (dateStr) => {
 export default function SupportCaseListPage() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { user } = useAuth();
+
   const toast = useToast();
 
   const isAdminPath = location.pathname.startsWith("/admin");

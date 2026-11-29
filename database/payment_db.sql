@@ -135,4 +135,8 @@ BEGIN
 END
 $$;
 
+-- Keep the caller's operation identity separate from the gateway's result reference.
+ALTER TABLE public.payment_refunds ADD COLUMN IF NOT EXISTS operation_key varchar(100);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_payment_refunds_operation_key ON public.payment_refunds(operation_key);
+
 COMMIT;

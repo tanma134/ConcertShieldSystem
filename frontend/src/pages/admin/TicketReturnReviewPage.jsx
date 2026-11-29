@@ -4,7 +4,6 @@ import { maskAccountNumber } from "../../utils/refundPolicy";
 import { apiErrorMessage } from "../../utils/apiError";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../components/ToastProvider";
-import PanelShell from "../../components/PanelShell";
 import AdminShell from "./AdminShell";
 import StaffShell from "../staff/StaffShell";
 import { formatPrice } from "../../utils/format";
@@ -14,10 +13,6 @@ import RefundAccountVerificationModal from "../../components/refund/RefundAccoun
 import EvidenceUploader from "../../components/EvidenceUploader";
 
 // Staff only see the ticket return queue and home link.
-const STAFF_LINKS = [
-  ["/staff/returns", "Return Requests", true],
-  ["/", "← Back to site", true],
-];
 
 const MIN_REJECT_NOTE = 5;
 
@@ -89,6 +84,12 @@ function getReturnStatusBadge(status) {
           Transfer Failed
         </span>
       );
+    case "RefundInfoRequired":
+      return (
+        <span style={{ ...base, background: "#fff7ed", color: "#c2410c", border: "1px solid #ffedd5" }}>
+          Awaiting customer account
+        </span>
+      );
     case "Rejected":
       return (
         <span style={{ ...base, background: "#fee2e2", color: "#991b1b", border: "1px solid #fecaca" }}>
@@ -134,7 +135,23 @@ function ReturnQueue({ isAdmin, currentUserId }) {
   const [decision, setDecision] = useState(null); // { row, approve, note, error, busy }
   const [payoutModal, setPayoutModal] = useState(null); // { row, reference, amount, note, error, busy }
   const [inspectItem, setInspectItem] = useState(null);
+  const [inspectBankDetails, setInspectBankDetails] = useState(null);
+  const inspectRequestId = inspectItem?.ticketReturnRequestId;
+  useEffect(() => {
+    let cancelled = false;
+    if (isAdmin && inspectRequestId) {
+      ticketReturnApi.bankDetails(inspectRequestId).then(response => {
+        if (!cancelled) setInspectBankDetails({ ...response.data.data, requestId: inspectRequestId });
+      }).catch(failure => {
+        if (!cancelled) toast.error(apiErrorMessage(failure, "Could not retrieve the full bank account."));
+      });
+    }
+    return () => { cancelled = true; };
+  }, [isAdmin, inspectRequestId, toast]);
+  const fullInspectAccount = isAdmin && inspectRequestId != null && inspectBankDetails?.requestId === inspectRequestId
+    ? inspectBankDetails?.bankAccountNumber : null;
   const [activeEvidence, setActiveEvidence] = useState(null);
+  const [informationRequest, setInformationRequest] = useState(null);
   const [verificationItem, setVerificationItem] = useState(null);
 
   const load = async () => {
@@ -152,17 +169,37 @@ function ReturnQueue({ isAdmin, currentUserId }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { load(); }, [status]);
 
-  const confirmManualRefund = (row) => {
+  // Load the audited destination before accounting records the transfer.
+  const confirmManualRefund = async (row) => {
     if (!isAdmin || !row.isBankAccountVerified) {
       toast.error("Accounting must verify the receiving account before a transfer can be confirmed.");
       return;
     }
+    // Step 1: Reveal the full (unmasked) destination account — required to show Admin before transfer.
+    let destination;
+    try {
+      const response = await ticketReturnApi.bankDetails(row.ticketReturnRequestId);
+      destination = response.data.data;
+    } catch (failure) {
+      toast.error(apiErrorMessage(failure, "Could not retrieve destination bank account."));
+      return;
+    }
+    // Step 2: Reserve a payout slot in the ledger (idempotent — safe to retry).
+    let reservation;
+    try {
+      reservation = (await ticketReturnApi.beginManualRefund(row.ticketReturnRequestId)).data.data;
+    } catch (failure) {
+      toast.error(apiErrorMessage(failure, "Could not reserve this refund. Do not transfer money; retry the reservation."));
+      return;
+    }
     setPayoutModal({
       row,
-      reference: "",
+      destination,
+      reference: reservation?.manualRefundReference || "",
       amount: String(row.refundAmount || 0),
       note: "",
       receipt: "",
+      existingTransfer: reservation?.manualRefundReference || null,
       error: "",
       busy: false,
     });
@@ -229,6 +266,30 @@ function ReturnQueue({ isAdmin, currentUserId }) {
     }
   };
 
+  const submitInformationRequest = async () => {
+    if (!informationRequest) return;
+    const { row, note } = informationRequest;
+    if (!note || note.trim().length < 10) {
+      setInformationRequest(prev => ({ ...prev, error: "Please provide a correction note containing at least 10 characters." }));
+      return;
+    }
+    if (note.trim().length > 500) {
+      setInformationRequest(prev => ({ ...prev, error: "Note cannot exceed 500 characters." }));
+      return;
+    }
+    setInformationRequest(prev => ({ ...prev, busy: true, error: "" }));
+    try {
+      await ticketReturnApi.requestInformation(row.ticketReturnRequestId, note.trim());
+      toast.success(`Requested updated bank account from customer for Request #${row.ticketReturnRequestId}.`);
+      setInformationRequest(null);
+      await load();
+    } catch (e) {
+      const msg = apiErrorMessage(e, "Could not request account correction.");
+      setInformationRequest(prev => ({ ...prev, busy: false, error: msg }));
+      toast.error(msg);
+    }
+  };
+
   return (
     <div className="rp-wrap">
       <div className="od-head">
@@ -256,7 +317,8 @@ function ReturnQueue({ isAdmin, currentUserId }) {
             <option value="">All Statuses</option>
             <option value="Pending">Pending Review</option>
             <option value="Approved">Accounting verification / transfer</option>
-            <option value="Refunded">Refunded</option>
+            <option value="RefundInfoRequired">Awaiting customer account update</option>
+            <option value="Refunded">Refund completed (including simulations)</option>
             <option value="Rejected">Rejected</option>
           </select>
         </div>
@@ -299,9 +361,9 @@ function ReturnQueue({ isAdmin, currentUserId }) {
                     </td>
                     <td style={{ whiteSpace: "nowrap", fontWeight: 600 }}>{formatPrice(r.refundAmount || 0)}</td>
                     <td style={{ whiteSpace: "nowrap" }}>
-                      {getReturnStatusBadge(r.bankVerification?.isSimulation && r.status === "Refunded" ? "Simulated" : r.status)}
-                      {r.bankVerification?.isSimulation && <div style={{ color: "#7c3aed", fontWeight: 700 }}>SIMULATION — no money transferred</div>}
-                      {["Approved", "RefundFailed", "RefundProcessing"].includes(r.status) && <div className="ow-hint">{r.isBankAccountVerified ? "Account checks recorded" : "Awaiting account verification"}</div>}
+                      {getReturnStatusBadge((r.isSimulation || r.bankVerification?.isSimulation) && r.status === "Refunded" ? "Simulated" : r.status)}
+                      {r.bankVerification?.isSimulation && <div style={{ color: "#7c3aed", fontWeight: 700 }}>SIMULATION - no money transferred</div>}
+                      {["Approved", "RefundFailed", "RefundProcessing"].includes(r.status) && <div className="ow-hint">{r.executionMode === "Ledger" ? "Automatic cancellation simulation" : r.isBankAccountVerified ? "Account checks recorded" : "Awaiting account verification"}</div>}
                       {r.status === "RefundFailed" && r.refundError && <div className="ow-hint" style={{ color: "#b91c1c", marginTop: "4px", whiteSpace: "normal", maxWidth: "170px" }}>{r.refundError}</div>}
                       {r.status === "Refunded" && (r.refundReference || r.manualRefundReference) && <div className="ow-hint" style={{ marginTop: "4px" }}>Ref {r.refundReference || r.manualRefundReference}</div>}
                     </td>
@@ -316,24 +378,78 @@ function ReturnQueue({ isAdmin, currentUserId }) {
                         {!r.reviewedBy && !r.manualRefundProcessedBy && <span className="ow-hint">—</span>}
                       </div>
                     </td>
-                    <td style={{ whiteSpace: "nowrap", paddingRight: "14px" }}>
-                      <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "5px" }}>
-                        {r.status === "Pending" ? (
-                          <div style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
-                            <button className="tb-btn tb-btn-primary" style={{ padding: "5px 10px", fontSize: "12px" }} onClick={() => openDecision(r, true)}>Approve</button>
-                            <button className="tb-btn tb-btn-outline" style={{ padding: "5px 10px", fontSize: "12px" }} onClick={() => openDecision(r, false)}>Reject</button>
+                    <td style={{ whiteSpace: "nowrap", paddingRight: "14px", verticalAlign: "middle" }}>
+                      <div style={{ display: "flex", flexDirection: "column", gap: "6px", width: "160px" }}>
+                        {r.executionMode === "Ledger" ? (
+                          <span className="ow-hint">{r.status === "Refunded" ? "Simulation completed" : "Automatic simulation queued"}</span>
+                        ) : r.status === "Pending" ? (
+                          <div style={{ display: "flex", gap: "6px" }}>
+                            <button
+                              className="tb-btn tb-btn-primary"
+                              style={{ flex: 1, padding: "5px 0", fontSize: "12px", justifyContent: "center" }}
+                              onClick={() => openDecision(r, true)}
+                            >
+                              Approve
+                            </button>
+                            <button
+                              className="tb-btn tb-btn-outline"
+                              style={{ flex: 1, padding: "5px 0", fontSize: "12px", justifyContent: "center" }}
+                              onClick={() => openDecision(r, false)}
+                            >
+                              Reject
+                            </button>
                           </div>
-                        ) : r.status === "Approved" || r.status === "ApprovedPendingManualRefund" || r.status === "RefundProcessing" || r.status === "RefundFailed" ? (
+                        ) : (r.status === "Approved" || r.status === "ApprovedPendingManualRefund" || r.status === "RefundProcessing" || r.status === "RefundFailed") ? (
                           <>
-                            {isAdmin && !r.isBankAccountVerified && <button className="tb-btn tb-btn-primary" style={{ padding: "5px 10px", fontSize: "12px" }} onClick={() => setVerificationItem(r)}>Verify receiving account</button>}
-                            <button className="tb-btn tb-btn-primary" style={{ padding: "5px 10px", fontSize: "12px" }} disabled={!isAdmin || !r.isBankAccountVerified} onClick={() => confirmManualRefund(r)}>{r.bankVerification?.isSimulation ? "Record simulated transfer" : "Confirm Transfer"}</button>
+                            {isAdmin && !r.isBankAccountVerified && (
+                              <button
+                                className="tb-btn tb-btn-primary"
+                                style={{ width: "100%", padding: "5px 8px", fontSize: "11.5px", justifyContent: "center" }}
+                                onClick={() => setVerificationItem(r)}
+                              >
+                                Verify receiving account
+                              </button>
+                            )}
+                            {isAdmin && r.isBankAccountVerified && (
+                              <button
+                                className="tb-btn tb-btn-primary"
+                                style={{ width: "100%", padding: "5px 8px", fontSize: "11.5px", justifyContent: "center" }}
+                                onClick={() => confirmManualRefund(r)}
+                              >
+                                {r.bankVerification?.isSimulation ? "Record simulated transfer" : "Confirm Transfer"}
+                              </button>
+                            )}
+                            {isAdmin && r.executionMode !== "Ledger" && (
+                              <button
+                                type="button"
+                                className="tb-btn tb-btn-outline"
+                                style={{
+                                  width: "100%",
+                                  padding: "5px 8px",
+                                  fontSize: "11.5px",
+                                  justifyContent: "center",
+                                  borderColor: "#f59e0b",
+                                  color: "#b45309",
+                                  backgroundColor: "#fffbeb"
+                                }}
+                                onClick={() => setInformationRequest({ row: r, note: "", busy: false, error: "" })}
+                                title="Request customer to update invalid or inactive receiving bank account"
+                              >
+                                Request new account
+                              </button>
+                            )}
                           </>
+                        ) : r.status === "RefundInfoRequired" ? (
+                          <div style={{ textAlign: "center", padding: "4px 0", fontSize: "11px", color: "#b45309", fontWeight: 600 }}>
+                            Awaiting customer update
+                          </div>
                         ) : null}
+
                         <button
                           type="button"
                           className="tb-btn tb-btn-outline"
-                          style={{ padding: "4px 10px", fontSize: "11.5px" }}
-                          onClick={() => setInspectItem(r)}
+                          style={{ width: "100%", padding: "4px 8px", fontSize: "11.5px", justifyContent: "center" }}
+                          onClick={() => { setInspectBankDetails(null); setInspectItem(r); }}
                           title="View complete return request details"
                         >
                           Details
@@ -396,18 +512,19 @@ function ReturnQueue({ isAdmin, currentUserId }) {
               </div>
             </div>
 
+            {inspectItem.manualRefundReference && (
+              <p role="alert">The ledger already recorded transfer {inspectItem.manualRefundReference}.</p>
+            )}
             <div style={{ marginBottom: "14px", background: "#f0fdf4", border: "1px solid #bbf7d0", borderRadius: "8px", padding: "10px 14px" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
                 <span style={{ fontSize: "11px", fontWeight: 700, color: "#166534" }}>CUSTOMER BANK ACCOUNT FOR MANUAL TRANSFER</span>
-                {inspectItem.bankAccountNumber && (
+                {isAdmin && fullInspectAccount && (
                   <button
                     type="button"
                     onClick={() => {
-                      // The API only ever sends the masked account number, so this is what
-                      // can be copied. Use it to identify the request in the bank's own
-                      // beneficiary lookup; the full number stays with the customer.
-                      navigator.clipboard.writeText(maskAccountNumber(inspectItem.bankAccountNumber));
-                      toast.success(`Copied masked account ${maskAccountNumber(inspectItem.bankAccountNumber)}.`);
+                      navigator.clipboard.writeText(fullInspectAccount)
+                        .then(() => toast.success("Account number copied."))
+                        .catch(() => toast.error("Clipboard access failed."));
                     }}
                     style={{
                       fontSize: "11.5px",
@@ -431,7 +548,7 @@ function ReturnQueue({ isAdmin, currentUserId }) {
                 </div>
                 <div>
                   <span style={{ color: "#15803d", fontSize: "11px", display: "block" }}>Account Number</span>
-                      <strong style={{ fontFamily: "monospace", letterSpacing: "0.5px", color: "#0f172a" }}>{maskAccountNumber(inspectItem.bankAccountNumber) || "—"}</strong>
+                      <strong style={{ fontFamily: "monospace", letterSpacing: "0.5px", color: "#0f172a" }}>{fullInspectAccount || maskAccountNumber(inspectItem.bankAccountNumber) || "—"}</strong>
                 </div>
                 <div>
                   <span style={{ color: "#15803d", fontSize: "11px", display: "block" }}>Account Holder</span>
@@ -610,7 +727,7 @@ function ReturnQueue({ isAdmin, currentUserId }) {
         <div className="rp-modal-backdrop" onClick={() => !payoutModal.busy && setPayoutModal(null)}>
           <div className="rp-modal" style={{ maxWidth: "560px", maxHeight: "88vh", overflowY: "auto" }} onClick={(e) => e.stopPropagation()}>
             <h3 style={{ margin: "0 0 8px", fontSize: "18px", fontWeight: 700 }}>
-              {payoutModal.row.bankVerification?.isSimulation ? "Record simulated transfer" : "Confirm Bank Transfer"} — #{payoutModal.row.ticketReturnRequestId}
+              {payoutModal.row.bankVerification?.isSimulation ? "Record simulated transfer" : "Confirm Bank Transfer"} - #{payoutModal.row.ticketReturnRequestId}
             </h3>
             <p className="rp-muted" style={{ marginBottom: "12px" }}>
               {payoutModal.row.eventName || `Event #${payoutModal.row.eventId}`} · {payoutModal.row.ticketTypeName}
@@ -618,6 +735,9 @@ function ReturnQueue({ isAdmin, currentUserId }) {
               Customer: <strong>{payoutModal.row.customerName || `User #${payoutModal.row.requesterUserId}`}</strong>
             </p>
 
+            {payoutModal.existingTransfer && (
+              <p role="alert">The ledger already recorded transfer {payoutModal.existingTransfer}. Do not transfer again. Attach its existing receipt to finish synchronizing this request.</p>
+            )}
             <div style={{ marginBottom: "14px", background: "#f0fdf4", border: "1px solid #bbf7d0", borderRadius: "8px", padding: "10px 12px", fontSize: "12.5px" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
                 <span style={{ fontSize: "11px", fontWeight: 700, color: "#166534" }}>DESTINATION BANK ACCOUNT</span>
@@ -625,10 +745,8 @@ function ReturnQueue({ isAdmin, currentUserId }) {
                   <button
                     type="button"
                     onClick={() => {
-                      // The API only sends the masked number, so this is the most that can
-                      // be copied. The full number is never exposed to any browser.
-                      navigator.clipboard.writeText(maskAccountNumber(payoutModal.row.bankAccountNumber));
-                      toast.success(`Copied masked account ${maskAccountNumber(payoutModal.row.bankAccountNumber)}`);
+                      // The accounting-only endpoint audited access before revealing this account.
+                      navigator.clipboard.writeText(payoutModal.destination?.bankAccountNumber || payoutModal.row.bankAccountNumber).then(() => toast.success("Account number copied.")).catch(() => toast.error("Clipboard access failed."));
                     }}
                     style={{ fontSize: "11px", padding: "2px 8px", background: "#fff", border: "1px solid #86efac", borderRadius: "5px", color: "#166534", cursor: "pointer", fontWeight: 600 }}
                   >
@@ -636,7 +754,7 @@ function ReturnQueue({ isAdmin, currentUserId }) {
                   </button>
                 )}
               </div>
-              <div><strong>{payoutModal.row.bankName || "—"}</strong> · <span style={{ fontFamily: "monospace", fontWeight: 700 }}>{maskAccountNumber(payoutModal.row.bankAccountNumber) || "—"}</span></div>
+              <div><strong>{payoutModal.row.bankName || "—"}</strong> · <span style={{ fontFamily: "monospace", fontWeight: 700 }}>{payoutModal.destination?.bankAccountNumber || maskAccountNumber(payoutModal.row.bankAccountNumber) || "—"}</span></div>
               <div style={{ color: "#15803d", fontSize: "12px" }}>{payoutModal.row.bankAccountName || "—"}</div>
             </div>
 
@@ -652,7 +770,7 @@ function ReturnQueue({ isAdmin, currentUserId }) {
             </label>
 
             <p className="ow-hint">Account checks recorded by user #{payoutModal.row.bankVerification?.verifiedBy}. {payoutModal.row.bankVerification?.isSimulation ? "SIMULATION: this records a test refund and does not transfer money." : "Only confirm after the bank reports a successful transfer."}</p>
-            <EvidenceUploader label="Bank transfer receipt" optional={false} maxSizeMb={2} value={payoutModal.receipt} onChange={receipt => setPayoutModal(p => ({ ...p, receipt }))} hint={payoutModal.row.bankVerification?.isSimulation ? "Attach a clearly marked simulation receipt." : "Attach the successful bank transfer receipt matching the approved amount and destination."} />
+            <EvidenceUploader label="Bank transfer receipt" optional={false} maxSizeMb={2} allowedTypes={["application/pdf", "image/png", "image/jpeg"]} value={payoutModal.receipt} onChange={receipt => setPayoutModal(p => ({ ...p, receipt }))} hint={payoutModal.row.bankVerification?.isSimulation ? "Attach a clearly marked simulation receipt." : "Attach the successful bank transfer receipt matching the approved amount and destination."} />
 
             <label className="ow-field" style={{ marginBottom: "10px" }}>
               <span>Transferred Amount (VND) *</span>
@@ -683,6 +801,74 @@ function ReturnQueue({ isAdmin, currentUserId }) {
               </button>
               <button type="button" className="tb-btn tb-btn-primary" disabled={payoutModal.busy || !payoutModal.receipt} onClick={submitManualRefund}>
                 {payoutModal.busy ? "Confirming..." : payoutModal.row.bankVerification?.isSimulation ? "Record simulated transfer" : "Confirm Transfer"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {informationRequest && (
+        <div className="rp-modal-backdrop" onClick={() => !informationRequest.busy && setInformationRequest(null)}>
+          <div className="rp-modal" style={{ maxWidth: "520px" }} onClick={(e) => e.stopPropagation()}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px", borderBottom: "1px solid #e2e8f0", paddingBottom: "10px" }}>
+              <h3 style={{ margin: 0, fontSize: "17px", fontWeight: 700 }}>
+                Request Account Correction
+              </h3>
+              <span style={{ fontSize: "12px", color: "#64748b" }}>
+                Request #{informationRequest.row.ticketReturnRequestId}
+              </span>
+            </div>
+
+            <p className="ow-hint" style={{ marginBottom: "12px" }}>
+              Notify the customer that their current receiving bank account is inactive or invalid, and request them to submit corrected account details in My Tickets.
+            </p>
+
+            <div style={{ marginBottom: "14px", background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: "8px", padding: "10px 12px", fontSize: "12.5px" }}>
+              <span style={{ fontSize: "11px", fontWeight: 700, color: "#64748b", display: "block", marginBottom: "4px" }}>CURRENT ACCOUNT ON FILE</span>
+              <div><strong>{informationRequest.row.bankName || "—"}</strong> · <span style={{ fontFamily: "monospace", fontWeight: 600 }}>{maskAccountNumber(informationRequest.row.bankAccountNumber) || "—"}</span></div>
+              <div style={{ color: "#64748b", fontSize: "12px", marginTop: "2px" }}>Holder: {informationRequest.row.bankAccountName || "—"}</div>
+            </div>
+
+            <label className="ow-field" style={{ marginBottom: "12px" }}>
+              <span>Reason / Instruction for Customer *</span>
+              <textarea
+                rows={4}
+                style={{ width: "100%", padding: "8px 10px", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "13px", resize: "vertical" }}
+                placeholder="e.g. Bank reported account number is closed or does not match beneficiary name. Please provide an active bank account under your name."
+                value={informationRequest.note}
+                maxLength={500}
+                onChange={(e) => setInformationRequest(prev => ({ ...prev, note: e.target.value }))}
+              />
+              <div style={{ display: "flex", justifyContent: "space-between", marginTop: "4px" }}>
+                <span className="ow-hint" style={{ color: informationRequest.note.trim().length < 10 ? "#b45309" : "#64748b" }}>
+                  Minimum 10 characters ({informationRequest.note.trim().length}/10)
+                </span>
+                <span className="ow-hint">{informationRequest.note.length}/500</span>
+              </div>
+            </label>
+
+            {informationRequest.error && (
+              <div className="ow-field-error" style={{ marginBottom: "12px" }}>
+                {informationRequest.error}
+              </div>
+            )}
+
+            <div className="rp-modal-actions" style={{ marginTop: "14px", display: "flex", justifyContent: "flex-end", gap: "8px" }}>
+              <button
+                type="button"
+                className="tb-btn tb-btn-outline"
+                disabled={informationRequest.busy}
+                onClick={() => setInformationRequest(null)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="tb-btn tb-btn-primary"
+                disabled={informationRequest.busy || informationRequest.note.trim().length < 10}
+                onClick={submitInformationRequest}
+              >
+                {informationRequest.busy ? "Sending..." : "Send Request to Customer"}
               </button>
             </div>
           </div>
@@ -763,7 +949,7 @@ export default function TicketReturnReviewPage() {
   }
     if (isStaff) {
     return (
-      <StaffShell title="Process Full/Partial Refund — Return Requests">
+      <StaffShell title="Process Full/Partial Refund - Return Requests">
         <ReturnQueue isAdmin={false} currentUserId={currentUserId} />
       </StaffShell>
     );

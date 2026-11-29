@@ -46,10 +46,12 @@ namespace PaymentAPI.Controllers
                  c.Value.Equals("SecurityStaff", StringComparison.OrdinalIgnoreCase)));
 
         [HttpPost("process")]
+        [Authorize(Roles = "Admin")]
+        // Execute an administrator-authorized refund command with a stable operation identity.
         public async Task<IActionResult> ProcessRefund([FromBody] ProcessRefundRequestDto request, CancellationToken ct)
         {
-            if (!IsStaffOrAdmin)
-                return StatusCode(403, ApiResponseDTO<object>.FailResponse("You do not have permission to process refunds."));
+            if (!IsAdmin)
+                return StatusCode(403, ApiResponseDTO<object>.FailResponse("Only administrators can process refunds."));
 
             try
             {
@@ -80,10 +82,12 @@ namespace PaymentAPI.Controllers
         }
 
         [HttpPost("{id:int}/retry")]
+        [Authorize(Roles = "Admin")]
+        // Retry a confirmed failed refund without creating another payout identity.
         public async Task<IActionResult> RetryRefund(int id, [FromBody] RetryRefundRequestDto? request, CancellationToken ct)
         {
-            if (!IsStaffOrAdmin)
-                return StatusCode(403, ApiResponseDTO<object>.FailResponse("You do not have permission to retry refunds."));
+            if (!IsAdmin)
+                return StatusCode(403, ApiResponseDTO<object>.FailResponse("Only administrators can retry refunds."));
 
             try
             {
@@ -111,6 +115,7 @@ namespace PaymentAPI.Controllers
         }
 
         [HttpGet("reconciliation")]
+        // Return the administrator-only financial reconciliation projection.
         public async Task<IActionResult> GetReconciliationReport([FromQuery] ReconciliationFilterDto filter, CancellationToken ct)
         {
             if (!IsAdmin)
@@ -128,6 +133,7 @@ namespace PaymentAPI.Controllers
         }
 
         [HttpGet("order/{orderId:int}")]
+        // Return the refundable balance and separate simulated amounts.
         public async Task<IActionResult> GetOrderRefundSummary(int orderId, CancellationToken ct)
         {
             if (!IsStaffOrAdmin)
@@ -145,6 +151,7 @@ namespace PaymentAPI.Controllers
         }
 
         [HttpGet("{id:int}")]
+        // Read the authorized refund inspection details.
         public async Task<IActionResult> GetRefundDetail(int id, CancellationToken ct)
         {
             if (!IsStaffOrAdmin)

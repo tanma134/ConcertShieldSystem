@@ -151,6 +151,7 @@ public class ResolutionDto
 
 public class IncidentQuery
 {
+    internal IReadOnlyCollection<int>? AccessibleEventIds { get; set; }
     public int? EventId { get; set; }
     public string? Status { get; set; }
     public string? Severity { get; set; }

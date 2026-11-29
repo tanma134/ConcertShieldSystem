@@ -13,6 +13,9 @@ builder.Services.AddDbContext<IncidentDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddHttpClient();
+builder.Services.AddHttpClient("IncidentEventAccess", client =>
+    client.BaseAddress = new Uri(builder.Configuration["EventApi:BaseUrl"] ?? "https://localhost:7289/"));
+builder.Services.AddScoped<IncidentScopeFilter>();
 builder.Services.AddScoped<IIncidentRepository, IncidentRepository>();
 // Explicit factories: both services keep DbContext overloads for tests, so the container
 // cannot choose between constructors on its own.
@@ -29,7 +32,7 @@ builder.Services.AddSingleton<ICloudinaryService, CloudinaryService>();
 
 var jwtSection = builder.Configuration.GetSection("Jwt");
 var jwtKey = jwtSection["Key"]
-    ?? throw new InvalidOperationException("Thiếu cấu hình Jwt:Key");
+    ?? throw new InvalidOperationException("Missing Jwt:Key configuration");
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -75,7 +78,7 @@ builder.Services.AddSwaggerGen(options =>
     {
         Title = "IncidentAPI",
         Version = "v1",
-        Description = "API quản lý sự cố tại hiện trường"
+        Description = "On-site incident management API"
     });
 
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
@@ -85,7 +88,7 @@ builder.Services.AddSwaggerGen(options =>
         Scheme = "bearer",
         BearerFormat = "JWT",
         In = ParameterLocation.Header,
-        Description = "Nhập access token"
+        Description = "Enter an access token"
     });
 
     options.AddSecurityRequirement(new OpenApiSecurityRequirement
@@ -142,7 +145,7 @@ using (var scope = app.Services.CreateScope())
     catch (Exception ex)
     {
         var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
-        logger.LogWarning(ex, "Không thể tự động khởi tạo database khi khởi động (nếu DB chưa chạy hoặc đã tạo bằng SQL script): {Message}", ex.Message);
+        logger.LogWarning(ex, "Database initialization at startup failed: {Message}", ex.Message);
     }
 }
 

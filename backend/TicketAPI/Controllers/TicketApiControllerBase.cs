@@ -60,6 +60,7 @@ namespace TicketAPI.Controllers
                 KeyNotFoundException => (404, ex.Message),
                 UnauthorizedAccessException => (403, ex.Message),
                 InvalidOperationException => (409, ex.Message),
+                Microsoft.EntityFrameworkCore.DbUpdateConcurrencyException => (409, "The ticket changed during processing. Reload its current state before trying again."),
                 ArgumentException => (400, ex.Message),
                 _ => (500, "Unexpected server error.")
             };

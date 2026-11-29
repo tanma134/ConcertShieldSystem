@@ -22,5 +22,9 @@ namespace TicketAPI.Services
         // Retries paying the money back for an approved return whose refund failed.
         Task<TicketReturnDto> ConfirmManualRefundAsync(int reviewerUserId, int requestId, ConfirmManualRefundDto dto, IReadOnlyCollection<int>? eventScope = null);
         Task<TicketReturnDto> VerifyRefundAccountAsync(int reviewerUserId, int requestId, VerifyRefundAccountDto dto);
+        Task<RefundBankDetailsDto> GetRefundBankDetailsAsync(int requestId, int actorId);
+        Task<TicketReturnDto> BeginManualRefundAsync(int reviewerUserId, int requestId);
+        Task<TicketReturnDto> RequestRefundInformationAsync(int reviewerUserId, int requestId, string note);
+        Task<TicketReturnDto> UpdateRefundInformationAsync(int userId, int requestId, UpdateRefundInformationDto dto);
     }
 }

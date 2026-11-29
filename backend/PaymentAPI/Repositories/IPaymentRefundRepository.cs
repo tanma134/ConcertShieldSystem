@@ -8,6 +8,9 @@ namespace PaymentAPI.Repositories
 {
     public interface IPaymentRefundRepository
     {
+        Task<IAsyncDisposable?> LockOrderAsync(int orderId, CancellationToken ct = default);
+        Task<PaymentRefund?> GetByOperationKeyAsync(string key, CancellationToken ct = default);
+        Task<long> GetReservedAmountAsync(int orderId, int? excludedRefundId, CancellationToken ct = default, bool includeSimulation = true);
         Task<PaymentRefund?> GetByReturnRequestIdAsync(int returnRequestId, CancellationToken ct = default);
         Task<PaymentRefund?> GetByIdAsync(int refundId, bool asNoTracking = false, CancellationToken ct = default);
         Task<List<PaymentRefund>> GetByOrderIdAsync(int orderId, CancellationToken ct = default);

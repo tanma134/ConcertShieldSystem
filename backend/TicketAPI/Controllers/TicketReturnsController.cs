@@ -73,6 +73,7 @@ namespace TicketAPI.Controllers
         }
 
         [HttpPost]
+        // Run the return-risk checks before submitting the customer request.
         public async Task<IActionResult> Submit([FromBody] SubmitTicketReturnDto dto)
         {
             // Check Risk Engine FRD_T02 fraud block before creating the return request.
@@ -91,6 +92,7 @@ namespace TicketAPI.Controllers
         }
 
         [HttpGet]
+        // List the authenticated customer return requests.
         public async Task<IActionResult> List([FromQuery] string? status)
         {
             try
@@ -104,6 +106,7 @@ namespace TicketAPI.Controllers
         }
 
         [HttpGet("{id:int}")]
+        // Read a return only through the authenticated owner scope.
         public async Task<IActionResult> GetById(int id)
         {
             try
@@ -117,6 +120,7 @@ namespace TicketAPI.Controllers
         }
 
         [HttpPost("{id:int}/cancel")]
+        // Delegate pending-request withdrawal to the transactional service.
         public async Task<IActionResult> Cancel(int id)
         {
             try
@@ -132,6 +136,7 @@ namespace TicketAPI.Controllers
 
         [HttpGet("review")]
         [Authorize(Roles = "Staff,Admin")]
+        // Apply the staff event-assignment scope before loading the review queue.
         public async Task<IActionResult> ReviewQueue([FromQuery] string? status)
         {
             try
@@ -146,6 +151,7 @@ namespace TicketAPI.Controllers
 
         [HttpPost("{id:int}/review")]
         [Authorize(Roles = "Staff,Admin")]
+        // Persist the authorized review decision and record its audit event.
         public async Task<IActionResult> Review(int id, [FromBody] ReviewTicketReturnDto dto)
         {
             try
@@ -166,6 +172,7 @@ namespace TicketAPI.Controllers
 
         [HttpPost("{id:int}/confirm-manual-refund")]
         [Authorize(Roles = "Admin")]
+        // Record the verified and reserved transfer through the accounting service.
         public async Task<IActionResult> ConfirmManualRefund(int id, [FromBody] ConfirmManualRefundDto dto)
         {
             try
@@ -186,9 +193,67 @@ namespace TicketAPI.Controllers
 
         [HttpPost("{id:int}/verify-refund-account")]
         [Authorize(Roles = "Admin")]
+        // Accept account verification evidence only from an administrator.
         public async Task<IActionResult> VerifyRefundAccount(int id, [FromBody] VerifyRefundAccountDto dto)
         {
             try { return Success(await _service.VerifyRefundAccountAsync(CurrentUserId, id, dto), "Manual account checks recorded. This is not automatic bank ownership verification."); }
+            catch (Exception ex) { return Fail(ex); }
+        }
+
+        // Reserve the verified transfer before accounting makes an external payment.
+        [HttpPost("{id:int}/begin-manual-refund")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> BeginManualRefund(int id)
+        {
+            try
+            {
+                var result = await _service.BeginManualRefundAsync(CurrentUserId, id);
+                await _auditLog.LogAsync(CurrentUserId, AuditActorType, "MANUAL_REFUND_RESERVED", "TicketReturn", id.ToString(), ipAddress: ClientIp);
+                return Success(result, "Transfer amount reserved. Keep the same bank reference when recording payment.");
+            }
+            catch (Exception ex) { return Fail(ex); }
+        }
+
+        // Record sensitive-data access before exposing the full beneficiary account.
+        [HttpGet("{id:int}/bank-details")]
+        [Authorize(Roles = "Admin")]
+        // Reveal beneficiary details only after accounting access is durably audited.
+        public async Task<IActionResult> BankDetails(int id)
+        {
+            try
+            {
+                var result = await _service.GetRefundBankDetailsAsync(id, CurrentUserId);
+                await _auditLog.LogAsync(CurrentUserId, AuditActorType, "REFUND_BANK_DETAILS_VIEWED", "TicketReturn", id.ToString(), ipAddress: ClientIp);
+                Response.Headers.CacheControl = "no-store";
+                return Success(result);
+            }
+            catch (Exception ex) { return Fail(ex); }
+        }
+
+        // Request corrected information without cancelling the approved return.
+        [HttpPost("{id:int}/request-information")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> RequestInformation(int id, [FromBody] RequestRefundInformationDto dto)
+        {
+            try
+            {
+                var result = await _service.RequestRefundInformationAsync(CurrentUserId, id, dto.Note);
+                await _auditLog.LogAsync(CurrentUserId, AuditActorType, "REFUND_INFORMATION_REQUESTED", "TicketReturn", id.ToString(), ipAddress: ClientIp);
+                return Success(result);
+            }
+            catch (Exception ex) { return Fail(ex); }
+        }
+
+        // Accept corrections only from the owner of the affected request.
+        [HttpPut("{id:int}/bank-details")]
+        public async Task<IActionResult> UpdateInformation(int id, [FromBody] UpdateRefundInformationDto dto)
+        {
+            try
+            {
+                var result = await _service.UpdateRefundInformationAsync(CurrentUserId, id, dto);
+                await _auditLog.LogAsync(CurrentUserId, AuditActorType, "REFUND_INFORMATION_UPDATED", "TicketReturn", id.ToString(), ipAddress: ClientIp);
+                return Success(result);
+            }
             catch (Exception ex) { return Fail(ex); }
         }
     }

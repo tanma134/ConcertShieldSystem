@@ -4,6 +4,7 @@ using StackExchange.Redis;
 using TicketAPI.API;
 using TicketAPI.DTOs;
 using TicketAPI.Models;
+using TicketAPI.Repositories;
 
 namespace TicketAPI.Services
 {
@@ -19,16 +20,18 @@ namespace TicketAPI.Services
         private readonly EventEligibilityClient _eligibility;
         private readonly IEventApiClient _eventApiClient;
         private readonly ILogger<HoldService> _logger;
+        private readonly IOrderRepository? _orders;
 
         public HoldService(
             IConnectionMultiplexer redis,
             ILogger<HoldService> logger,
-            IEventApiClient eventApiClient, EventEligibilityClient eligibility)
+            IEventApiClient eventApiClient, EventEligibilityClient eligibility, IOrderRepository? orders = null)
         {
             _db = redis.GetDatabase();
             _logger = logger;
             _eventApiClient = eventApiClient;
             _eligibility = eligibility;
+            _orders = orders;
         }
 
         public async Task<bool> TryHoldSeatAsync(
@@ -38,6 +41,7 @@ namespace TicketAPI.Services
             int durationSeconds = 600)
         {
             ValidatePositive(eventId, nameof(eventId));
+            if (_orders != null && (await _orders.GetBookedSeatIdsAsync(eventId)).Contains(seatId)) return false;
             ValidatePositive(seatId, nameof(seatId));
             ValidatePositive(userId, nameof(userId));
             ValidateDuration(durationSeconds);

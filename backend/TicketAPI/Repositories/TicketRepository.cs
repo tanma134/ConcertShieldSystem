@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using TicketAPI.Domain;
 using TicketAPI.Models;
 using static TicketAPI.DTOs.AdminTicketDtos;
@@ -304,6 +304,9 @@ namespace TicketAPI.Repositories
                 token.RevokedAt = now;
             }
 
+            // Free the old live-seat index entry before inserting its replacement in the same transaction.
+            await _context.SaveChangesAsync();
+
             var replacement = new Ticket
             {
                 TicketCode = Guid.NewGuid(),
@@ -314,6 +317,7 @@ namespace TicketAPI.Repositories
                 SeatId = oldTicket.SeatId,
                 OwnerUserId = oldTicket.OwnerUserId,
                 OwnerName = oldTicket.OwnerName,
+                OrderAttendeeId = oldTicket.OrderAttendeeId,
                 Status = TicketStatuses.Active,
                 IsDeleted = false,
                 Order = order

@@ -50,6 +50,10 @@ public sealed class SendWishlistNotificationTests
     {
         using var fixture = new EventFlowFixture();
         var seeded = await SeedEventAsync(fixture, TimeSpan.FromHours(12));
+        // Both deliveries must have active wishlist subscriptions to be eligible.
+        fixture.Context.Wishlists.AddRange(
+            new Wishlist { EventId = seeded.EventId, UserId = 7 },
+            new Wishlist { EventId = seeded.EventId, UserId = 8 });
         await AddDeliveryAsync(fixture.Context, seeded.EventId, 8, seeded.StartsAt, DateTime.UtcNow.AddMinutes(-1));
         await AddDeliveryAsync(fixture.Context, seeded.EventId, 7, seeded.StartsAt, DateTime.UtcNow.AddMinutes(-1));
         using var harness = CreateHarness();
@@ -390,7 +394,9 @@ public sealed class SendWishlistNotificationTests
         string status = "Published",
         bool isDeleted = false)
     {
-        var startsAt = DateTime.UtcNow.Add(startOffset);
+        // PostgreSQL timestamps retain microseconds, rather than .NET's 100 ns ticks.
+        var candidate = DateTime.UtcNow.Add(startOffset);
+        var startsAt = new DateTime(candidate.Ticks - candidate.Ticks % 10, DateTimeKind.Utc);
         var slug = "reminder-" + Guid.NewGuid().ToString("N");
         var eventEntity = new Event
         {

@@ -27,7 +27,7 @@ builder.Services.AddSingleton<IConnectionMultiplexer>(sp =>
 
     if (string.IsNullOrEmpty(configuration))
     {
-        throw new InvalidOperationException("Thiếu cấu hình 'RedisConnection' trong appsettings.json!");
+        throw new InvalidOperationException("Missing RedisConnection configuration in appsettings.json.");
     }
 
     return ConnectionMultiplexer.Connect(configuration);
@@ -54,7 +54,8 @@ builder.Services.AddHttpClient<IPaymentAPIClient, PaymentAPIClient>(client =>
     if (!string.IsNullOrEmpty(paymentKey)) client.DefaultRequestHeaders.Add("X-Internal-Api-Key", paymentKey);
 });
 
-builder.Services.AddScoped<EventChangeService>();
+builder.Services.AddScoped<IEventChangeRepository, EventChangeRepository>();
+builder.Services.AddScoped<EventChangeService>(sp => new EventChangeService(sp.GetRequiredService<IEventChangeRepository>()));
 builder.Services.AddScoped<TicketReturnNotifier>();
 builder.Services.AddHttpClient<EventEligibilityClient>(client =>
 {
@@ -82,6 +83,10 @@ builder.Services.AddScoped<IOrderRepository, OrderRepository>();
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<ITicketRepository, TicketRepository>();
 builder.Services.AddScoped<ITicketReturnRepository, TicketReturnRepository>();
+builder.Services.AddScoped<InventoryReleaseRepository>();
+builder.Services.AddHostedService<InventoryReleaseWorker>();
+builder.Services.AddScoped<ICancellationRefundRepository, CancellationRefundRepository>();
+builder.Services.AddScoped<CancellationRefundService>();
 builder.Services.AddScoped<ICheckinRepository, CheckinRepository>();
 builder.Services.AddScoped<IReportRepository, ReportRepository>();
 builder.Services.AddScoped<ITicketService, TicketService>();
@@ -170,7 +175,7 @@ builder.Services.AddSwaggerGen(c =>
         Scheme = "bearer",
         BearerFormat = "JWT",
         In = Microsoft.OpenApi.Models.ParameterLocation.Header,
-        Description = "Nhập JWT token (không cần thêm 'Bearer ' phía trước)"
+        Description = "Enter the JWT token without the Bearer prefix."
     });
     c.AddSecurityRequirement(new Microsoft.OpenApi.Models.OpenApiSecurityRequirement
     {
@@ -201,6 +206,7 @@ builder.Services.AddHttpClient<IAuditLogClient, AuditLogClient>(client =>
 builder.Services.AddApiRateLimiting();
 
 var app = builder.Build();
+await app.EnsureWeekTaskSchemaAsync();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -211,7 +217,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-app.UseAuthentication();   // Phải đứng TRƯỚC UseAuthorization()
+app.UseAuthentication();   // Authentication must run before authorization.
 app.UseAuthorization();
 app.UseRateLimiter();
 

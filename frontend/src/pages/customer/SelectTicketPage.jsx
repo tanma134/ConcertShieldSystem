@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 import eventApi from "../../api/eventApi";
 import queueApi from "../../api/queueApi";
 import ticketApi from "../../api/ticketApi";
@@ -153,6 +154,7 @@ export default function SelectTicketPage() {
   const { eventId } = useParams();
   const navigate = useNavigate();
   const toast = useToast();
+  const { isAuthenticated, isAdmin, isOrganizer, isStaff } = useAuth();
 
   const [event, setEvent] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -284,6 +286,12 @@ export default function SelectTicketPage() {
 
   const ticketTypes = event?.ticketTypes ?? [];
   const [refundNow] = useState(() => Date.now());
+  const [salesNow, setSalesNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    const timer = setInterval(() => setSalesNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
   const refundWarning = getCustomerRefundWarning(event, refundNow);
   const zones = event?.seatingChart?.zones ?? [];
   const stageShape = parseShape(event?.seatingChart?.layoutJson)?.stageShape;
@@ -319,7 +327,7 @@ export default function SelectTicketPage() {
 
   function getTicketSalesStatus(ticket) {
     if (!ticket) return { isOnSale: true };
-    const now = Date.now();
+    const now = salesNow;
     if (ticket.salesStartsAt) {
       const start = new Date(ticket.salesStartsAt).getTime();
       if (start > now) {
@@ -618,6 +626,13 @@ export default function SelectTicketPage() {
   }
 
   async function handleContinue(zoneOverride = null) {
+    if (isAuthenticated && (isAdmin || isOrganizer || isStaff)) {
+      toast.error(
+        "Access Denied: Ticket purchasing is reserved for Customer accounts only. Please sign in with a Customer account."
+      );
+      return;
+    }
+
     let items = selectedItems;
 
     if (zoneOverride) {
@@ -684,6 +699,13 @@ export default function SelectTicketPage() {
       toast.success("Seats reserved successfully. Enter attendee details to continue.");
       navigate(`/checkout/question-form/${encodeURIComponent(holdId)}`);
     } catch (err) {
+      if (err.response?.status === 403) {
+        toast.error(
+          "Access Denied: Ticket purchasing is reserved for Customer accounts only. Please sign in with a Customer account."
+        );
+        return;
+      }
+
       const body = err.response?.data;
 
       if (body?.code === "QUEUE_ADMISSION_REQUIRED") {
@@ -1133,7 +1155,7 @@ export default function SelectTicketPage() {
                 "Location to be announced"}
             </div>
             <div className="tb-meta-item">
-              
+
               Maximum {maxPerAccount} ticket(s) per order
             </div>
             {refundWarning && (

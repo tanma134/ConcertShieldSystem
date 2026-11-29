@@ -670,6 +670,12 @@ namespace AuthenticationAPI.Services
 
         private int RegisterLoginFailure(int userId)
         {
+            if (!_configuration.GetValue<bool>("Authentication:LoginLockoutEnabled", true))
+            {
+                ClearLoginFailures(userId);
+                return 0;
+            }
+
             var key = LoginFailureKey(userId);
             var current = _cache.TryGetValue(key, out LoginFailureState? state) && state != null
                 ? state
@@ -688,6 +694,12 @@ namespace AuthenticationAPI.Services
 
         private TimeSpan? GetLoginLockRemaining(int userId)
         {
+            if (!_configuration.GetValue<bool>("Authentication:LoginLockoutEnabled", true))
+            {
+                ClearLoginFailures(userId);
+                return null;
+            }
+
             var key = LoginFailureKey(userId);
             if (!_cache.TryGetValue(key, out LoginFailureState? state) || state?.LockedUntil == null)
                 return null;

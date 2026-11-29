@@ -118,7 +118,7 @@ export default function Header() {
             if (localChanged) {
               localStorage.setItem(userNotifsKey, JSON.stringify(localSaved));
             }
-          } catch (_) {}
+          } catch { /* Notification persistence is optional when browser storage or the API is unavailable. */ }
         }
 
         setNotifications(mapped);
@@ -132,7 +132,7 @@ export default function Header() {
             const localSaved = JSON.parse(localStorage.getItem(`cs_user_notifs_${currentUid}`) || "[]");
             setNotifications(localSaved);
             setUnreadCount(localSaved.filter((n) => !n.isRead).length);
-          } catch (_) { }
+          } catch { /* Notification persistence is optional when browser storage or the API is unavailable. */ }
         }
       });
   };
@@ -162,7 +162,7 @@ export default function Header() {
       channel.onmessage = () => {
         fetchHeaderNotifications();
       };
-    } catch (e) { }
+    } catch { /* Notification persistence is optional when browser storage or the API is unavailable. */ }
 
     return () => {
       clearInterval(intervalId);
@@ -233,7 +233,7 @@ export default function Header() {
   return (
     <header className="tb-header">
       <div className="tb-header-top tb-container">
-        <Link to="/" className="tb-logo">
+        <Link to={isAdmin ? "/admin" : "/"} className="tb-logo">
           <span className="tb-logo-mark">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
               <path
@@ -387,7 +387,7 @@ export default function Header() {
             </>
           )}
 
-          {isAuthenticated && (
+          {isAuthenticated && !isAdmin && (
             <Link to="/my-tickets" className="tb-header-link">
               My Tickets
             </Link>
@@ -453,11 +453,11 @@ export default function Header() {
                               const localSaved = JSON.parse(localStorage.getItem(userNotifsKey) || "[]");
                               const updatedLocal = localSaved.map((n) => ({ ...n, isRead: true }));
                               localStorage.setItem(userNotifsKey, JSON.stringify(updatedLocal));
-                            } catch (_) {}
+                            } catch { /* Notification persistence is optional when browser storage or the API is unavailable. */ }
                           }
                           try {
                             await notificationApi.markAllAsRead();
-                          } catch (e) {}
+                          } catch { /* Notification persistence is optional when browser storage or the API is unavailable. */ }
                           window.dispatchEvent(new Event("notification-updated"));
                         }}
                       >
@@ -492,11 +492,11 @@ export default function Header() {
                                       : n
                                   );
                                   localStorage.setItem(userNotifsKey, JSON.stringify(updatedLocal));
-                                } catch (_) {}
+                                } catch { /* Notification persistence is optional when browser storage or the API is unavailable. */ }
                               }
                               try {
                                 await notificationApi.markAsRead(notif.notificationId);
-                              } catch (e) {}
+                              } catch { /* Notification persistence is optional when browser storage or the API is unavailable. */ }
                               window.dispatchEvent(new Event("notification-updated"));
                             }
                             setNotifOpen(false);
@@ -523,7 +523,7 @@ export default function Header() {
                               }
                               try {
                                 await notificationApi.deleteNotification(targetId);
-                              } catch (err) { }
+                              } catch { /* Notification persistence is optional when browser storage or the API is unavailable. */ }
                               window.dispatchEvent(new Event("notification-updated"));
                             }}
                           >

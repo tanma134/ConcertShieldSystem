@@ -89,11 +89,11 @@ import TicketStatusHistoryPage from "../pages/admin/TicketStatusHistoryPage";
 import AdminTicketsPage from "../pages/admin/AdminTicketsPage";
 import AdminTicketDetailPage from "../pages/admin/AdminTicketDetailPage";
 import FailedTransactionQueuePage from "../pages/admin/FailedTransactionQueuePage";
-import TicketDisputeDemoPage from "../pages/admin/TicketDisputeDemoPage";
 import TicketIssuanceRecoveryQueuePage from "../pages/admin/TicketIssuanceRecoveryQueuePage";
 import TicketDisputeListPage from "../pages/admin/TicketDisputeListPage";
 import TicketDisputeDetailPage from "../pages/admin/TicketDisputeDetailPage";
 import NotFoundPage from "../pages/NotFoundPage";
+import UnauthorizedPage from "../pages/UnauthorizedPage";
 import ConcertOrderListPage from "../pages/organizer/ConcertOrderListPage";
 
 export default function AppRoutes() {
@@ -125,7 +125,7 @@ export default function AppRoutes() {
       <Route
         path="/checkout/question-form/:holdId"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute customerOnly>
             <QuestionFormPage />
           </ProtectedRoute>
         }
@@ -134,7 +134,7 @@ export default function AppRoutes() {
       <Route
         path="/checkout/payment-info/:holdId"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute customerOnly>
             <PaymentInfoPage />
           </ProtectedRoute>
         }
@@ -144,7 +144,7 @@ export default function AppRoutes() {
       <Route
         path="/my-tickets"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute customerOnly>
             <MyTicketsPage />
           </ProtectedRoute>
         }
@@ -156,7 +156,7 @@ export default function AppRoutes() {
       <Route
         path="/my-tickets/:ticketId"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute customerOnly>
             <TicketDetailsPage />
           </ProtectedRoute>
         }
@@ -164,7 +164,7 @@ export default function AppRoutes() {
       <Route
         path="/my_tickets/:ticketId"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute customerOnly>
             <TicketDetailsPage />
           </ProtectedRoute>
         }
@@ -172,7 +172,7 @@ export default function AppRoutes() {
       <Route
         path="/my%20tickets/:ticketId"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute customerOnly>
             <TicketDetailsPage />
           </ProtectedRoute>
         }
@@ -180,7 +180,7 @@ export default function AppRoutes() {
       <Route
         path="/tickets/:ticketId"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute customerOnly>
             <TicketDetailsPage />
           </ProtectedRoute>
         }
@@ -233,7 +233,7 @@ export default function AppRoutes() {
       <Route
         path="/staff/ticket-status-history"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute staffOnly>
             <TicketStatusHistoryPage />
           </ProtectedRoute>
         }
@@ -297,7 +297,7 @@ export default function AppRoutes() {
       <Route path="/admin/incidents/:id" element={<AdminRoute><IncidentDetailPage /></AdminRoute>} />
 
       {/* Support Case Management & Dispute Resolution */}
-      <Route path="/support-cases/:id" element={<ProtectedRoute><SupportCaseDetailPage /></ProtectedRoute>} />
+      <Route path="/support-cases/:id" element={<ProtectedRoute staffOnly><SupportCaseDetailPage /></ProtectedRoute>} />
       <Route path="/staff/support-cases" element={<ProtectedRoute staffOnly><SupportCaseListPage /></ProtectedRoute>} />
       <Route path="/staff/support-cases/new" element={<ProtectedRoute staffOnly><SupportCaseCreatePage /></ProtectedRoute>} />
       <Route path="/staff/support-cases/:id" element={<ProtectedRoute staffOnly><SupportCaseDetailPage /></ProtectedRoute>} />
@@ -314,11 +314,11 @@ export default function AppRoutes() {
       <Route path="/organizer/checkin-staff" element={<ProtectedRoute organizerOnly><CheckinManagementPage /></ProtectedRoute>} />
       <Route path="/organizer/staff" element={<ProtectedRoute organizerOnly><OrganizerStaffPage /></ProtectedRoute>} />
 
-      {/* Any logged-in Customer may create and configure a Draft concert. */}
+      {/* Organizer panel: organizer accounts only. */}
       <Route
         path="/organizer/dashboard"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute organizerOnly>
             <OrganizerDashboardPage />
           </ProtectedRoute>
         }
@@ -326,7 +326,7 @@ export default function AppRoutes() {
       <Route
         path="/organizer/events"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute organizerOnly>
             <MyConcertsPage />
           </ProtectedRoute>
         }
@@ -497,6 +497,8 @@ export default function AppRoutes() {
       {/* Organizer Verification & Real-time Check-in Monitor (UC_11.3, 14.1, 14.7) */}
       <Route path="/organizer/events/:eventId/realtime-checkin" element={<ProtectedRoute organizerOnly><RealtimeCheckinMonitorPage /></ProtectedRoute>} />
       <Route path="/organizer/realtime-checkin" element={<ProtectedRoute organizerOnly><RealtimeCheckinMonitorPage /></ProtectedRoute>} />
+      <Route path="/unauthorized" element={<UnauthorizedPage />} />
+      <Route path="/403" element={<UnauthorizedPage />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );

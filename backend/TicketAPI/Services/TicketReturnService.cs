@@ -4,6 +4,7 @@ using TicketAPI.Domain;
 using TicketAPI.API;
 using TicketAPI.DTOs;
 using TicketAPI.Models;
+using Npgsql;
 
 namespace TicketAPI.Services
 {
@@ -34,6 +35,7 @@ namespace TicketAPI.Services
         {
         }
 
+        // Project ticket eligibility using the purchase policy and the latest return decision.
         public async Task<List<MyTicketDto>> ListMyTicketsAsync(int userId)
         {
             var now = DateTime.UtcNow;
@@ -68,8 +70,9 @@ namespace TicketAPI.Services
                         .FirstOrDefault();
 
                     var hasOpen = latest != null && ReturnRequestStatuses.IsOpen(latest.Status);
-                    var eligibility = EvaluatePolicy(ticket, hasOpen, now, tiersByEvent[ticket.EventId], latestChanges.GetValueOrDefault(ticket.TicketId));
-                    var percent = ResolvePercent(eligibility, tiersByEvent[ticket.EventId]);
+                    var tiers = RefundPolicySnapshot.Read(ticket.Order.RefundPolicyJson) ?? tiersByEvent[ticket.EventId];
+                    var eligibility = EvaluatePolicy(ticket, hasOpen, now, tiers, latestChanges.GetValueOrDefault(ticket.TicketId));
+                    var percent = ResolvePercent(eligibility, tiers);
 
                     return new MyTicketDto
                     {
@@ -99,9 +102,12 @@ namespace TicketAPI.Services
         // and moves the ticket to ReturnPending so its QR stops working.
         public async Task<TicketReturnDto> SubmitAsync(int userId, SubmitTicketReturnDto dto)
         {
+            await using var operation = await _returnRepository.BeginOperationAsync(dto.TicketId, true);
             var reason = TicketReturnPolicy.ValidateReason(dto.Reason);
             if (!reason.IsValid)
                 throw new ArgumentException(reason.Error);
+            if (!string.IsNullOrWhiteSpace(dto.ProofUrl))
+                RefundAccountVerification.ValidateEvidence(dto.ProofUrl, "Return request evidence");
 
             var ticket = await _returnRepository.GetTicketForReturnAsync(dto.TicketId, userId)
                 ?? throw new KeyNotFoundException("Ticket not found.");
@@ -109,7 +115,7 @@ namespace TicketAPI.Services
             var hasOpen = await _returnRepository.HasPendingRequestForTicketAsync(ticket.TicketId);
 
             var now = DateTime.UtcNow;
-            var tiers = await _eventApiClient.GetRefundTiersAsync(ticket.EventId);
+            var tiers = RefundPolicySnapshot.Read(ticket.Order.RefundPolicyJson) ?? await _eventApiClient.GetRefundTiersAsync(ticket.EventId);
             var change = await _returnRepository.GetLatestChangeForTicketAsync(ticket.TicketId);
             var eligibility = EvaluatePolicy(ticket, hasOpen, now, tiers, change);
             if (!eligibility.IsEligible)
@@ -122,9 +128,9 @@ namespace TicketAPI.Services
                 EventId = ticket.EventId,
                 RequesterUserId = userId,
                 Reason = reason.Reason,
-                BankAccountName = RequiredBankField(dto.BankAccountName, "Bank account name"),
-                BankAccountNumber = RequiredBankField(dto.BankAccountNumber, "Bank account number"),
-                BankName = RequiredBankField(dto.BankName, "Bank name"),
+                BankAccountName = RequiredBankField(dto.BankAccountName, "Bank account name", 100),
+                BankAccountNumber = RequiredBankField(dto.BankAccountNumber, "Bank account number", 30),
+                BankName = RequiredBankField(dto.BankName, "Bank name", 100),
                 ProofUrl = string.IsNullOrWhiteSpace(dto.ProofUrl) ? null : dto.ProofUrl.Trim(),
                 Status = ReturnRequestStatuses.Pending,
                 // The percentage is frozen at submission, so a later policy change cannot alter this request.
@@ -134,14 +140,17 @@ namespace TicketAPI.Services
             };
 
             ticket.Status = TicketStatuses.ReturnPending;
+            ticket.Order.RefundState = "Pending";
             RevokeQrTokens(ticket, now);
             await _returnRepository.AddRequestAsync(request);
 
             try
             {
                 await _returnRepository.SaveChangesAsync();
+                if (operation != null) await operation.CommitAsync();
             }
-            catch (DbUpdateException ex)
+            catch (DbUpdateException ex) when (ex.InnerException is PostgresException
+            { SqlState: PostgresErrorCodes.UniqueViolation, ConstraintName: "uq_ticket_return_requests_open" })
             {
                 // The unique index allows one open request per ticket, so a double click lands here.
                 _logger.LogWarning(ex, "Return request for ticket {TicketId} was rejected by the database.", ticket.TicketId);
@@ -151,12 +160,14 @@ namespace TicketAPI.Services
             return MapRequest(request, ticket);
         }
 
+        // Return only requests owned by the authenticated customer.
         public async Task<List<TicketReturnDto>> ListMineAsync(int userId, string? status)
         {
             var requests = await _returnRepository.ListMineAsync(userId, status);
             return requests.Select(r => MapRequest(r, r.Ticket)).ToList();
         }
 
+        // Hide requests that do not belong to the authenticated customer.
         public async Task<TicketReturnDto> GetMineAsync(int userId, int requestId)
         {
             var request = await _returnRepository.GetMineAsync(userId, requestId)
@@ -165,8 +176,10 @@ namespace TicketAPI.Services
             return MapRequest(request, request.Ticket);
         }
 
+        // Withdraw a pending request atomically while leaving revoked QR tokens invalid.
         public async Task<TicketReturnDto> CancelAsync(int userId, int requestId)
         {
+            await using var operation = await _returnRepository.BeginOperationAsync(requestId);
             var request = await _returnRepository.GetMineForCancelAsync(userId, requestId)
                 ?? throw new KeyNotFoundException("Return request not found.");
 
@@ -181,7 +194,9 @@ namespace TicketAPI.Services
             if (request.Ticket.Status == TicketStatuses.ReturnPending)
                 request.Ticket.Status = TicketStatuses.Active;
 
+            await _returnRepository.SyncOrderRefundStatusAsync(request.OrderId);
             await _returnRepository.SaveChangesAsync();
+            if (operation != null) await operation.CommitAsync();
 
             return MapRequest(request, request.Ticket);
         }
@@ -196,11 +211,16 @@ namespace TicketAPI.Services
         // Staff/Admin approves or rejects a pending request. Approval only schedules a manual payout.
         public async Task<TicketReturnDto> ReviewAsync(int reviewerUserId, int requestId, ReviewTicketReturnDto dto, IReadOnlyCollection<int>? eventScope = null)
         {
+            await using var operation = await _returnRepository.BeginOperationAsync(requestId);
             var request = await LoadForReviewAsync(requestId, eventScope);
 
             if (request.Status != ReturnRequestStatuses.Pending)
                 throw new InvalidOperationException("Only a pending return request can be reviewed.");
 
+            if (dto.ReviewNote?.Length > 500) throw new ArgumentException("Review notes cannot exceed 500 characters.");
+            if (!dto.Approve && (dto.ReviewNote?.Trim().Length ?? 0) < 5) throw new ArgumentException("A rejection reason must contain at least five characters.");
+            if (dto.Approve && (request.Ticket.Status != TicketStatuses.ReturnPending || request.Ticket.CheckedInAt.HasValue))
+                throw new InvalidOperationException("This ticket can no longer be approved for return.");
             var now = DateTime.UtcNow;
             request.Status = dto.Approve ? ReturnRequestStatuses.Approved : ReturnRequestStatuses.Rejected;
             request.ReviewedBy = reviewerUserId;
@@ -210,22 +230,8 @@ namespace TicketAPI.Services
 
             if (dto.Approve)
             {
-                // Release inventory first. If EventAPI cannot do it, keep the request Pending
-                // instead of creating a Returned ticket while inventory is still sold.
-                var release = await _eventApiClient.TryReleaseReturnedTicketAsync(
-                    request.EventId, request.Ticket.TicketTypeId, 1);
-                if (release.NotFound)
-                {
-                    // The ticket type was removed from the event, so there is no inventory to give back.
-                    // Do not block the customer's return because of that.
-                    _logger.LogWarning("Return request {Id}: {Reason} Continuing without releasing inventory.",
-                        request.TicketReturnRequestId, release.Error);
-                }
-                else if (!release.Success)
-                {
-                    throw new InvalidOperationException(
-                        "Could not release the returned ticket back to event inventory. " + release.Error);
-                }
+                // Commit a durable delivery before releasing inventory in the background.
+                await _returnRepository.QueueInventoryAsync(request.Ticket);
 
                 request.Ticket.Status = TicketStatuses.Returned;
                 RevokeQrTokens(request.Ticket, now);
@@ -235,8 +241,17 @@ namespace TicketAPI.Services
                 request.Ticket.Status = TicketStatuses.Active;
             }
 
+            if (dto.Approve && request.RefundAmount == 0)
+            {
+                request.Status = ReturnRequestStatuses.Refunded;
+                request.RefundReference = $"NO-MONEY-{requestId}";
+                request.RefundedAt = now;
+            }
+            await _returnRepository.SyncOrderRefundStatusAsync(request.OrderId);
+
             // Save the decision before touching money, so a payment problem can never undo it.
             await _returnRepository.SaveChangesAsync();
+            if (operation != null) await operation.CommitAsync();
 
             if (!dto.Approve)
             {
@@ -247,33 +262,89 @@ namespace TicketAPI.Services
                 return MapRequest(request, request.Ticket);
             }
 
+            if (request.RefundAmount == 0)
+            {
+                await _notifier.NotifyCustomerAsync(request.RequesterUserId, requestId, "refunded",
+                    "Ticket return completed", "Your ticket was returned. Its paid value was zero, so no transfer is required.");
+                return MapRequest(request, request.Ticket);
+            }
             await _notifier.NotifyCustomerAsync(request.RequesterUserId, request.TicketReturnRequestId, "approved",
                 "Ticket return approved - awaiting refund",
                 $"Your ticket return was approved. Refund amount: {request.RefundAmount:N0} VND. Accounting must check the receiving account before confirming payment. No transfer has been confirmed yet.");
             return MapRequest(request, request.Ticket);
         }
 
+        // Record immutable beneficiary and identity evidence before a manual payout.
         public async Task<TicketReturnDto> VerifyRefundAccountAsync(int reviewerUserId, int requestId, VerifyRefundAccountDto dto)
         {
+            await using var operation = await _returnRepository.BeginOperationAsync(requestId);
+            if (await _returnRepository.HasCancellationJobAsync(requestId))
+                throw new InvalidOperationException("Cancellation simulations are handled automatically and cannot use the manual payout path.");
             var request = await LoadForReviewAsync(requestId, null);
             if (request.Status != ReturnRequestStatuses.Approved && request.Status != ReturnRequestStatuses.RefundFailed)
                 throw new InvalidOperationException("Approve the return request before the accounting account checks.");
             if (RefundAccountVerification.Read(request) != null)
                 throw new InvalidOperationException("Account checks are already recorded. They cannot be overwritten.");
+            if (dto.DestinationFingerprint != RefundAccountVerification.GetDestinationFingerprint(request))
+                throw new ArgumentException("Reveal the current receiving account again before recording its verification evidence.");
             var check = RefundAccountVerification.Verify(request, dto, reviewerUserId,
                 _configuration.GetValue("ManualRefund:AllowSimulation", false));
             request.BankVerificationJson = System.Text.Json.JsonSerializer.Serialize(check);
             request.UpdatedAt = DateTime.UtcNow;
             await _returnRepository.SaveChangesAsync();
+            if (operation != null) await operation.CommitAsync();
             return MapRequest(request, request.Ticket);
         }
 
+        // Reserve both the request and its financial balance before an external transfer begins.
+        public async Task<TicketReturnDto> BeginManualRefundAsync(int reviewerUserId, int requestId)
+        {
+            await using var operation = await _returnRepository.BeginOperationAsync(requestId);
+            var request = await LoadForReviewAsync(requestId, null);
+            if (request.ExecutionMode != "Manual" || request.Status is not (ReturnRequestStatuses.Approved or ReturnRequestStatuses.RefundFailed or ReturnRequestStatuses.RefundProcessing))
+                throw new InvalidOperationException("Only an approved manual refund can reserve a transfer.");
+            if (request.PayoutClaimedBy.HasValue && request.PayoutClaimedBy != reviewerUserId)
+                throw new InvalidOperationException("Another administrator is handling this transfer.");
+            var check = RefundAccountVerification.Read(request) ?? throw new InvalidOperationException("Verify the receiving account before reserving a transfer.");
+            if (check.IsSimulation && !_configuration.GetValue("ManualRefund:AllowSimulation", false))
+                throw new InvalidOperationException("Refund simulation is disabled.");
+            request.PayoutClaimedBy = reviewerUserId;
+            request.PayoutClaimedAt ??= DateTime.UtcNow;
+            request.Status = ReturnRequestStatuses.RefundProcessing;
+            request.UpdatedAt = DateTime.UtcNow;
+            await _returnRepository.SaveChangesAsync();
+            if (operation != null) await operation.CommitAsync();
+            // Commit the claim first so a lost reservation response cannot expose it to cancellation or correction.
+            var result = await _paymentClient.ReserveManualRefundAsync(requestId, request.OrderId, request.RefundAmount, reviewerUserId,
+                check.IsSimulation, request.Ticket.Order.FullName, request.EventId, request.Ticket.Order.EventName);
+            if (!result.Success) throw new InvalidOperationException("Do not transfer money: the payout reservation failed. Retry this reservation with the same request. " + result.Error);
+            var response = MapRequest(request, request.Ticket);
+            if (!string.IsNullOrWhiteSpace(result.Reference))
+            {
+                response.ManualRefundReference = result.Reference;
+                response.RefundError = "The ledger already recorded this transfer. Do not transfer again; finish recording its existing receipt and reference.";
+            }
+            return response;
+        }
+
+        // Record a reserved transfer using the same amount, beneficiary and bank reference on replay.
         public async Task<TicketReturnDto> ConfirmManualRefundAsync(int reviewerUserId, int requestId, ConfirmManualRefundDto dto, IReadOnlyCollection<int>? eventScope = null)
         {
+            await using var operation = await _returnRepository.BeginOperationAsync(requestId);
+            if (await _returnRepository.HasCancellationJobAsync(requestId))
+                throw new InvalidOperationException("Cancellation simulations cannot be confirmed as manual transfers.");
             var request = await LoadForReviewAsync(requestId, eventScope);
 
-            if (request.Status != ReturnRequestStatuses.Approved && request.Status != ReturnRequestStatuses.RefundFailed && request.Status != ReturnRequestStatuses.RefundProcessing)
-                throw new InvalidOperationException("Only an approved return can be marked as manually refunded.");
+            if (request.Status == ReturnRequestStatuses.Refunded)
+            {
+                var expectedReference = dto.IsSimulation ? $"SIM-RFD-{requestId:D6}" : dto.Reference?.Trim();
+                if (request.RefundAmount != dto.Amount || request.ManualRefundReference != expectedReference)
+                    throw new InvalidOperationException("The return already has different refund details.");
+                return MapRequest(request, request.Ticket);
+            }
+            if (request.Status != ReturnRequestStatuses.RefundProcessing || (request.PayoutClaimedBy.HasValue && request.PayoutClaimedBy != reviewerUserId))
+                throw new InvalidOperationException("Reserve this verified transfer before confirming payment.");
+            if (dto.Note?.Length > 500) throw new ArgumentException("Refund notes cannot exceed 500 characters.");
             if (dto.Amount != request.RefundAmount || string.IsNullOrWhiteSpace(dto.Reference))
                 throw new ArgumentException("The transferred amount must match the approved refund and include a bank reference.");
             if (dto.Reference.Trim().Length > 100)
@@ -297,7 +368,7 @@ namespace TicketAPI.Services
                 reviewerUserId, request.Ticket.Order?.FullName, request.Ticket.Order?.EventId,
                 request.Ticket.Order?.EventName, request.Reason);
             if (!outcome.Success)
-                throw new InvalidOperationException("The refund ledger could not be updated. The request remains awaiting transfer. " + outcome.Error);
+                throw new InvalidOperationException("The transfer could not be recorded. Do not transfer again; retry recording the same bank reference after reconciliation. " + outcome.Error);
 
             request.Status = ReturnRequestStatuses.Refunded;
             request.ManualRefundReference = reference;
@@ -308,8 +379,11 @@ namespace TicketAPI.Services
             request.RefundedAt = request.ManualRefundProcessedAt;
             request.ReviewNote = string.IsNullOrWhiteSpace(dto.Note) ? request.ReviewNote : dto.Note.Trim();
             request.UpdatedAt = DateTime.UtcNow;
+            if (request.Ticket.Status is "Cancelled" or "Revoked")
+                await _returnRepository.QueueCancellationRemainderAsync(request.Ticket);
             await _returnRepository.SyncOrderRefundStatusAsync(request.OrderId);
             await _returnRepository.SaveChangesAsync();
+            if (operation != null) await operation.CommitAsync();
 
             await _notifier.NotifyCustomerAsync(request.RequesterUserId, request.TicketReturnRequestId,
                 dto.IsSimulation ? "simulated" : "refunded",
@@ -320,15 +394,68 @@ namespace TicketAPI.Services
             return MapRequest(request, request.Ticket);
         }
 
-        private static string RequiredBankField(string? value, string field)
+        // Validate bank fields against the actual database column limits.
+        private static string RequiredBankField(string? value, string field, int maxLength)
         {
             if (string.IsNullOrWhiteSpace(value)) throw new ArgumentException($"{field} is required.");
             var result = value.Trim();
-            if (result.Length > 150) throw new ArgumentException($"{field} is too long.");
+            if (result.Length > maxLength) throw new ArgumentException($"{field} cannot exceed {maxLength} characters.");
             return result;
         }
 
         // Loads a request for review. A request outside the reviewer's events looks like "not found".
+        // Reveal the destination only through the separately authorized accounting endpoint.
+        public async Task<RefundBankDetailsDto> GetRefundBankDetailsAsync(int requestId, int actorId)
+        {
+            var request = await LoadForReviewAsync(requestId, null);
+            await _returnRepository.RecordBankAccessAsync(requestId, actorId);
+            return new(request.BankName, request.BankAccountName, request.BankAccountNumber,
+                RefundAccountVerification.GetDestinationFingerprint(request));
+        }
+
+        // Stop payout until the customer supplies corrected receiving information.
+        public async Task<TicketReturnDto> RequestRefundInformationAsync(int reviewerUserId, int requestId, string note)
+        {
+            if (string.IsNullOrWhiteSpace(note) || note.Trim().Length < 10 || note.Length > 500)
+                throw new ArgumentException("Provide a correction note containing 10 to 500 characters.");
+            await using var operation = await _returnRepository.BeginOperationAsync(requestId);
+            var request = await LoadForReviewAsync(requestId, null);
+            if (request.Status is not (ReturnRequestStatuses.Approved or ReturnRequestStatuses.RefundFailed))
+                throw new InvalidOperationException("Only an unpaid approved return can request corrections.");
+            if (await _returnRepository.HasCancellationJobAsync(requestId))
+                throw new InvalidOperationException("Automatic cancellation simulations do not require receiving-account corrections.");
+            await _returnRepository.ArchiveBankDetailsAsync(request, reviewerUserId);
+            request.Status = ReturnRequestStatuses.RefundInfoRequired;
+            request.BankVerificationJson = null;
+            request.ReviewNote = note.Trim();
+            request.UpdatedAt = DateTime.UtcNow;
+            await _returnRepository.SaveChangesAsync();
+            if (operation != null) await operation.CommitAsync();
+            await _notifier.NotifyCustomerAsync(request.RequesterUserId, requestId, "information-required",
+                "Refund information required", note.Trim());
+            return MapRequest(request, request.Ticket);
+        }
+
+        // Replace unverified bank details without changing the approved amount or reviving the ticket.
+        public async Task<TicketReturnDto> UpdateRefundInformationAsync(int userId, int requestId, UpdateRefundInformationDto dto)
+        {
+            await using var operation = await _returnRepository.BeginOperationAsync(requestId);
+            var request = await _returnRepository.GetMineForCancelAsync(userId, requestId)
+                ?? throw new KeyNotFoundException("Return request not found.");
+            if (request.Status != ReturnRequestStatuses.RefundInfoRequired)
+                throw new InvalidOperationException("Account details can only change after accounting requests corrections.");
+            await _returnRepository.ArchiveBankDetailsAsync(request, userId);
+            request.BankName = RequiredBankField(dto.BankName, "Bank name", 100);
+            request.BankAccountName = RequiredBankField(dto.BankAccountName, "Bank account name", 100);
+            request.BankAccountNumber = RequiredBankField(dto.BankAccountNumber, "Bank account number", 30);
+            request.BankVerificationJson = null;
+            request.Status = ReturnRequestStatuses.Approved;
+            request.UpdatedAt = DateTime.UtcNow;
+            await _returnRepository.SaveChangesAsync();
+            if (operation != null) await operation.CommitAsync();
+            return MapRequest(request, request.Ticket);
+        }
+
         private async Task<TicketReturnRequest> LoadForReviewAsync(int requestId, IReadOnlyCollection<int>? eventScope)
         {
             var request = await _returnRepository.GetForReviewAsync(requestId)
@@ -343,14 +470,18 @@ namespace TicketAPI.Services
         // Only tickets included in the snapshot receive the reschedule policy; do not open it to the whole event.
         private ReturnEligibility EvaluatePolicy(Ticket ticket, bool hasOpen, DateTime now, IReadOnlyList<RefundTier>? tiers, AppliedEventChange? change)
         {
-            if (change != null)
-                return EventChangeReturnPolicy.Evaluate(ticket.Status, ticket.Order.Status, ticket.CheckedInAt, hasOpen, now, change.AppliedAt,
+            if (change != null && change.Type != "Cancel")
+            {
+                var changed = EventChangeReturnPolicy.Evaluate(ticket.Status, ticket.Order.Status, ticket.CheckedInAt, hasOpen, now, change.AppliedAt,
                     Math.Clamp(_configuration.GetValue("Governance:ChangeReturnWindowHours", 168), 1, 720),
                     _configuration.GetValue<decimal>("Governance:ChangeRefundPercent", 100));
+                if (changed.Code != "CHANGE_RETURN_WINDOW_CLOSED") return changed;
+            }
             if (!ticket.Order.StartsAt.HasValue) return new(false, "SCHEDULE_UNAVAILABLE", "The current schedule cannot be verified.", 0);
             return TicketReturnPolicy.Evaluate(BuildFacts(ticket, hasOpen), now, tiers);
         }
 
+        // Collect immutable inputs for the refund eligibility rules.
         private static TicketReturnFacts BuildFacts(Ticket ticket, bool hasOpenRequest)
         {
             return new TicketReturnFacts(
@@ -387,12 +518,7 @@ namespace TicketAPI.Services
         // then the organizer's refund percentage.
         private static long ComputeRefund(Ticket ticket, decimal refundPercent)
         {
-            var order = ticket.Order;
-            var detail = order.OrderDetails.FirstOrDefault(d => d.TicketTypeId == ticket.TicketTypeId);
-            var gross = order.OrderDetails.Sum(d => d.UnitPrice * d.Quantity);
-
-            var paid = TicketReturnPolicy.RefundAmount(detail?.UnitPrice ?? 0, gross, order.DiscountAmount);
-            return TicketReturnPolicy.ApplyPercent(paid, refundPercent);
+            return TicketReturnPolicy.ApplyPercent(TicketRefundAmounts.NetPaid(ticket), refundPercent);
         }
 
         // A ticket waiting for a return decision must not be scannable.
@@ -405,10 +531,16 @@ namespace TicketAPI.Services
             }
         }
 
-        private static TicketReturnDto MapRequest(TicketReturnRequest request, Ticket ticket)
+        // Expose masked bank details and distinguish simulations from recorded transfers.
+        private TicketReturnDto MapRequest(TicketReturnRequest request, Ticket ticket)
         {
             return new TicketReturnDto
             {
+                CanSimulateManualRefund = _configuration.GetValue("ManualRefund:AllowSimulation", false),
+                IsSimulation = request.RefundReference?.StartsWith("LEDGER-", StringComparison.Ordinal) == true ||
+                    request.RefundReference?.StartsWith("SIM-", StringComparison.Ordinal) == true,
+                ExecutionMode = request.ExecutionMode,
+                PayoutClaimedBy = request.PayoutClaimedBy,
                 TicketReturnRequestId = request.TicketReturnRequestId,
                 TicketId = request.TicketId,
                 OrderId = request.OrderId,
@@ -431,15 +563,24 @@ namespace TicketAPI.Services
                 RefundReference = request.RefundReference,
                 RefundError = request.RefundError,
                 CanRetryRefund = request.Status == ReturnRequestStatuses.RefundFailed
-                ,BankAccountName = request.BankAccountName
-                ,BankAccountNumber = RefundAccountVerification.MaskAccountNumber(request.BankAccountNumber)
-                ,BankName = request.BankName
-                ,ManualRefundReference = request.ManualRefundReference
-                ,ManualRefundProcessedBy = request.ManualRefundProcessedBy
-                ,ManualRefundProcessedAt = request.ManualRefundProcessedAt
-                ,BankVerification = RefundAccountVerification.Read(request)
-                ,IsBankAccountVerified = RefundAccountVerification.Read(request) != null
-                ,ProofUrl = request.ProofUrl
+                ,
+                BankAccountName = request.BankAccountName
+                ,
+                BankAccountNumber = RefundAccountVerification.MaskAccountNumber(request.BankAccountNumber)
+                ,
+                BankName = request.BankName
+                ,
+                ManualRefundReference = request.ManualRefundReference
+                ,
+                ManualRefundProcessedBy = request.ManualRefundProcessedBy
+                ,
+                ManualRefundProcessedAt = request.ManualRefundProcessedAt
+                ,
+                BankVerification = RefundAccountVerification.Read(request)
+                ,
+                IsBankAccountVerified = RefundAccountVerification.Read(request) != null
+                ,
+                ProofUrl = request.ProofUrl
             };
         }
     }

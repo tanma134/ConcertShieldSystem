@@ -13,6 +13,9 @@ namespace TicketAPI.API
 
         Task<bool> ConfirmPaidOrderSaleAsync(int eventId, ConfirmEventSaleRequestDto request);
         Task<bool> ReleaseReturnedTicketAsync(int eventId, int ticketTypeId, int quantity);
+        // Reuse the ticket identity when retrying inventory delivery after a timeout.
+        Task<InventoryReleaseOutcome> ReleaseTicketOnceAsync(int eventId, int ticketTypeId, int quantity, int ticketId)
+            => TryReleaseReturnedTicketAsync(eventId, ticketTypeId, quantity);
 
         // Same call, but says why it failed (wrong key, EventAPI down, ticket type gone).
         Task<InventoryReleaseOutcome> TryReleaseReturnedTicketAsync(int eventId, int ticketTypeId, int quantity);

@@ -10,6 +10,12 @@ public static class DatabaseSchemaBootstrapper
         using var scope = app.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<EventDbContext>();
         await db.Database.ExecuteSqlRawAsync("""
+            CREATE TABLE IF NOT EXISTS public.ticket_inventory_releases (
+                release_key varchar(100) PRIMARY KEY,
+                event_id integer NOT NULL,
+                ticket_type_id integer NOT NULL,
+                quantity integer NOT NULL CHECK (quantity > 0)
+            );
             CREATE TABLE IF NOT EXISTS public.event_staff (
                 event_staff_id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
                 event_id integer NOT NULL REFERENCES public.events(event_id) ON DELETE CASCADE,

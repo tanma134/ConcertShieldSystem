@@ -22,4 +22,7 @@
     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Database/010_refund_safety.sql" />
+  </ItemGroup>
 </Project>

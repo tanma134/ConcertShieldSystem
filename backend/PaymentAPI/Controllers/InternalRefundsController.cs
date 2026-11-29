@@ -42,6 +42,10 @@ namespace PaymentAPI.Controllers
             {
                 return BadRequest(new { success = false, message = ex.Message });
             }
+            catch (InvalidOperationException ex)
+            {
+                return Conflict(new { success = false, message = ex.Message });
+            }
         }
 
         [HttpPost("manual")]
@@ -66,6 +70,21 @@ namespace PaymentAPI.Controllers
             {
                 return BadRequest(new { success = false, message = ex.Message });
             }
+            catch (InvalidOperationException ex)
+            {
+                return Conflict(new { success = false, message = ex.Message });
+            }
+        }
+
+        // Accept reservations only from the verified TicketAPI accounting workflow.
+        [HttpPost("manual/reserve")]
+        public async Task<IActionResult> ReserveManual([FromBody] ReserveManualRefundDto request, CancellationToken ct)
+        {
+            var expected = _config["TicketApi:InternalApiKey"];
+            if (string.IsNullOrWhiteSpace(expected) || Request.Headers["X-Internal-Api-Key"].ToString() != expected) return Unauthorized();
+            try { return Ok(await _service.ReserveManualRefundAsync(request, ct)); }
+            catch (ArgumentException ex) { return BadRequest(new { message = ex.Message }); }
+            catch (InvalidOperationException ex) { return Conflict(new { message = ex.Message }); }
         }
     }
 }

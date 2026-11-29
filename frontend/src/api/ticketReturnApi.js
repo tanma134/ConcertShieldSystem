@@ -1,6 +1,11 @@
 import axiosClient from "./axiosClient";
 
 const ticketReturnApi = {
+  // Accounting-only access is audited by TicketAPI; ordinary responses remain masked.
+  beginManualRefund: (id) => axiosClient.post(`/ticket-returns/${id}/begin-manual-refund`),
+  bankDetails: (id) => axiosClient.get(`/ticket-returns/${id}/bank-details`),
+  requestInformation: (id, note) => axiosClient.post(`/ticket-returns/${id}/request-information`, { note }),
+  updateInformation: (id, payload) => axiosClient.put(`/ticket-returns/${id}/bank-details`, payload),
   getMyTickets: () => axiosClient.get("/tickets/my"),
 
   submit: (ticketId, reason, bankAccountName, bankAccountNumber, bankName, proofUrl = null) =>

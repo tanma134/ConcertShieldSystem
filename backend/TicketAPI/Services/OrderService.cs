@@ -277,24 +277,8 @@ namespace TicketAPI.Services
             }
         }
 
-        public async Task<List<int>> GetBookedSeatIdsAsync(int eventId)
-        {
-            var seatIdJsonList = await _context.OrderDetails
-                .AsNoTracking()
-                .Where(detail =>
-                    detail.Order.EventId == eventId &&
-                    detail.Order.Status == "Paid" &&
-                    !detail.Order.IsDeleted &&
-                    detail.SeatIds != null)
-                .Select(detail => detail.SeatIds!)
-                .ToListAsync();
-
-            return seatIdJsonList
-                .SelectMany(json =>
-                    JsonSerializer.Deserialize<List<int>>(json) ?? new List<int>())
-                .Distinct()
-                .ToList();
-        }
+        // Delegate live seat occupancy to the repository.
+        public Task<List<int>> GetBookedSeatIdsAsync(int eventId) => _orderRepository.GetBookedSeatIdsAsync(eventId);
 
         public async Task<CreateVnPayPaymentRequestDto> GetOrderByOrderIdForPayment(int id)
         {
@@ -344,16 +328,28 @@ namespace TicketAPI.Services
             if (order == null)
                 throw new KeyNotFoundException("Order not found.");
 
+            // Share cancellation's event lock, then reload data after any waiting change finishes.
+            var changes = new EventChangeService(_context);
+            await changes.LockEventAsync(order.EventId, CancellationToken.None);
+            await _orderRepository.ReloadOrderAsync(order);
+            var cancellation = await _orderRepository.HasCancellationAsync(order.EventId);
+            if (order.Status == "Cancelled" && order.PaymentGatewayRef == transactionRef) return;
+
             if (order.Status == "Paid")
                 return;
 
-            if (order.Status != "Pending")
+            if (order.Status != "Pending" && !(order.Status == "Cancelled" && cancellation && string.IsNullOrWhiteSpace(order.PaymentGatewayRef)))
                 throw new InvalidOperationException(
                     $"Cannot confirm payment for order with status '{order.Status}'.");
 
             if (order.FinalAmount != amount)
                 throw new InvalidOperationException(
                     "Payment amount does not match the order amount.");
+
+            // Mandatory cancellation refunds do not depend on a now-hidden voluntary policy endpoint.
+            if (!cancellation)
+                order.RefundPolicyJson ??= global::TicketAPI.Domain.RefundPolicySnapshot.Capture(
+                    await _eventApiClient.GetRefundTiersAsync(order.EventId));
 
             var attendees = order.OrderAttendees
                 .OrderBy(a => a.AttendeeId)
@@ -380,7 +376,8 @@ namespace TicketAPI.Services
                 }).ToList()
             };
 
-            var saleRecorded = await _eventApiClient.ConfirmPaidOrderSaleAsync(order.EventId, saleRequest);
+            // A late payment for a cancelled event creates a refund obligation, not another inventory sale.
+            var saleRecorded = cancellation || await _eventApiClient.ConfirmPaidOrderSaleAsync(order.EventId, saleRequest);
 
             if (!saleRecorded)
             {
@@ -469,6 +466,8 @@ namespace TicketAPI.Services
 
             await _ticketRepository.AddQrTokensAsync(qrTokens);
             await _context.SaveChangesAsync();
+            await changes.AttachLatePaymentAsync(order, tickets, CancellationToken.None);
+            await _context.SaveChangesAsync();
 
             var historyItems = new List<StatusHistory>
             {
@@ -482,14 +481,14 @@ namespace TicketAPI.Services
                     CustomerId = order.CustomerId,
                     Action = "PaymentSucceeded",
                     OldStatus = "Pending",
-                    NewStatus = "Paid",
+                    NewStatus = order.Status,
                     Quantity = details.Sum(detail => detail.Quantity),
                     ActorRole = "System",
                     Metadata = "{}"
                 }
             };
 
-            foreach (var detail in details)
+            foreach (var detail in cancellation ? Enumerable.Empty<OrderDetail>() : details)
             {
                 historyItems.Add(new StatusHistory
                 {
@@ -524,12 +523,12 @@ namespace TicketAPI.Services
                     CustomerId = ticket.OwnerUserId,
                     Action = "TicketIssued",
                     OldStatus = null,
-                    NewStatus = "Active",
+                    NewStatus = ticket.Status,
                     ActorRole = "System",
                     Metadata = "{}"
                 });
 
-                if (ticket.SeatId.HasValue)
+                if (ticket.SeatId.HasValue && !cancellation)
                 {
                     historyItems.Add(new StatusHistory
                     {
@@ -574,6 +573,8 @@ namespace TicketAPI.Services
                 }
             }
 
+            // Cancellation notices and simulations replace the ordinary admission confirmation email.
+            if (cancellation) return;
             try
             {
                 await _emailService.SendPaymentSuccessAsync(order, tickets);
@@ -789,8 +790,8 @@ namespace TicketAPI.Services
                     "The order already has more tickets than expected.");
             }
 
-            // Nếu đang thiếu ticket nhưng ticket cũ chưa liên kết attendee,
-            // không thể xác định an toàn attendee nào còn thiếu.
+            // If tickets are missing but existing tickets have no attendee links,
+            // the missing attendees cannot be identified safely.
             if (existingTickets.Count < expectedTicketCount &&
                 existingTickets.Any(ticket => !ticket.OrderAttendeeId.HasValue))
             {
@@ -832,8 +833,8 @@ namespace TicketAPI.Services
 
             var issuedAttendeeIds = linkedAttendeeIds.ToHashSet();
 
-            // Đủ ticket rồi thì không tạo ticket mới.
-            // Nếu thiếu ticket, chỉ lấy attendee chưa được liên kết với ticket.
+            // Do not create tickets when the expected count has been reached.
+            // When tickets are missing, select only attendees without a linked ticket.
             var attendeeIdsToIssue = existingTickets.Count == expectedTicketCount
                 ? new HashSet<int>()
                 : attendees

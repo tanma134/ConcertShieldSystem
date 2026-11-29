@@ -169,6 +169,7 @@ services:
       ASPNETCORE_URLS: http://+:8080
       ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=admin_db;Username=postgres;Password=${POSTGRES_PASSWORD:-change-this-local-password}
       Jwt__Key: ${JWT_SECRET:-change-this-to-a-random-secret-at-least-32-characters}
+      EventApi__BaseUrl: http://event-api:8080/
       InternalApi__Key: ${INTERNAL_API_KEY:-change-this-to-a-random-internal-api-key}
       TicketApi__BaseUrl: http://ticket-api:8080/
       TicketApi__InternalApiKey: ${PAYMENT_INTERNAL_API_KEY:-change-this-to-a-random-payment-api-key}

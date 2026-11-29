@@ -18,7 +18,10 @@ public class TicketChangeNotificationWorker(IServiceScopeFactory scopes, ILogger
                     var client = scope.ServiceProvider.GetRequiredService<IHttpClientFactory>().CreateClient("ChangeNotification");
                     using var message = new HttpRequestMessage(HttpMethod.Post, "api/internal/notifications");
                     message.Headers.Add("Idempotency-Key", $"change-{row.ChangeId}-ticket-{row.TicketId}");
-                    message.Content = JsonContent.Create(new { userId = row.CustomerId, title = change.Title + ": " + change.Type, message = change.Reason + ". Your ticket remains valid. See My Tickets for the current schedule and return policy.", category = "event_change", targetUrl = "/my-tickets" });
+                    var ticketNotice = change.Type == "Cancel"
+                        ? "This event has been cancelled and your ticket cannot be used for admission. Contact support for refund information."
+                        : "Your ticket remains valid. See My Tickets for the current schedule and return policy.";
+                    message.Content = JsonContent.Create(new { userId = row.CustomerId, title = change.Title + ": " + change.Type, message = change.Reason + ". " + ticketNotice, category = "event_change", targetUrl = "/my-tickets" });
                     using var response = await client.SendAsync(message, ct); response.EnsureSuccessStatusCode();
                     row.NotifiedAt = DateTime.UtcNow; await db.SaveChangesAsync(ct);
                 }

@@ -200,7 +200,7 @@ function DynamicPricingSection({ ticketTypes, event, readOnly }) {
     }
     if (candidates.length === 0) return undefined;
     return formatDateTimeLocal(Math.min(...candidates));
-  }, [selectedTicket, event?.startsAt]);
+  }, [selectedTicket, event]);
 
   const loadRules = async () => {
     if (!ticketTypes.length) { setRules([]); return; }
@@ -279,7 +279,6 @@ function DynamicPricingSection({ ticketTypes, event, readOnly }) {
       return;
     }
     if (form.ruleType === "QuantityBased" && (!form.quantityThreshold || Number(form.quantityThreshold) <= 0)) { setError("Quantity Based rules require a sold-ticket threshold."); return; }
-    const selectedTicket = ticketTypes.find(t => t.ticketTypeId === Number(form.ticketTypeId));
     const timeError = pricingTimeError(form, selectedTicket, event);
     if (timeError) { setError(timeError); return; }
     setSaving(true); setError("");
@@ -625,11 +624,13 @@ function TicketTypesSection({ eventId, event, ticketTypes, chart, hasLayout, rea
   const defaultSalesEnd = event?.startsAt
     ? formatDateTimeLocal(new Date(event.startsAt).getTime() - 5 * 60 * 60 * 1000) : "";
 
-  const twoHoursBeforeShow = useMemo(() => {
-    if (!event?.startsAt) return "";
-    const t = new Date(event.startsAt).getTime() - 2 * 60 * 60 * 1000;
-    return t > Date.now() ? formatDateTimeLocal(t) : "";
-  }, [event?.startsAt]);
+  const [salesClock, setSalesClock] = useState(Date.now);
+  useEffect(() => {
+    const timer = window.setInterval(() => setSalesClock(Date.now()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const salesCutoff = event?.startsAt ? new Date(event.startsAt).getTime() - 2 * 60 * 60 * 1000 : 0;
+  const twoHoursBeforeShow = salesCutoff > salesClock ? formatDateTimeLocal(salesCutoff) : "";
   // Which fields the user has actually interacted with — a field's error
   // only renders once it's touched (or a submit attempt was made), instead
   // of showing every error the moment the form opens.
@@ -1982,7 +1983,7 @@ function TemplatePicker({ eventId, ticketTypes, onApplied }) {
             if (parsed.h !== undefined && parsed.height === undefined) parsed.height = parsed.h;
             shapeJson = JSON.stringify(parsed);
           }
-        } catch (_) { }
+        } catch { /* Invalid template geometry retains the default shape. */ }
       }
       return {
         zoneIndex: index,
@@ -2060,7 +2061,7 @@ function TemplatePicker({ eventId, ticketTypes, onApplied }) {
       if (count > 1) dupes.add(name);
     });
     return dupes;
-  }, [selected?.zones, mappings]);
+  }, [selected, mappings]);
 
   const hasDuplicateTemplateZoneNames = duplicateNamesList.size > 0;
 

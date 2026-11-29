@@ -35,6 +35,7 @@ builder.Services.AddHttpClient<IEventApiClient, EventApiClient>(client =>
 
 // Register Repositories and Services
 builder.Services.AddScoped<ICheckinRepository, CheckinRepository>();
+builder.Services.AddScoped<ITicketAdmissionRepository, TicketAdmissionRepository>();
 builder.Services.AddScoped<ICheckinMonitorService, CheckinMonitorService>();
 builder.Services.AddScoped<IOfflineCheckinService, OfflineCheckinService>();
 

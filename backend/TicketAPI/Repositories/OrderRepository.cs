@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using TicketAPI.Models;
 
 namespace TicketAPI.Repositories
@@ -10,6 +10,24 @@ namespace TicketAPI.Repositories
         public OrderRepository(TicketDbContext context)
         {
             _context = context;
+        }
+
+        // Reload payment state after the event-change lock has been acquired.
+        public Task ReloadOrderAsync(Order order) => _context.Entry(order).ReloadAsync();
+
+        // Detect cancelled events when a successful payment callback arrives late.
+        public Task<bool> HasCancellationAsync(int eventId) => _context.Set<AppliedEventChange>()
+            .AsNoTracking().AnyAsync(c => c.EventId == eventId && c.Type == "Cancel");
+
+        // Read seats from live tickets, including replacements, rather than historical order details.
+        // Read seats from live tickets, including replacements, rather than historical order details.
+        public async Task<List<int>> GetBookedSeatIdsAsync(int eventId)
+        {
+            return await _context.Tickets.AsNoTracking()
+                .Where(t => t.EventId == eventId && !t.IsDeleted && t.SeatId.HasValue &&
+                    !t.Order.IsDeleted && t.Order.Status == "Paid" &&
+                    (t.Status == "Active" || t.Status == "ReturnPending" || t.Status == "Blocked" || t.Status == "Used"))
+                .Select(t => t.SeatId!.Value).Distinct().ToListAsync();
         }
 
         public async Task AddCompleteOrderAsync(Order order)

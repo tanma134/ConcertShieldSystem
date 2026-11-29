@@ -35,7 +35,7 @@ const emptyForm = {
 
 export default function StepInfo({ eventId, event, onCreated, onSaved, onNext }) {
   const [form, setForm] = useState(emptyForm);
-  const [clock, setClock] = useState(Date.now());
+  const [clock, setClock] = useState(Date.now);
   useEffect(() => { const timer = window.setInterval(() => setClock(Date.now()), 1000); return () => window.clearInterval(timer); }, []);
   const [showSeo, setShowSeo] = useState(false);
   const [saving, setSaving] = useState(false);

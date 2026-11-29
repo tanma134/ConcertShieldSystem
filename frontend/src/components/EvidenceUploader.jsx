@@ -1,10 +1,11 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import "./EvidenceUploader.css";
 
 export default function EvidenceUploader({
   value = "",
   onChange,
   maxSizeMb = 8,
+  allowedTypes = null,
   label = "Supporting Document / Evidence",
   optional = true,
   hint = "Attaching medical notes, travel disruption proofs, or official notices helps expedite the review."
@@ -21,6 +22,12 @@ export default function EvidenceUploader({
   const handleFileChange = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
+
+    // Refund evidence accepts only formats that the backend can validate.
+    if (allowedTypes && !allowedTypes.includes(file.type)) {
+      alert("Please attach a PDF, PNG or JPEG file.");
+      return;
+    }
 
     if (file.size > maxSizeMb * 1024 * 1024) {
       alert(`File size must not exceed ${maxSizeMb} MB.`);
@@ -90,7 +97,7 @@ export default function EvidenceUploader({
           <label className="evidence-uploader-choose-label">
             <input
               type="file"
-              accept="image/*,.pdf"
+              accept={allowedTypes ? allowedTypes.join(",") : "image/*,.pdf"}
               onChange={handleFileChange}
               style={{ display: "none" }}
             />

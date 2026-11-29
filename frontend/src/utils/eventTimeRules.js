@@ -9,9 +9,7 @@ export function pricingTimeError(rule, ticket, event, now = Date.now()) {
   if (rule.ruleType === 'QuantityBased') return '';
   const from = Date.parse(rule.triggerFrom), to = Date.parse(rule.triggerTo);
   if (!Number.isFinite(from) || !Number.isFinite(to)) return 'Choose both discount start and end date/time.';
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  if (from < today.getTime()) return 'Discount start date cannot be before today.';
+  if (from <= now) return 'Discount start date and time must be later than now.';
   if (to <= from) return 'Discount end date and time must be after its start.';
   const saleStart = Date.parse(ticket?.salesStartsAt), saleEnd = Date.parse(ticket?.salesEndsAt);
   const concertStart = Date.parse(event?.startsAt);

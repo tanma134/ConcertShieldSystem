@@ -1104,6 +1104,14 @@ CREATE TABLE IF NOT EXISTS public.event_gates (
 );
 CREATE INDEX IF NOT EXISTS ix_event_gates_event_id ON public.event_gates(event_id);
 
+-- Retrying the same ticket return must not release inventory more than once.
+CREATE TABLE IF NOT EXISTS public.ticket_inventory_releases (
+    release_key varchar(100) PRIMARY KEY,
+    event_id integer NOT NULL,
+    ticket_type_id integer NOT NULL,
+    quantity integer NOT NULL CHECK (quantity > 0)
+);
+
 	CREATE TABLE IF NOT EXISTS public.event_sale_confirmations (
     order_id integer PRIMARY KEY,
     event_id integer NOT NULL

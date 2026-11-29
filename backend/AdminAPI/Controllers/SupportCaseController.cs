@@ -22,7 +22,7 @@ public class SupportCaseController : ControllerBase
         _configuration = configuration;
     }
 
-    // Tao yeu cau ho tro moi danh cho Customer va Nguoi dung
+    // Create a support case for the authenticated caller.
     [HttpPost]
     public async Task<IActionResult> CreateCase([FromBody] CreateSupportCaseRequest req)
     {
@@ -67,7 +67,7 @@ public class SupportCaseController : ControllerBase
         return Ok(result);
     }
 
-    // Lay danh sach cac truong hop ho tro danh cho Staff va Admin
+    // List support cases accessible to Staff and Admin.
     [HttpGet]
     [Authorize(Policy = "CanManageSupportCases")]
     public async Task<IActionResult> GetList([FromQuery] SupportCaseQuery query)
@@ -79,7 +79,7 @@ public class SupportCaseController : ControllerBase
         return Ok(result);
     }
 
-    // Xem thong tin chi tiet truong hop ho tro theo id danh cho Customer, Staff va Admin
+    // Read a support case within the caller's access scope.
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetDetail(int id)
     {
@@ -109,7 +109,7 @@ public class SupportCaseController : ControllerBase
         }
     }
 
-    // Lay thong tin ho so ho tro lien ket voi mot don hang cu the danh cho Customer va Staff
+    // Read support cases linked to a specific order.
     [HttpGet("by-order/{orderId:int}")]
     public async Task<IActionResult> GetCaseByOrder(int orderId)
     {
@@ -131,7 +131,7 @@ public class SupportCaseController : ControllerBase
         return Ok(caseItem);
     }
 
-    // Phan cong truong hop ho tro cho nhan vien xu ly danh cho Admin
+    // Assign a support case to staff as an administrator.
     [HttpPost("{id:int}/assign")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> AssignStaff(int id, [FromBody] AssignStaffRequest req)
@@ -155,7 +155,7 @@ public class SupportCaseController : ControllerBase
         }
     }
 
-    // Giai quyet va dong truong hop ho tro danh cho Staff va Admin
+    // Resolve and close a support case as authorized staff or Admin.
     [HttpPost("{id:int}/resolve")]
     [Authorize(Policy = "CanManageSupportCases")]
     public async Task<IActionResult> ResolveCase(int id, [FromBody] ResolveCaseRequest req)
@@ -200,7 +200,7 @@ public class SupportCaseController : ControllerBase
         catch (InvalidOperationException ex) { return BadRequest(new { message = ex.Message }); }
     }
 
-    // Them ghi chu trao doi vao truong hop ho tro danh cho Customer, Staff va Admin
+    // Add a case note as the customer, staff or Admin.
     [HttpPost("{id:int}/notes")]
     public async Task<IActionResult> AddNote(int id, [FromBody] AddSupportCaseNoteRequest req)
     {

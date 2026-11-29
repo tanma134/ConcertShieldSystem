@@ -31,7 +31,7 @@ export default function IncidentReportPage() {
   const [assignments, setAssignments] = useState([]);
   const [selectedDropdownValue, setSelectedDropdownValue] = useState("");
   const [selectedEventId, setSelectedEventId] = useState(prefill?.eventId ? String(prefill.eventId) : "");
-  const [customEventName, setCustomEventName] = useState("");
+
   const [title, setTitle] = useState(prefill?.title || "");
   const [category, setCategory] = useState("Security");
   const [severity, setSeverity] = useState("Medium");
@@ -40,7 +40,7 @@ export default function IncidentReportPage() {
 
   const [selectedFiles, setSelectedFiles] = useState([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [uploadProgressText, setUploadProgressText] = useState("");
+  const [, setUploadProgressText] = useState("");
 
   useEffect(() => {
     const initData = async () => {

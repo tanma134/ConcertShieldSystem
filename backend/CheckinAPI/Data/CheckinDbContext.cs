@@ -35,7 +35,7 @@ namespace CheckinAPI.Data
                 entity.Property(e => e.OwnerUserId).HasColumnName("owner_user_id");
                 entity.Property(e => e.TicketTypeName).HasMaxLength(100).HasColumnName("ticket_type_name");
                 entity.Property(e => e.OwnerName).HasMaxLength(100).HasColumnName("owner_name");
-                entity.Property(e => e.Status).HasMaxLength(20).HasColumnName("status");
+                entity.Property(e => e.Status).HasMaxLength(20).HasColumnName("status").IsConcurrencyToken();
                 entity.Property(e => e.CheckedInAt).HasColumnName("checked_in_at");
                 entity.Property(e => e.CheckedInBy).HasColumnName("checked_in_by");
                 entity.Property(e => e.CheckedInGate).HasMaxLength(100).HasColumnName("checked_in_gate");

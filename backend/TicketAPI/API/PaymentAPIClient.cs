@@ -32,13 +32,13 @@ public class PaymentAPIClient : IPaymentAPIClient
                 .ReadFromJsonAsync<CreateVnPayPaymentResponseDto>();
 
             if (string.IsNullOrWhiteSpace(result?.PaymentUrl))
-                throw new InvalidOperationException("PaymentAPI không trả về PaymentUrl.");
+                throw new InvalidOperationException("PaymentAPI returned no payment URL.");
 
             return result;
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Lỗi khi gọi PaymentAPI tạo VNPay URL");
+            _logger.LogError(ex, "Failed to create a VNPay payment URL through PaymentAPI");
             throw;
         }
     }
@@ -86,8 +86,19 @@ public class PaymentAPIClient : IPaymentAPIClient
         {
             using var response = await _httpClient.PostAsJsonAsync(
                 "api/internal/refunds/manual",
-                new { returnRequestId, orderId, amount, reference, processedByUserId, customerName, eventId, eventName, reason,
-                    isSimulation = reference.StartsWith("SIM-", StringComparison.OrdinalIgnoreCase) },
+                new
+                {
+                    returnRequestId,
+                    orderId,
+                    amount,
+                    reference,
+                    processedByUserId,
+                    customerName,
+                    eventId,
+                    eventName,
+                    reason,
+                    isSimulation = reference.StartsWith("SIM-", StringComparison.OrdinalIgnoreCase)
+                },
                 cancellationToken);
 
             if (!response.IsSuccessStatusCode)
@@ -106,6 +117,32 @@ public class PaymentAPIClient : IPaymentAPIClient
             _logger.LogError(ex, "PaymentAPI manual refund record call failed for return request {Id}", returnRequestId);
             return new RefundOutcome(false, null, "Payment service is unavailable.");
         }
+    }
+
+    // Explicitly request simulation so a configuration change cannot send a cancellation payout to a real gateway.
+    public async Task<RefundOutcome> SimulateCancellationRefundAsync(int returnRequestId, int orderId, long amount, string? customerName, int eventId, string? eventName, CancellationToken ct)
+    {
+        using var response = await _httpClient.PostAsJsonAsync("api/internal/refunds",
+            new { returnRequestId, orderId, amount, customerName, eventId, eventName, simulationOnly = true }, ct);
+        if (!response.IsSuccessStatusCode) return new(false, null, $"Payment service returned HTTP {(int)response.StatusCode}.");
+        var result = await response.Content.ReadFromJsonAsync<RefundResponse>(cancellationToken: ct);
+        return result?.Status == "Refunded" && result.Reference?.StartsWith("LEDGER-", StringComparison.Ordinal) == true
+            ? new(true, result.Reference, null) : new(false, null, result?.Error ?? "Cancellation simulation was not completed.");
+    }
+
+    // Reserve the approved amount before accounting makes an external transfer.
+    public async Task<RefundOutcome> ReserveManualRefundAsync(int returnRequestId, int orderId, long amount, int actorId, bool isSimulation,
+        string? customerName, int eventId, string? eventName, CancellationToken ct = default)
+    {
+        try
+        {
+            using var response = await _httpClient.PostAsJsonAsync("api/internal/refunds/manual/reserve",
+                new { returnRequestId, orderId, amount, processedByUserId = actorId, isSimulation, customerName, eventId, eventName }, ct);
+            if (!response.IsSuccessStatusCode) return new(false, null, "The payout amount could not be reserved.");
+            var result = await response.Content.ReadFromJsonAsync<RefundResponse>(cancellationToken: ct);
+            return new(result?.Status is "Pending" or "Refunded", result?.Reference, result?.Error);
+        }
+        catch (HttpRequestException ex) { return new(false, null, ex.Message); }
     }
 
     private sealed class RefundResponse
@@ -143,11 +180,11 @@ public class PaymentAPIClient : IPaymentAPIClient
             var result = await response.Content
                 .ReadFromJsonAsync<ApplyVoucherResponseDto>();
 
-            return result ?? throw new InvalidOperationException("PaymentAPI không trả về kết quả áp dụng voucher.");
+            return result ?? throw new InvalidOperationException("PaymentAPI returned no voucher result.");
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Lỗi khi gọi PaymentAPI áp dụng voucher");
+            _logger.LogError(ex, "Failed to apply the voucher through PaymentAPI");
             throw;
         }
     }
@@ -170,13 +207,13 @@ public class PaymentAPIClient : IPaymentAPIClient
 
             return result?.CancelledCount
                 ?? throw new InvalidOperationException(
-                    "PaymentAPI không trả về số payment đã hủy.");
+                    "PaymentAPI returned no cancelled payment count.");
         }
         catch (Exception ex)
         {
             _logger.LogError(
                 ex,
-                "Lỗi khi gọi PaymentAPI hủy payment Pending cho order {OrderId}",
+                "Failed to cancel pending payments for order {OrderId}",
                 orderId);
 
             throw;

@@ -242,7 +242,8 @@ public class Feature15_DisputeAndSupportTests
             CustomerEmail = "tran@test.vn",
             Title = "Refund inquiry",
             Description = "Inquired about refund progress.",
-            Status = "Assigned"
+            Status = "Assigned",
+            AssignedStaffId = 401
         };
         db.SupportCases.Add(c);
         await db.SaveChangesAsync();

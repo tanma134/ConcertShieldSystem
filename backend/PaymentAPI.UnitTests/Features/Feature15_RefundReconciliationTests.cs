@@ -16,14 +16,19 @@ using PaymentAPI.Services;
 using Xunit;
 
 namespace PaymentAPI.UnitTests.Features;
-
-/// <summary>
-/// Feature 15: Dispute, Support & Refund Workflow (Refund Processing & Financial Settlement)
-/// Tests for UC_3.16.20 (Process Full/Partial Refund), UC_3.16.21 (Retry Failed Refund),
-/// UC_3.16.22 (View Refund Reconciliation Report)
-/// </summary>
+// Feature 15: Dispute, Support & Refund Workflow (Refund Processing & Financial Settlement)
+// Tests for UC_3.16.20 (Process Full/Partial Refund), UC_3.16.21 (Retry Failed Refund),
+// UC_3.16.22 (View Refund Reconciliation Report)
 public class Feature15_RefundReconciliationTests
 {
+    // Return an eligible legacy cancellation without making network requests.
+    private sealed class EligibleCancellationHandler : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+            => Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.OK)
+            { Content = new StringContent("{\"eligible\":true}", System.Text.Encoding.UTF8, "application/json") });
+    }
+
     private PaymentDbContext CreateInMemoryDbContext()
     {
         var options = new DbContextOptionsBuilder<PaymentDbContext>()
@@ -37,6 +42,7 @@ public class Feature15_RefundReconciliationTests
         var db = CreateInMemoryDbContext();
         var paymentsMock = new Mock<IPaymentTransactionRepository>();
         var httpFactoryMock = new Mock<IHttpClientFactory>();
+        httpFactoryMock.Setup(f => f.CreateClient("RefundTicket")).Returns(() => new HttpClient(new EligibleCancellationHandler()) { BaseAddress = new Uri("https://localhost/") });
         var vnPayOptions = Options.Create(new VnPayConfig
         {
             TmnCode = "TEST",
@@ -76,6 +82,7 @@ public class Feature15_RefundReconciliationTests
 
         var request = new ProcessRefundRequestDto
         {
+            OperationKey = Guid.NewGuid().ToString("N"),
             OrderId = 101,
             Amount = 1500000,
             RefundType = "Full",
@@ -107,6 +114,7 @@ public class Feature15_RefundReconciliationTests
 
         var request = new ProcessRefundRequestDto
         {
+            OperationKey = Guid.NewGuid().ToString("N"),
             OrderId = 102,
             Amount = 1600000,
             RefundType = "Partial",
@@ -148,7 +156,7 @@ public class Feature15_RefundReconciliationTests
         });
         await db.SaveChangesAsync();
 
-        var result = await service.RetryRefundAsync(15, "Ledger", 1, "Admin Retrier", CancellationToken.None);
+        var result = await service.RetryRefundAsync(15, "Immediate", 1, "Admin Retrier", CancellationToken.None);
 
         Assert.Equal("Refunded", result.Status);
         var updated = await db.PaymentRefunds.FindAsync(15);

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
@@ -21,8 +21,8 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
         ?? Environment.GetEnvironmentVariable("CONCERTSHIELD_PAYMENT_POSTGRES") ?? Environment.GetEnvironmentVariable("CONCERTSHIELD_TEST_POSTGRES") ?? throw new InvalidOperationException("Connection string is not configured.");
 
 builder.Services.AddDbContext<PaymentDbContext>(options =>
-    options.UseNpgsql(connectionString, npgsqlOptions =>
-        npgsqlOptions.EnableRetryOnFailure())
+    // Abort on connection loss rather than transparently dropping the payout session lock.
+    options.UseNpgsql(connectionString)
 );
 
 builder.Services.AddHttpClient<ITicketApiClient, TicketApiClient>(client =>
@@ -35,6 +35,13 @@ builder.Services.AddHttpClient<ITicketApiClient, TicketApiClient>(client =>
 
     client.BaseAddress = new Uri(ticketApiUrl);
     client.DefaultRequestHeaders.Add("X-Internal-Api-Key", internalApiKey);
+});
+
+builder.Services.AddHttpClient("RefundTicket", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["ApiSettings:TicketApiUrl"] ?? "https://localhost:7268/");
+    client.Timeout = TimeSpan.FromSeconds(10);
+    client.DefaultRequestHeaders.Add("X-Internal-Api-Key", builder.Configuration["TicketApi:InternalApiKey"]);
 });
 
 builder.Services.AddHttpClient<IEventApiClient, EventApiClient>(client =>
@@ -70,7 +77,7 @@ builder.Services.AddScoped<IRefundService>(sp => new RefundService(
     sp.GetRequiredService<IConfiguration>(),
     sp.GetRequiredService<ILogger<RefundService>>()));
 
-builder.Services.AddScoped<IPaymentReconciliationResolutionRepository,PaymentReconciliationResolutionRepository>();
+builder.Services.AddScoped<IPaymentReconciliationResolutionRepository, PaymentReconciliationResolutionRepository>();
 
 builder.Services.AddScoped<IPaymentReconciliationService, PaymentReconciliationService>();
 
@@ -204,6 +211,8 @@ try
         ALTER TABLE payment_refunds ADD COLUMN IF NOT EXISTS reconciliation_status varchar(30) DEFAULT 'Matched';
         ALTER TABLE payment_refunds ADD COLUMN IF NOT EXISTS event_id integer;
         ALTER TABLE payment_refunds ADD COLUMN IF NOT EXISTS event_name varchar(255);
+        ALTER TABLE payment_refunds ADD COLUMN IF NOT EXISTS operation_key varchar(100);
+        CREATE UNIQUE INDEX IF NOT EXISTS uq_payment_refunds_operation_key ON payment_refunds(operation_key);
 
         -- Báº£ng payment_reconciliation_resolutions
         CREATE TABLE IF NOT EXISTS payment_reconciliation_resolutions (
@@ -215,7 +224,7 @@ try
             resolved_by_user_id integer NOT NULL,
             resolved_at timestamp with time zone NOT NULL DEFAULT now()
         );
-        CREATE UNIQUE INDEX IF NOT EXISTS uq_reconciliation_resolution_transaction 
+        CREATE UNIQUE INDEX IF NOT EXISTS uq_reconciliation_resolution_transaction
             ON payment_reconciliation_resolutions (payment_transaction_id);");
 }
 catch (Exception ex)

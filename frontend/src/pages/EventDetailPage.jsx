@@ -41,7 +41,7 @@ export default function EventDetailPage() {
       const destination = event.requiresVirtualQueue ? "queue" : "select-tickets";
       navigate(`/events/${event.eventId}/${destination}`);
     } else {
-      console.warn("Chưa có thông tin sự kiện để mua vé");
+      console.warn("Event information is unavailable for ticket purchase.");
     }
   };
 

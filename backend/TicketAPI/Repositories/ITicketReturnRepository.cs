@@ -4,6 +4,12 @@ namespace TicketAPI.Repositories
 {
     public interface ITicketReturnRepository
     {
+        Task<ReturnOperation?> BeginOperationAsync(int id, bool isTicket = false);
+        Task QueueInventoryAsync(Ticket ticket);
+        Task QueueCancellationRemainderAsync(Ticket ticket);
+        Task RecordBankAccessAsync(int requestId, int actorId);
+        Task ArchiveBankDetailsAsync(TicketReturnRequest request, int actorId);
+        Task<bool> HasCancellationJobAsync(int requestId);
         Task<List<Ticket>> GetPaidTicketsByOwnerAsync(int userId);
         Task<List<TicketReturnRequest>> GetRequestsByTicketIdsAsync(IEnumerable<int> ticketIds);
         Task<Dictionary<int, AppliedEventChange>> GetLatestChangesByTicketIdsAsync(IEnumerable<int> ticketIds);

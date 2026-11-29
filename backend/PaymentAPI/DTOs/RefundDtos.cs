@@ -6,6 +6,7 @@ namespace PaymentAPI.DTOs
     // Body of POST api/internal/refunds (called by TicketAPI after staff approve a return).
     public class CreateRefundRequestDto
     {
+        public bool SimulationOnly { get; set; }
         public int ReturnRequestId { get; set; }
         public int OrderId { get; set; }
         public long Amount { get; set; }
@@ -14,18 +15,23 @@ namespace PaymentAPI.DTOs
         public string? EventName { get; set; }
     }
 
-    // Body of POST api/internal/refunds/manual (records a completed manual bank transfer from TicketAPI).
-    public class RecordManualRefundDto
+    // Reserve an approved payout before a bank reference exists.
+    public class ReserveManualRefundDto
     {
         public bool IsSimulation { get; set; }
         public int ReturnRequestId { get; set; }
         public int OrderId { get; set; }
         public long Amount { get; set; }
-        public string Reference { get; set; } = null!;
         public int ProcessedByUserId { get; set; }
         public string? CustomerName { get; set; }
         public int? EventId { get; set; }
         public string? EventName { get; set; }
+    }
+
+    // Record the completed transfer against its existing reservation.
+    public class RecordManualRefundDto : ReserveManualRefundDto
+    {
+        public string Reference { get; set; } = null!;
         public string? Reason { get; set; }
     }
 
@@ -41,6 +47,7 @@ namespace PaymentAPI.DTOs
     // Process Full / Partial Refund
     public class ProcessRefundRequestDto
     {
+        public string? OperationKey { get; set; }
         public int OrderId { get; set; }
         public string RefundType { get; set; } = "Full"; // Full | Partial
         public long Amount { get; set; }
@@ -51,12 +58,13 @@ namespace PaymentAPI.DTOs
     // Retry Failed Refund
     public class RetryRefundRequestDto
     {
-        public string Strategy { get; set; } = "Immediate"; // Immediate | Scheduled
+        public string Strategy { get; set; } = "Immediate"; // Scheduled execution is intentionally unsupported.
     }
 
     // Summary of Order payment & refundable balance
     public class OrderRefundSummaryDto
     {
+        public bool CanProcessDirectRefund { get; set; }
         public int OrderId { get; set; }
         public string? CustomerName { get; set; }
         public string? CustomerEmail { get; set; }
@@ -64,6 +72,8 @@ namespace PaymentAPI.DTOs
         public DateTime? PurchaseDate { get; set; }
         public long OriginalAmount { get; set; }
         public long AlreadyRefunded { get; set; }
+        public long SimulatedAmount { get; set; }
+        public long ReservedAmount { get; set; }
         public long MaxRefundableAmount { get; set; }
         public string? OrderStatus { get; set; }
         public List<RefundItemDto> PreviousRefunds { get; set; } = new();

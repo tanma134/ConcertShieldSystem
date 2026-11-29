@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { governanceApi as api } from '../api/governanceApi';
 import { validateChange, validateReview, canPublish, fileError, localToUtc } from '../utils/governanceRules';
-import { useToast } from './ToastProvider';
 import './GovernancePanel.css';
 
 const message = err => err.response?.data?.message || err.message || 'Request failed. Please retry.';
@@ -20,7 +19,6 @@ const REASON_CATEGORIES = [
 ];
 
 export default function GovernancePanel({ event, admin = false, onUpdated, onCompliance }) {
-  const toast = useToast();
   const id = event.eventId;
 
   const [record, setRecord] = useState(null);
@@ -63,19 +61,25 @@ export default function GovernancePanel({ event, admin = false, onUpdated, onCom
     }
   }, [id, onCompliance]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    const timer = setTimeout(() => { load(); }, 0);
+    return () => clearTimeout(timer);
+  }, [load]);
 
   const [autoOpened, setAutoOpened] = useState(false);
   useEffect(() => {
     if (autoOpened || changes.length === 0) return;
     const wanted = Number(new URLSearchParams(window.location.search).get('request'));
     const match = changes.find(c => c.id === wanted && c.status !== 'Rejected');
-    setAutoOpened(true);
-    if (match) {
-      setRequest(match);
-      setFilters({ tab: 'orders', status: '', orderCode: '', userId: '', page: 1, pageSize: 10 });
-      setSearch({ status: '', orderCode: '', userId: '' });
-    }
+    const timer = setTimeout(() => {
+      setAutoOpened(true);
+      if (match) {
+        setRequest(match);
+        setFilters({ tab: 'orders', status: '', orderCode: '', userId: '', page: 1, pageSize: 10 });
+        setSearch({ status: '', orderCode: '', userId: '' });
+      }
+    }, 0);
+    return () => clearTimeout(timer);
   }, [changes, autoOpened]);
 
   const run = async action => {
@@ -105,7 +109,11 @@ export default function GovernancePanel({ event, admin = false, onUpdated, onCom
   const editable = !admin && ['Draft', 'Rejected'].includes(event.status);
   const current = record?.documents.filter(d => d.version === record.version) || [];
 
-  const changeable = !admin && ['Published', 'Postponed'].includes(event.status) && !changes.some(c => c.status === 'Pending');
+  // Organizers submit a request for approval; an administrator may apply the change
+  // directly (the same form, executed through the admin-direct endpoint) so urgent
+  // schedule changes do not have to wait for a second administrator. Admins are NOT
+  // allowed to create an ordinary request on an organizer's behalf.
+  const changeable = ['Published', 'Postponed'].includes(event.status) && !changes.some(c => c.status === 'Pending');
 
   const buildInput = () => {
     const isPostpone = form.type === 'Postpone';
@@ -158,13 +166,15 @@ export default function GovernancePanel({ event, admin = false, onUpdated, onCom
   useEffect(() => {
     if (!request) return;
     let active = true;
-    setReading(true);
-    setAffected(null);
-    api.affected(id, request.id, filters)
-      .then(r => { if (active) setAffected(r.data.data); })
-      .catch(err => { if (active) setError(message(err)); })
-      .finally(() => { if (active) setReading(false); });
-    return () => { active = false; };
+    const timer = setTimeout(() => {
+      setReading(true);
+      setAffected(null);
+      api.affected(id, request.id, filters)
+        .then(r => { if (active) setAffected(r.data.data); })
+        .catch(err => { if (active) setError(message(err)); })
+        .finally(() => { if (active) setReading(false); });
+    }, 0);
+    return () => { active = false; clearTimeout(timer); };
   }, [id, request, filters]);
 
   return (
@@ -278,7 +288,7 @@ export default function GovernancePanel({ event, admin = false, onUpdated, onCom
         </>
       )}
 
-      <h2 style={{ marginTop: '28px' }}>Event Change Governance</h2>
+      <h2 id="event-change-governance" style={{ marginTop: '28px' }}>Event Change Governance</h2>
       <p style={{ margin: "4px 0 10px 0", color: "#6b7280", fontSize: "13px" }}>
         Formal workflow for event schedule modification after ticket sales have opened. Requires Force Majeure justification, impact preview, and Admin approval.
       </p>
@@ -354,8 +364,8 @@ export default function GovernancePanel({ event, admin = false, onUpdated, onCom
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span>Detailed justification / authority reference</span>
               <span style={{ fontSize: '11px', color: form.reason.trim().length < 10 ? '#ef4444' : '#6b7280' }}>
-                {form.reason.trim().length < 10 
-                  ? `Need at least ${10 - form.reason.trim().length} more characters` 
+                {form.reason.trim().length < 10
+                  ? `Need at least ${10 - form.reason.trim().length} more characters`
                   : `${form.reason.length} / 1000`}
               </span>
             </div>
@@ -416,7 +426,9 @@ export default function GovernancePanel({ event, admin = false, onUpdated, onCom
                 Estimated Impact: {preview.affected.summary.orders} orders · {preview.affected.summary.tickets} tickets · Total value: {money(preview.affected.summary.totalPaid)}
               </p>
               <p style={{ fontSize: '12px', color: '#64748b', margin: '4px 0 10px 0' }}>
-                The current schedule stays live until Administrator approval. When approved, ticket sales will freeze immediately and affected customers will be notified.
+                {admin
+                  ? 'Applying directly as Administrator: the current schedule changes immediately, ticket sales freeze, and affected customers are notified.'
+                  : 'The current schedule stays live until Administrator approval. When approved, ticket sales will freeze immediately and affected customers will be notified.'}
               </p>
               {changeEvidenceFile && (
                 <p style={{ fontSize: '13px', color: '#0284c7', margin: '4px 0 8px 0', fontWeight: 500 }}>
@@ -441,14 +453,33 @@ export default function GovernancePanel({ event, admin = false, onUpdated, onCom
                     ...preview.input,
                     evidenceUrl
                   };
-                  await api.submitChange(id, finalInput);
-                  setPreview(null);
-                  setChangeEvidenceFile(null);
-                  setForm({ type: 'Reschedule', reason: '', newStartsAt: '', newEndsAt: '' });
-                  setNotice('Change request submitted successfully with supporting evidence. Waiting for Administrator review.');
+                  if (admin) {
+                    // Admin-direct applies the change without a second approval step.
+                    // The gateway rejects evidence on this path, so the URL is kept in the
+                    // reason text for the audit record instead of being silently dropped.
+                    await api.adminDirectChange(id, {
+                      type: finalInput.type,
+                      reason: evidenceUrl
+                        ? `${finalInput.reason} [Official Proof Document: ${evidenceUrl}]`
+                        : finalInput.reason,
+                      newStartsAt: finalInput.newStartsAt ?? null,
+                      newEndsAt: finalInput.newEndsAt ?? null,
+                    });
+                    setPreview(null);
+                    setChangeEvidenceFile(null);
+                    setForm({ type: 'Reschedule', reason: '', newStartsAt: '', newEndsAt: '' });
+                    setNotice('Schedule change applied directly as Administrator. Ticket sales are frozen and affected customers were notified.');
+                    await load();
+                  } else {
+                    await api.submitChange(id, finalInput);
+                    setPreview(null);
+                    setChangeEvidenceFile(null);
+                    setForm({ type: 'Reschedule', reason: '', newStartsAt: '', newEndsAt: '' });
+                    setNotice('Change request submitted successfully with supporting evidence. Waiting for Administrator review.');
+                  }
                 })}
               >
-                Submit for approval
+                {admin ? 'Apply change now' : 'Submit for approval'}
               </button>
             </div>
           )}
@@ -510,7 +541,7 @@ export default function GovernancePanel({ event, admin = false, onUpdated, onCom
 
           {affected && (
             <p style={{ fontWeight: 600, color: '#1e40af', margin: '8px 0' }}>
-              Total: {affected.summary.orders} orders · {affected.summary.tickets} tickets · Paid: {money(affected.summary.totalPaid)} · Refunded: {money(affected.summary.refunded)}
+              Total: {affected.summary.orders} orders · {affected.summary.tickets} tickets · Paid: {money(affected.summary.totalPaid)} · Refunded: {money(affected.summary.refunded)} · Simulated (no money transferred): {money(affected.summary.simulatedRefunded || 0)}
             </p>
           )}
 
@@ -541,7 +572,7 @@ export default function GovernancePanel({ event, admin = false, onUpdated, onCom
             <label style={{ fontSize: '12px' }}>Status
               <select value={search.status} onChange={e => setSearch(s => ({ ...s, status: e.target.value }))}>
                 <option value="">All</option>
-                {['Pending', 'Notified', 'RefundPending', 'Refunded', 'RefundFailed', 'Returned', 'Active'].map(s => <option key={s}>{s}</option>)}
+                {['Pending', 'Notified', 'RefundPending', 'Refunded', 'RefundFailed', 'Returned', 'Active', 'Cancelled', 'Simulated'].map(s => <option key={s}>{s}</option>)}
               </select>
             </label>
             <label style={{ fontSize: '12px' }}>Order code
