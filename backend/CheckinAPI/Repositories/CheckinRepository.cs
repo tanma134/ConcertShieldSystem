@@ -361,9 +361,19 @@ namespace CheckinAPI.Repositories
 
             if (!string.IsNullOrWhiteSpace(statusFilter) && !statusFilter.Equals("ALL", StringComparison.OrdinalIgnoreCase))
             {
-                if (statusFilter.Equals("ERRORS", StringComparison.OrdinalIgnoreCase) ||
-                    statusFilter.Equals("INVALID", StringComparison.OrdinalIgnoreCase) ||
-                    statusFilter.Equals("WRONG_GATE", StringComparison.OrdinalIgnoreCase))
+                if (statusFilter.Equals("SUCCESS", StringComparison.OrdinalIgnoreCase) ||
+                    statusFilter.Equals("APPROVED", StringComparison.OrdinalIgnoreCase))
+                {
+                    query = query.Where(l => l.Status == "SUCCESS" || l.Status == "APPROVED");
+                }
+                else if (statusFilter.Equals("ALREADY_USED", StringComparison.OrdinalIgnoreCase) ||
+                         statusFilter.Equals("ALREADY_CHECKED_IN", StringComparison.OrdinalIgnoreCase))
+                {
+                    query = query.Where(l => l.Status == "ALREADY_USED" || l.Status == "ALREADY_CHECKED_IN");
+                }
+                else if (statusFilter.Equals("ERRORS", StringComparison.OrdinalIgnoreCase) ||
+                         statusFilter.Equals("INVALID", StringComparison.OrdinalIgnoreCase) ||
+                         statusFilter.Equals("WRONG_GATE", StringComparison.OrdinalIgnoreCase))
                 {
                     query = query.Where(l =>
                         l.Status != "SUCCESS" &&

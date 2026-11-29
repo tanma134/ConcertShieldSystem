@@ -91,9 +91,9 @@ export default function RealtimeCheckinMonitorPage() {
   const fetchPendingConflictsCount = useCallback(async () => {
     try {
       const res = await checkinApi.getOfflineConflicts({ eventId: Number(activeEventId), status: "PENDING" });
-      if (res?.data?.data) {
-        setPendingConflictsCount(res.data.data.length);
-      }
+      const raw = res?.data?.data ?? res?.data;
+      const list = Array.isArray(raw) ? raw : (Array.isArray(raw?.conflicts) ? raw.conflicts : []);
+      setPendingConflictsCount(list.length);
     } catch (e) {
       // ignore
     }
