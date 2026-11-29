@@ -35,14 +35,19 @@ public sealed class RiskTicketAdminService : IRiskTicketAdminService
     private readonly IRiskTicketRepository _repo;
     private readonly IEventApiClient _eventApi;
     private readonly IPaymentAPIClient _payment;
+    private readonly IStatusHistoryService _history;
+    private readonly TicketReturnNotifier _notifier;
     private readonly ILogger<RiskTicketAdminService> _logger;
 
     public RiskTicketAdminService(IRiskTicketRepository repo, IEventApiClient eventApi,
-        IPaymentAPIClient payment, ILogger<RiskTicketAdminService> logger)
+        IPaymentAPIClient payment, IStatusHistoryService history, TicketReturnNotifier notifier,
+        ILogger<RiskTicketAdminService> logger)
     {
         _repo = repo;
         _eventApi = eventApi;
         _payment = payment;
+        _history = history;
+        _notifier = notifier;
         _logger = logger;
     }
 
@@ -65,8 +70,49 @@ public sealed class RiskTicketAdminService : IRiskTicketAdminService
         if (ticket.Status == TicketStatuses.Blocked)
             return;
 
+        var now = DateTime.UtcNow;
+        var oldStatus = ticket.Status;
+
         ticket.Status = TicketStatuses.Blocked;
+        RevokeQrTokens(ticket, now);
         await _repo.SaveChangesAsync(ct);
+
+        // Best effort: history + customer notice must never undo the block.
+        try
+        {
+            await _history.RecordAsync(new StatusHistory
+            {
+                TargetType = "Ticket",
+                TargetId = ticket.TicketId,
+                EventId = ticket.EventId,
+                OrderId = ticket.OrderId,
+                TicketId = ticket.TicketId,
+                TicketTypeId = ticket.TicketTypeId,
+                SeatId = ticket.SeatId,
+                CustomerId = ticket.OwnerUserId,
+                Action = "RiskBlocked",
+                OldStatus = oldStatus,
+                NewStatus = TicketStatuses.Blocked,
+                ActorUserId = staffId,
+                ActorRole = "Staff",
+                Reason = reason,
+                CreatedAt = now,
+                Metadata = "{}"
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Risk block history for ticket {TicketId} could not be recorded", ticketId);
+        }
+
+        if (ticket.OwnerUserId.HasValue)
+            await _notifier.NotifyCustomerAsync(ticket.OwnerUserId.Value, ticketId, "blocked",
+                "Your ticket has been temporarily blocked",
+                $"Ticket #{ticket.TicketId} has been temporarily blocked for a security review and cannot be used for entry, transfer, or refund right now. "
+                + "You can submit an appeal within 24 hours from the My Tickets page. "
+                + "If your appeal is accepted, the ticket will be unblocked. "
+                + "If it is rejected, the ticket will be revoked and you will be asked to enter your bank account in the Refund section so accounting can transfer the refund to you.");
+
         _logger.LogInformation("Ticket {TicketId} blocked by risk admin {StaffId}: {Reason}", ticketId, staffId, reason);
     }
 
@@ -80,8 +126,43 @@ public sealed class RiskTicketAdminService : IRiskTicketAdminService
         // back into that state rather than silently making it usable again.
         var hasPendingReturn = await _repo.HasPendingReturnRequestAsync(ticketId, ct);
 
+        var now = DateTime.UtcNow;
         ticket.Status = hasPendingReturn ? TicketStatuses.ReturnPending : TicketStatuses.Active;
         await _repo.SaveChangesAsync(ct);
+
+        try
+        {
+            await _history.RecordAsync(new StatusHistory
+            {
+                TargetType = "Ticket",
+                TargetId = ticket.TicketId,
+                EventId = ticket.EventId,
+                OrderId = ticket.OrderId,
+                TicketId = ticket.TicketId,
+                TicketTypeId = ticket.TicketTypeId,
+                SeatId = ticket.SeatId,
+                CustomerId = ticket.OwnerUserId,
+                Action = "RiskUnblocked",
+                OldStatus = TicketStatuses.Blocked,
+                NewStatus = ticket.Status,
+                ActorUserId = staffId,
+                ActorRole = "Staff",
+                Reason = reason,
+                CreatedAt = now,
+                Metadata = "{}"
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Risk unblock history for ticket {TicketId} could not be recorded", ticketId);
+        }
+
+        if (ticket.OwnerUserId.HasValue)
+            await _notifier.NotifyCustomerAsync(ticket.OwnerUserId.Value, ticketId, "unblocked",
+                "Your ticket has been unblocked",
+                $"Ticket #{ticket.TicketId} has passed the security review and is usable again. "
+                + "If you previously requested a return, please check its status in the Refund section.");
+
         _logger.LogInformation("Ticket {TicketId} unblocked by risk admin {StaffId}: {Reason}", ticketId, staffId, reason);
     }
 
@@ -209,8 +290,18 @@ public sealed class RiskTicketAdminService : IRiskTicketAdminService
         return TicketReturnPolicy.RefundAmount(detail.UnitPrice, gross, order.DiscountAmount);
     }
 
-    private static RiskRevokeResult FromExisting(TicketReturnRequest r) => new(
-        true,
+    // A blocked ticket must not be scannable: revoke every active QR token.
+    // New QR tokens are only issued again by the normal ticket flows after unblock.
+    private static void RevokeQrTokens(Ticket ticket, DateTime now)
+    {
+        foreach (var token in ticket.TicketQrTokens.Where(t => !t.IsRevoked))
+        {
+            token.IsRevoked = true;
+            token.RevokedAt = now;
+        }
+    }
+
+    private static RiskRevokeResult FromExisting(TicketReturnRequest r) => new(        true,
         TicketStatuses.Revoked,
         r.Status,
         r.RefundAmount,

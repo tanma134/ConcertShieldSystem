@@ -23,6 +23,7 @@ namespace TicketAPI.Repositories
         public async Task<Ticket?> GetTicketAsync(int ticketId, CancellationToken ct = default)
         {
             return await _context.Tickets
+                .Include(t => t.TicketQrTokens)
                 .FirstOrDefaultAsync(t => t.TicketId == ticketId && !t.IsDeleted, ct);
         }
 

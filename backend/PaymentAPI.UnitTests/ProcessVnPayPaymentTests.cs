@@ -503,7 +503,8 @@ public class ProcessVnPayPaymentTests
             Mock.Of<IPaymentTransactionRepository>(),
             Microsoft.Extensions.Logging.Abstractions
                 .NullLogger<VnPayController>.Instance,
-            Mock.Of<PaymentAPI.Services.IAuditLogClient>());
+            Mock.Of<PaymentAPI.Services.IAuditLogClient>(),
+            Mock.Of<PaymentAPI.Services.IVoucherService>()); ;
 
         controller.ControllerContext = new ControllerContext
         {

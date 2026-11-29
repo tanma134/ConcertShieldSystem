@@ -299,9 +299,13 @@ public sealed class AppealService : IAppealService
             if (revokeReason.Length > 500) revokeReason = revokeReason[..500];
             revoke = await _tickets.RevokeAndRefundAsync(d.TicketId.Value, d.UserId.Value,
             a.RiskAppealId, staffId, revokeReason, ct);
+            if (!revoke.TicketRevoked)
+                throw new AppealServiceException(502,
+                    $"TicketAPI could not revoke ticket #{d.TicketId.Value}. The appeal was not resolved; please retry. {revoke.RefundError}");
         }
 
-        await _notifications.AddAsync(RiskSupport.AppealNotice(a, d, accepted, now), ct);
+        await _notifications.AddAsync(RiskSupport.AppealNotice(a, d, accepted, now,
+            refundAmount: revoke?.RefundAmount, refundReference: revoke?.RefundReference), ct);
 
         try
         {

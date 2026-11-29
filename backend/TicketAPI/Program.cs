@@ -95,7 +95,13 @@ builder.Services.AddScoped<ITicketReturnService>(sp => new TicketReturnService(
     sp.GetRequiredService<IPaymentAPIClient>(),
     sp.GetRequiredService<TicketReturnNotifier>()));
 builder.Services.AddScoped<IRiskTicketRepository, RiskTicketRepository>();
-builder.Services.AddScoped<IRiskTicketAdminService, RiskTicketAdminService>();
+builder.Services.AddScoped<IRiskTicketAdminService>(sp => new RiskTicketAdminService(
+    sp.GetRequiredService<IRiskTicketRepository>(),
+    sp.GetRequiredService<IEventApiClient>(),
+    sp.GetRequiredService<IPaymentAPIClient>(),
+    sp.GetRequiredService<IStatusHistoryService>(),
+    sp.GetRequiredService<TicketReturnNotifier>(),
+    sp.GetRequiredService<ILogger<RiskTicketAdminService>>()));
 builder.Services.AddScoped<IReportService>(sp => new ReportService(
     sp.GetRequiredService<IReportRepository>(),
     sp.GetRequiredService<IEventApiClient>()));

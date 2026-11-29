@@ -543,7 +543,8 @@ public class ResolvePaymentReconciliationServiceTests
         var service = new PaymentReconciliationService(
             repository.Object,
             ticketApi.Object,
-            resolutions.Object);
+            resolutions.Object,
+            Mock.Of<PaymentAPI.Services.IVoucherService>());
 
         return new Rig(service, repository, ticketApi, resolutions);
     }

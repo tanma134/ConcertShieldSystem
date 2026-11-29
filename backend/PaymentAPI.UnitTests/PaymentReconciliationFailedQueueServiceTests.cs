@@ -649,10 +649,13 @@ public class PaymentReconciliationFailedQueueServiceTests
             .Returns((int orderId) =>
                 Task.FromResult(orders.GetValueOrDefault(orderId)));
 
+        var voucherService = new Mock<IVoucherService>();
+
         var service = new PaymentReconciliationService(
             repository.Object,
             ticketApi.Object,
-            resolutions.Object);
+            resolutions.Object,
+            voucherService.Object);
 
         return (service, repository, ticketApi, resolutions);
     }

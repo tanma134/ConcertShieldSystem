@@ -195,6 +195,40 @@ using (var scope = app.Services.CreateScope())
  {
      app.Logger.LogWarning(ex, "Could not apply risk schema additions; check the admin_db schema.");
  }
+
+ // P0: anti-duplicate guard cho manual block. HasActiveBlockAsync là check-then-insert,
+ // hai Admin bấm cùng lúc vẫn lọt 2 block. 5 partial unique index này là chốt chặn cuối;
+ // FraudAlertService.BlockAsync bắt unique-violation → 409.
+ // Lưu ý: index không lọc theo expires_at (NOW() không dùng được trong predicate),
+ // nên block vừa hết hạn nhưng worker chưa kịp đánh Expired (sweep 30s) sẽ 409 một lần — retry sau sweep.
+ try
+ {
+     await adminDb.Database.ExecuteSqlRawAsync(@"
+ CREATE UNIQUE INDEX IF NOT EXISTS ux_risk_decision_active_block_account
+ ON risk_decision (user_id)
+ WHERE action = 'BLOCK' AND status = 'Active' AND is_shadow = false AND scope = 'ACCOUNT';
+
+ CREATE UNIQUE INDEX IF NOT EXISTS ux_risk_decision_active_block_ticket
+ ON risk_decision (ticket_id)
+ WHERE action = 'BLOCK' AND status = 'Active' AND is_shadow = false AND scope = 'TICKET';
+
+ CREATE UNIQUE INDEX IF NOT EXISTS ux_risk_decision_active_block_session
+ ON risk_decision (session_id)
+ WHERE action = 'BLOCK' AND status = 'Active' AND is_shadow = false AND scope = 'SESSION';
+
+ CREATE UNIQUE INDEX IF NOT EXISTS ux_risk_decision_active_block_device
+ ON risk_decision (device_fp)
+ WHERE action = 'BLOCK' AND status = 'Active' AND is_shadow = false AND scope = 'DEVICE';
+
+ CREATE UNIQUE INDEX IF NOT EXISTS ux_risk_decision_active_block_ip
+ ON risk_decision (ip_address)
+ WHERE action = 'BLOCK' AND status = 'Active' AND is_shadow = false AND scope = 'IP';
+ ");
+ }
+ catch (Exception ex)
+ {
+     app.Logger.LogWarning(ex, "Could not apply risk active-block unique indexes; check the admin_db schema.");
+ }
 }
 
 if (app.Environment.IsDevelopment())

@@ -14,14 +14,16 @@ namespace PaymentAPI.Services
         private readonly IPaymentTransactionRepository _repository;
         private readonly ITicketApiClient _ticketApiClient;
         private readonly IPaymentReconciliationResolutionRepository _resolutionRepository;
+        private readonly IVoucherService _voucherService;
 
         public PaymentReconciliationService(
             IPaymentTransactionRepository repository,
-            ITicketApiClient ticketApiClient, IPaymentReconciliationResolutionRepository resolutionRepository)
+            ITicketApiClient ticketApiClient, IPaymentReconciliationResolutionRepository resolutionRepository, IVoucherService voucherService)
         {
             _repository = repository;
             _ticketApiClient = ticketApiClient;
             _resolutionRepository = resolutionRepository;
+            _voucherService = voucherService;
         }
 
         public async Task<PaymentReconciliationExceptionPageDto>
@@ -351,6 +353,8 @@ namespace PaymentAPI.Services
                     if (!confirmed)
                         throw new InvalidOperationException(
                             "TicketAPI could not confirm payment for the order.");
+
+                    await _voucherService.RecordUsageForOrderAsync(transaction.OrderId);
                 }
                 else
                 {

@@ -4,6 +4,7 @@ using AdminAPI.DTOs;
 using AdminAPI.Models;
 using AdminAPI.Repositories;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace AdminAPI.Services.Risks;
 
@@ -416,6 +417,11 @@ public sealed class FraudAlertService : IFraudAlertService
                 throw new RiskServiceException(503,
                     "Ticket verification is not configured, so a ticket block cannot be created safely.");
 
+            // P0 guard: probe ở trên đã chặn target thiếu, nhưng giữ check tường minh ở đây
+            // để tránh NullReferenceException ở ticketId!.Value (500) khi cả request và alert đều thiếu TicketId.
+            if (ticketId == null)
+                throw new RiskServiceException(400, "Scope TICKET requires TicketId.");
+
             var ticket = await _tickets.FindTicketAsync(ticketId!.Value)
                          ?? throw new RiskServiceException(404, $"Ticket #{ticketId} does not exist.");
             if (ticket.OwnerUserId != userId)
@@ -515,6 +521,18 @@ public sealed class FraudAlertService : IFraudAlertService
         {
             await SaveAsync();
         }
+        catch (DbUpdateException ex) when (IsUniqueViolation(ex))
+        {
+            // P0: hai Admin bấm block cùng lúc có thể cùng vượt qua check-then-insert
+            // HasActiveBlockAsync. Unique partial index ux_risk_decision_active_block
+            // là chốt chặn cuối → map về 409 thay vì 500.
+            if (ticketBlocked && _tickets != null)
+            {
+                try { await _tickets.UnblockTicketAsync(ticketId!.Value, "Risk decision could not be saved", staffId); }
+                catch (Exception rollbackEx) { _logger.LogWarning(rollbackEx, "Could not roll back ticket block {TicketId}", ticketId); }
+            }
+            throw new RiskServiceException(409, "This target is already blocked; no additional block was created.");
+        }
         catch
         {
             if (ticketBlocked && _tickets != null)
@@ -529,6 +547,12 @@ public sealed class FraudAlertService : IFraudAlertService
 
         return ToResult(d);
     }
+
+    // Npgsql maps unique-violation (SQLSTATE 23505) to PostgresException.
+    private static bool IsUniqueViolation(DbUpdateException ex) =>
+        ex.InnerException is PostgresException pg && pg.SqlState == PostgresErrorCodes.UniqueViolation
+        || ex.InnerException?.InnerException is PostgresException inner
+           && inner.SqlState == PostgresErrorCodes.UniqueViolation;
 
     public async Task<RiskBlockResultDto> RestoreAsync(int decisionId, string reason, int staffId)
     {

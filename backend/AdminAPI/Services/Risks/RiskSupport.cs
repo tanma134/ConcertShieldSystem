@@ -77,7 +77,8 @@ internal static class RiskSupport
         CreatedAt = now
     };
 
-    public static RiskNotification AppealNotice(RiskAppeal a, RiskDecision d, bool accepted, DateTime now) => new()
+    public static RiskNotification AppealNotice(RiskAppeal a, RiskDecision d, bool accepted, DateTime now,
+        long? refundAmount = null, string? refundReference = null) => new()
     {
         UserId = a.UserId,
         RiskDecision = d,
@@ -88,9 +89,22 @@ internal static class RiskSupport
         Message = accepted
             ? $"After review, the restriction on your {Subject(d.Scope)} has been lifted."
             : string.Equals(d.Scope, "TICKET", StringComparison.OrdinalIgnoreCase)
-                ? "After review, the original decision was kept. The ticket has been withdrawn and your refund is being processed according to the event refund policy."
+                ? RejectTicketMessage(refundAmount, refundReference)
                 : "After review, the original decision was kept because the risk indicators still apply.",
         CanAppeal = false,
         CreatedAt = now
     };
+
+    private static string RejectTicketMessage(long? refundAmount, string? refundReference)
+    {
+        var amountText = refundAmount.HasValue
+            ? $"{refundAmount.Value:N0} VND (the amount you actually paid after any voucher discount)"
+            : "the amount you actually paid after any voucher discount";
+        var message = $"After review, the original decision was kept. The ticket has been revoked and cannot be used. "
+            + $"Your refund of {amountText} is ready for manual bank transfer. "
+            + "Please open the Refund section and enter your bank account name, number, and bank name so accounting can transfer the money to you.";
+        if (!string.IsNullOrWhiteSpace(refundReference))
+            message += $" Reference: {refundReference}.";
+        return message;
+    }
 }

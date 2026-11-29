@@ -233,12 +233,15 @@ namespace NotificationAPI.Services
 
         public async Task CreateNotificationAsync(CreateNotificationDTO dto)
         {
+            var category = NotificationCategories.Normalize(dto.Category);
+            if (!NotificationCategories.Allowed.Contains(category))
+                throw new ArgumentException($"Unsupported notification category '{category}'.", nameof(dto));
             var notification = new Notification
             {
                 UserId = dto.UserId,
                 Title = dto.Title,
                 Message = dto.Message,
-                Category = dto.Category,
+                Category = category,
                 TargetUrl = dto.TargetUrl,
                 IsRead = false,
                 CreatedAt = DateTime.UtcNow

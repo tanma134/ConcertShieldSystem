@@ -394,5 +394,32 @@ namespace TicketAPI.Controllers
                 return Conflict(new { success = false, message = ex.Message });
             }
         }
+
+        [AllowAnonymous]
+        [HttpGet("{orderId}/voucher-info")]
+        public async Task<IActionResult> GetVoucherInfo(
+            int orderId,
+            [FromHeader(Name = "X-Internal-Api-Key")] string apiKey,
+            [FromServices] IConfiguration configuration)
+        {
+            var expectedKey = configuration["InternalApiKey"];
+
+            if (string.IsNullOrWhiteSpace(expectedKey) ||
+                !string.Equals(apiKey, expectedKey, StringComparison.Ordinal))
+            {
+                return Unauthorized(new
+                {
+                    success = false,
+                    message = "Invalid service credentials."
+                });
+            }
+
+            var info = await _orderService.GetOrderVoucherInfoAsync(orderId);
+
+            if (info == null)
+                return NotFound();
+
+            return Ok(info);
+        }
     }
 }

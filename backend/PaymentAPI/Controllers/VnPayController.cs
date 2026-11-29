@@ -20,9 +20,10 @@ namespace PaymentAPI.Controllers
         private readonly IPaymentTransactionRepository _transactions;
         private readonly ILogger<VnPayController> _logger;
         private readonly IAuditLogClient _auditLog;
+        private readonly IVoucherService _voucherService;
 
         public VnPayController(IVnPayService vnPayService, IPaymentTransactionService paymentTransactionService, ITicketApiClient ticketApiClient,
-            IPaymentTransactionRepository transactions, ILogger<VnPayController> logger, IAuditLogClient auditLog)
+            IPaymentTransactionRepository transactions, ILogger<VnPayController> logger, IAuditLogClient auditLog, IVoucherService voucherService)
         {
             _vnPayService = vnPayService;
             _paymentTransactionService = paymentTransactionService;
@@ -30,6 +31,7 @@ namespace PaymentAPI.Controllers
             _transactions = transactions;
             _logger = logger;
             _auditLog = auditLog;
+            _voucherService = voucherService;
         }
 
         [Authorize(Roles = "Customer")]
@@ -54,6 +56,9 @@ namespace PaymentAPI.Controllers
                     Amount = transaction.Amount,
                     TransactionRef = transaction.GatewayTransactionRef
                 });
+
+            if (ok)
+                await _voucherService.RecordUsageForOrderAsync(orderId);
 
             if (ok)
             {
@@ -156,6 +161,9 @@ namespace PaymentAPI.Controllers
                             TransactionRef = transactionNo
                         });
 
+                    if (confirmed)
+                        await _voucherService.RecordUsageForOrderAsync(orderId);
+
                     frontendStatus = confirmed ? "success" : "pending";
                     if (!confirmed) reason = error;
                 }
@@ -248,6 +256,8 @@ namespace PaymentAPI.Controllers
                     {
                         return Ok(new { RspCode = "99", Message = "Order confirmation failed" });
                     }
+
+                    await _voucherService.RecordUsageForOrderAsync(orderId);
                 }
                 else if (result == "Payment cancelled")
                 {
