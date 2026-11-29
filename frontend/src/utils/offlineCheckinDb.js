@@ -59,14 +59,8 @@ function extractPayloadCode(rawPayload) {
     }
   }
 
-  // 2. If payload has ticketCode:token or ticketCode_token prefix
-  if (trimmed.includes(":")) {
-    const prefix = trimmed.split(":")[0].trim();
-    if (prefix) return prefix;
-  }
-
-  // 3. If payload is URL format, e.g.
-  if (trimmed.includes("://") || trimmed.includes("?") || trimmed.includes("/")) {
+  // 2. If payload is URL format, e.g. https://...
+  if (trimmed.includes("://") || trimmed.includes("?") || (trimmed.includes("/") && !trimmed.includes("{"))) {
     try {
       const url = new URL(trimmed.includes("://") ? trimmed : `https://dummy.local/${trimmed}`);
       const codeParam = url.searchParams.get("code") || url.searchParams.get("token") || url.searchParams.get("qrToken");
@@ -78,6 +72,12 @@ function extractPayloadCode(rawPayload) {
     } catch {
       // ignore
     }
+  }
+
+  // 3. If payload has ticketCode:token or ticketCode_token prefix (and not a URL scheme)
+  if (trimmed.includes(":") && !trimmed.includes("://")) {
+    const prefix = trimmed.split(":")[0].trim();
+    if (prefix) return prefix;
   }
 
   return trimmed;
@@ -356,6 +356,7 @@ export const offlineCheckinDb = {
             scannedAt: new Date().toISOString(),
             scanMethod: "Offline Duplicate QR Scan",
             staffUserId,
+            status: "ALREADY_USED",
             customerName: ticket.attendeeName,
             zoneName: ticketZone,
             seatNumber: ticket.seatNumber,
@@ -417,6 +418,7 @@ export const offlineCheckinDb = {
           scannedAt: new Date().toISOString(),
           scanMethod: "Offline QR Scanner",
           staffUserId,
+          status: "SUCCESS",
           customerName: ticket.attendeeName,
           zoneName: ticketZone,
           seatNumber: ticket.seatNumber,
@@ -458,6 +460,36 @@ export const offlineCheckinDb = {
       };
       request.onerror = () => reject(request.error);
     });
+  },
+
+  // Get offline duplicate scan conflicts waiting in local queue
+  async getOfflineConflicts(eventId) {
+    const queue = await this.getOfflineQueue(eventId);
+    return (queue || [])
+      .filter(
+        (q) =>
+          q.scanId?.startsWith("OFFLINE_DUP_") ||
+          q.scanMethod?.toLowerCase().includes("duplicate") ||
+          q.status === "ALREADY_USED"
+      )
+      .map((q) => ({
+        conflictId: q.scanId,
+        eventId: q.eventId,
+        ticketCode: q.ticketCode,
+        attendeeName: q.customerName || "Attendee",
+        zoneName: q.zoneName || "General Admission",
+        seatNumber: q.seatNumber || "Standard Area",
+        earlierScannedAt: q.scannedAt,
+        earlierGateName: q.gateId || "Local Gate",
+        earlierMethod: "Initial Admission",
+        earlierStaffName: `Staff #${q.staffUserId || 1}`,
+        duplicateScannedAt: q.scannedAt,
+        duplicateGateName: q.gateId || "Local Gate",
+        duplicateMethod: "Offline Duplicate Scan",
+        duplicateStaffName: `Staff #${q.staffUserId || 1}`,
+        status: "PENDING_REVIEW",
+        isLocalOffline: true,
+      }));
   },
 
   // Clear offline queue after successful sync

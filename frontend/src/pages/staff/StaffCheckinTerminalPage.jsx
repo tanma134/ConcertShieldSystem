@@ -110,14 +110,24 @@ export default function StaffCheckinTerminalPage() {
   }, [isOfflineMode]);
 
   const checkConflicts = useCallback(async () => {
+    let serverCount = 0;
     try {
       const res = await checkinApi.getOfflineConflicts({ eventId: Number(currentEventId), status: "PENDING" });
-      if (res?.data?.data) {
-        setPendingConflictsCount(res.data.data.length);
-      }
+      const raw = res?.data?.data ?? res?.data;
+      const list = Array.isArray(raw) ? raw : (Array.isArray(raw?.conflicts) ? raw.conflicts : []);
+      serverCount = list.length;
+      setPendingConflictsCount(serverCount);
     } catch (e) {
       // ignore
     }
+
+    // Also check local offline duplicate scans waiting to sync
+    try {
+      const localOffline = await offlineCheckinDb.getOfflineConflicts(currentEventId);
+      if (localOffline && localOffline.length > 0) {
+        setPendingConflictsCount((prev) => Math.max(prev, serverCount + localOffline.length));
+      }
+    } catch (err) {}
   }, [currentEventId]);
 
   useEffect(() => {
@@ -204,8 +214,8 @@ export default function StaffCheckinTerminalPage() {
       // Fetch fresh package from server in background if network is available
       if (navigator.onLine) {
         const res = await checkinApi.getOfflinePackage(evtId, explicitGateName || gateAssignment?.gateName || "");
-        if (res?.data?.data) {
-          const pkg = res.data.data;
+        const pkg = res?.data?.data ?? res?.data;
+        if (pkg && (pkg.tickets || pkg.totalTickets !== undefined)) {
           await offlineCheckinDb.saveOfflinePackage(evtId, pkg);
           const updatedMeta = await offlineCheckinDb.getPackageMeta(evtId);
           setOfflinePackageMeta(updatedMeta);
@@ -245,8 +255,8 @@ export default function StaffCheckinTerminalPage() {
     setDownloadingPackage(true);
     try {
       const res = await checkinApi.getOfflinePackage(currentEventId, gateAssignment?.gateName || "");
-      if (res?.data?.data) {
-        const pkg = res.data.data;
+      const pkg = res?.data?.data ?? res?.data;
+      if (pkg && (pkg.tickets || pkg.totalTickets !== undefined)) {
         await offlineCheckinDb.saveOfflinePackage(currentEventId, pkg);
         await refreshOfflineStatus();
         const gateText = pkg.assignedGate ? `for Gate '${pkg.assignedGate}'` : "";
@@ -936,25 +946,84 @@ export default function StaffCheckinTerminalPage() {
 
   const fetchScanHistory = async (filter = historyFilter) => {
     try {
+      const gateParam = gateAssignment?.gateId ? { gateId: gateAssignment.gateId } : {};
       const res = await checkinApi.getScanHistory(currentEventId, {
-        gateId: gateAssignment?.gateId || "GATE_A",
+        ...gateParam,
         statusFilter: filter,
       });
-      if (res && res.data && res.data.data) {
-        const data = res.data.data;
+      const data = res?.data?.data ?? res?.data;
+      if (data) {
         setHistoryStats({
-          totalScans: data.totalScans,
-          approvedScans: data.approvedScans,
-          alreadyUsedScans: data.alreadyUsedScans,
-          invalidScans: data.invalidScans,
-          successRate: data.successRate,
+          totalScans: data.totalScans ?? 0,
+          approvedScans: data.approvedScans ?? 0,
+          alreadyUsedScans: data.alreadyUsedScans ?? 0,
+          invalidScans: data.invalidScans ?? 0,
+          successRate: data.successRate ?? 100,
         });
-        if (data.scans) {
-          setScanFeed(data.scans);
-        }
+        const serverScans = Array.isArray(data.scans) ? data.scans : [];
+
+        // Merge with local offline queue scans that haven't been synced to server yet
+        let combined = [...serverScans];
+        try {
+          const offlineQueue = await offlineCheckinDb.getOfflineQueue(currentEventId);
+          if (offlineQueue && offlineQueue.length > 0) {
+            const serverTicketCodes = new Set(serverScans.map((s) => s.ticketCode));
+            const unsyncedLocal = offlineQueue
+              .filter((q) => !serverTicketCodes.has(q.ticketCode))
+              .map((q) => ({
+                scanId: q.scanId,
+                ticketCode: q.ticketCode,
+                customerName: q.customerName || "Attendee",
+                zoneName: q.zoneName || "General Admission",
+                gateName: q.gateId || gateAssignment?.gateName || "Gate A",
+                scanMethod: q.scanMethod || "Offline QR Scanner",
+                status: q.status || (q.scanId?.includes("DUP") ? "ALREADY_USED" : "SUCCESS"),
+                scannedAt: q.scannedAt,
+              }));
+            combined = [...unsyncedLocal, ...combined];
+          }
+        } catch (dbErr) {}
+
+        setScanFeed(combined);
       }
     } catch (err) {
-      console.error("Failed to fetch scan history:", err);
+      console.warn("Failed to fetch scan history from server (loading offline local history):", err);
+      // Offline fallback: load scan history directly from device IndexedDB
+      try {
+        const queue = await offlineCheckinDb.getOfflineQueue(currentEventId);
+        if (queue && queue.length > 0) {
+          const localFeed = queue.map((q) => ({
+            scanId: q.scanId,
+            ticketCode: q.ticketCode,
+            customerName: q.customerName || "Attendee",
+            zoneName: q.zoneName || "General Admission",
+            gateName: q.gateId || gateAssignment?.gateName || "Gate A",
+            scanMethod: q.scanMethod || "Offline QR Scanner",
+            status: q.status || (q.scanId?.includes("DUP") ? "ALREADY_USED" : "SUCCESS"),
+            scannedAt: q.scannedAt,
+          }));
+
+          const filteredFeed = filter && filter !== "ALL"
+            ? localFeed.filter((s) => {
+                if (filter === "SUCCESS" || filter === "APPROVED") return s.status === "SUCCESS";
+                if (filter === "ALREADY_USED") return s.status === "ALREADY_USED";
+                return s.status !== "SUCCESS" && s.status !== "ALREADY_USED";
+              })
+            : localFeed;
+
+          setScanFeed(filteredFeed);
+          const total = localFeed.length;
+          const approved = localFeed.filter((s) => s.status === "SUCCESS").length;
+          const used = localFeed.filter((s) => s.status === "ALREADY_USED").length;
+          setHistoryStats({
+            totalScans: total,
+            approvedScans: approved,
+            alreadyUsedScans: used,
+            invalidScans: total - approved - used,
+            successRate: total > 0 ? Math.round((approved / total) * 100) : 100,
+          });
+        }
+      } catch (dbErr) {}
     }
   };
 

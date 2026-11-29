@@ -87,17 +87,16 @@ export default function RealtimeCheckinMonitorPage() {
     };
     loadEvents();
   }, [isOrganizer, isAdmin]);
-
-  const fetchPendingConflictsCount = useCallback(async () => {
-    try {
-      const res = await checkinApi.getOfflineConflicts({ eventId: Number(activeEventId), status: "PENDING" });
-      if (res?.data?.data) {
-        setPendingConflictsCount(res.data.data.length);
-      }
-    } catch {
-      // ignore
-    }
-  }, [activeEventId]);
+const fetchPendingConflictsCount = useCallback(async () => {
+  try {
+    const res = await checkinApi.getOfflineConflicts({ eventId: Number(activeEventId), status: "PENDING" });
+    const raw = res?.data?.data ?? res?.data;
+    const list = Array.isArray(raw) ? raw : (Array.isArray(raw?.conflicts) ? raw.conflicts : []);
+    setPendingConflictsCount(list.length);
+  } catch {
+    // ignore
+  }
+}, [activeEventId]);
 
   // Fetch telemetry from API
   const fetchMonitorData = useCallback(async (isManualTrigger = false) => {
