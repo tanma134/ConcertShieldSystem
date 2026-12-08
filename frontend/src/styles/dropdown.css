@@ -1,0 +1,228 @@
+/* ==========================================================================
+   ConcertShield — Bộ style dropdown / select dùng chung
+   Thay thế toàn bộ CSS select/dropdown lặp lại trong các page.
+
+   1) Select native: thêm class "ui-select" (hoặc dùng thẻ select trần —
+      rule mặc định bên dưới áp dụng cho mọi <select>).
+   2) Menu thả xuống tự viết: dùng cấu trúc BEM
+        .dropdown                 khối bọc (position: relative)
+        .dropdown__trigger        nút mở menu
+        .dropdown__menu           panel menu
+        .dropdown__item           một dòng menu (a / button / div)
+        .dropdown__item--active   dòng đang chọn
+        .dropdown__item--disabled dòng bị vô hiệu
+      Modifier chỉ dùng khi thật khác biệt:
+        .dropdown--up              mở lên trên
+        .dropdown--right           căn phải
+        .dropdown--sm / --lg       kích thước
+   ========================================================================== */
+
+/* ---------- 1. Select native dùng chung ---------- */
+select,
+.ui-select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-color: var(--select-bg);
+  background-image: var(--select-chevron);
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 14px 14px;
+  border: 1.5px solid var(--select-border);
+  border-radius: 10px;
+  padding: 8px 38px 8px 14px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--select-ink);
+  box-shadow: 0 2px 6px -2px rgba(126, 34, 206, 0.12);
+  cursor: pointer;
+  transition: background-color var(--state-transition),
+    border-color var(--state-transition), box-shadow var(--state-transition);
+}
+
+select:hover:not(:disabled),
+.ui-select:hover:not(:disabled) {
+  border-color: var(--state-hover-border);
+  box-shadow: 0 4px 12px -2px rgba(126, 34, 206, 0.22);
+}
+
+select:focus-visible,
+.ui-select:focus-visible {
+  outline: var(--state-focus-ring-width) solid var(--state-focus-ring);
+  outline-offset: var(--state-focus-ring-offset);
+  border-color: var(--state-focus-ring);
+}
+
+select:active:not(:disabled),
+.ui-select:active:not(:disabled) {
+  border-color: var(--state-focus-ring);
+}
+
+select:disabled,
+.ui-select:disabled {
+  cursor: not-allowed;
+  opacity: var(--disabled-opacity);
+}
+
+select option,
+.ui-select option {
+  background-color: var(--select-bg);
+  color: var(--select-ink);
+  padding: 10px;
+  font-weight: 500;
+}
+
+/* ---------- 2. Menu thả xuống dùng chung ---------- */
+.dropdown {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.dropdown__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color var(--state-transition),
+    color var(--state-transition), border-color var(--state-transition);
+}
+
+.dropdown__trigger:hover:not(:disabled) {
+  background-color: var(--state-hover-bg);
+}
+
+.dropdown__trigger:active:not(:disabled) {
+  background-color: var(--state-active-bg);
+}
+
+.dropdown__trigger:disabled {
+  cursor: not-allowed;
+  opacity: var(--disabled-opacity);
+}
+
+.dropdown__menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  min-width: 200px;
+  max-height: min(420px, 70vh);
+  overflow-y: auto;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  background: var(--dropdown-bg);
+  border: 1px solid var(--dropdown-border);
+  border-radius: var(--dropdown-radius);
+  box-shadow: var(--dropdown-shadow);
+  color: var(--dropdown-item-ink);
+  z-index: 40;
+}
+
+/* Cầu hover giữ menu mở khi di chuột từ trigger xuống */
+.dropdown__menu::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: 0;
+  right: 0;
+  height: 10px;
+}
+
+.dropdown__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 10px;
+  background: none;
+  color: var(--dropdown-item-ink);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--state-transition),
+    color var(--state-transition);
+}
+
+.dropdown__item:hover {
+  background-color: var(--dropdown-item-hover-bg);
+}
+
+.dropdown__item:focus-visible {
+  outline: var(--state-focus-ring-width) solid var(--state-focus-ring);
+  outline-offset: -2px;
+}
+
+.dropdown__item:active {
+  background-color: var(--dropdown-item-active-bg);
+}
+
+.dropdown__item--active,
+.dropdown__item[aria-selected="true"] {
+  background-color: var(--dropdown-item-active-bg);
+  font-weight: 700;
+}
+
+.dropdown__item--disabled,
+.dropdown__item:disabled,
+.dropdown__item[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: var(--disabled-opacity);
+  pointer-events: none;
+}
+
+/* ---------- 3. Modifier (chỉ khi khác biệt thật) ---------- */
+.dropdown--up .dropdown__menu {
+  top: auto;
+  bottom: calc(100% + 8px);
+}
+
+.dropdown--up .dropdown__menu::before {
+  top: auto;
+  bottom: -10px;
+}
+
+.dropdown--right .dropdown__menu {
+  left: auto;
+  right: 0;
+}
+
+.dropdown--sm .dropdown__menu { min-width: 160px; }
+.dropdown--lg .dropdown__menu { min-width: 320px; }
+
+.dropdown__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--dropdown-border);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.dropdown__empty {
+  padding: 24px 16px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.dropdown__footer {
+  padding: 10px 12px;
+  border-top: 1px solid var(--dropdown-border);
+  text-align: center;
+}

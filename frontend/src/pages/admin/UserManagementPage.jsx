@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import AdminShell from "./AdminShell";
 import { useNavigate } from "react-router-dom";
 import adminApi from "../../api/adminApi";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/authContextValue";
 import "./AdminDashboardPage.css";
 
 const formatDate = (value) => {

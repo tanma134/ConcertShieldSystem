@@ -15,7 +15,10 @@ const kycAdminApi = {
       params: { status: status || undefined, page, pageSize },
     }),
   approveDeletion: (id) => axiosClient.post(`/admin/kyc/deletion-requests/${id}/approve`),
-  rejectDeletion: (id, note) => axiosClient.post(`/admin/kyc/deletion-requests/${id}/reject`, { note }),
+  // Backend requires a legal ground code (LegalRetention | LegalHold | AuthorityRequest)
+  // in addition to the human-readable note.
+  rejectDeletion: (id, reasonCode, note) =>
+    axiosClient.post(`/admin/kyc/deletion-requests/${id}/reject`, { reasonCode, note }),
 
   // 3.5 Data retention policy
   getSettings: () => axiosClient.get("/admin/kyc/settings"),

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import ticketApi from "../api/ticketApi";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/authContextValue";
 
 function getResponseData(response) {
   return response?.data?.data ?? response?.data ?? null;

@@ -225,7 +225,7 @@ export default function AdminSeatingTemplatesPage() {
           {templates.map((t) => (
             <div className="admin-template-row" key={t.seatingTemplateId}>
               <div>
-                <strong style={{ fontSize: "15px", color: "#1e1b2e" }}>{t.name}</strong>
+                <strong style={{ fontSize: "15px", color: 'var(--text-primary)' }}>{t.name}</strong>
                 <div className="ow-hint">
                   {t.totalZones} zones · suggested capacity {t.estimatedCapacity}
                 </div>
@@ -275,7 +275,7 @@ export default function AdminSeatingTemplatesPage() {
                 flexDirection: "column",
                 borderRadius: "16px",
                 overflow: "hidden",
-                background: "#ffffff",
+                background: "var(--tb-surface)",
                 boxShadow: "0 20px 50px rgba(40, 20, 70, 0.35)",
               }}
               onClick={(e) => e.stopPropagation()}
@@ -284,14 +284,14 @@ export default function AdminSeatingTemplatesPage() {
                 className="rf-header"
                 style={{
                   padding: "16px 22px",
-                  borderBottom: "1px solid #e9d5ff",
-                  background: "#faf5ff",
+                  borderBottom: "1px solid var(--tb-border)",
+                  background: "var(--tb-bg)",
                   flexShrink: 0,
                 }}
               >
                 <div>
-                  <h2 style={{ fontSize: "18px", margin: 0, color: "#1e1b2e" }}>{viewingTemplate.name}</h2>
-                  <p style={{ margin: "4px 0 0", fontSize: "13px", color: "#6b6284" }}>
+                  <h2 style={{ fontSize: "18px", margin: 0, color: 'var(--text-primary)' }}>{viewingTemplate.name}</h2>
+                  <p style={{ margin: "4px 0 0", fontSize: "13px", color: 'var(--text-muted)' }}>
                     {viewingTemplate.description || "Public system seating template"}
                   </p>
                 </div>
@@ -316,20 +316,20 @@ export default function AdminSeatingTemplatesPage() {
                 }}
               >
                 <div style={{ display: "flex", gap: "16px", flexWrap: "wrap", fontSize: "13px" }}>
-                  <span className="ow-hint" style={{ color: "#4c1d95" }}>
+                  <span className="ow-hint" style={{ color: "var(--tb-primary-dark)" }}>
                     <strong>Total Zones:</strong> {viewingTemplate.totalZones || viewingTemplate.zones?.length || 0}
                   </span>
-                  <span className="ow-hint" style={{ color: "#4c1d95" }}>
+                  <span className="ow-hint" style={{ color: "var(--tb-primary-dark)" }}>
                     <strong>Suggested Capacity:</strong> {viewingTemplate.estimatedCapacity}
                   </span>
                 </div>
 
                 <div
                   style={{
-                    border: "1.5px solid #d8b4fe",
+                    border: "1.5px solid var(--tb-primary-2)",
                     borderRadius: "12px",
                     overflow: "hidden",
-                    background: "#fbf7ff",
+                    background: "var(--tb-surface-2)",
                     maxHeight: "260px",
                   }}
                 >
@@ -342,13 +342,13 @@ export default function AdminSeatingTemplatesPage() {
                 </div>
 
                 <div>
-                  <h4 style={{ margin: "0 0 8px 0", fontSize: "14px", color: "#1e1b2e" }}>Zones Configuration</h4>
+                  <h4 style={{ margin: "0 0 8px 0", fontSize: "14px", color: 'var(--text-primary)' }}>Zones Configuration</h4>
                   <div
                     className="od-table-wrap"
                     style={{
                       maxHeight: "180px",
                       overflowY: "auto",
-                      border: "1px solid #e9d5ff",
+                      border: "1px solid var(--tb-border)",
                       borderRadius: "10px",
                     }}
                   >
@@ -366,7 +366,7 @@ export default function AdminSeatingTemplatesPage() {
                       <tbody>
                         {(viewingTemplate.zones || []).map((z, i) => (
                           <tr key={i}>
-                            <td><strong style={{ color: "#1e1b2e" }}>{z.zoneName}</strong></td>
+                            <td><strong style={{ color: 'var(--text-primary)' }}>{z.zoneName}</strong></td>
                             <td>{z.zoneType}</td>
                             <td>{z.zoneType === "Seated" ? z.rows : "-"}</td>
                             <td>{z.zoneType === "Seated" ? z.seatsPerRow : "-"}</td>
@@ -386,8 +386,8 @@ export default function AdminSeatingTemplatesPage() {
                   justifyContent: "flex-end",
                   gap: "10px",
                   padding: "12px 22px",
-                  borderTop: "1px solid #e9d5ff",
-                  background: "#faf5ff",
+                  borderTop: "1px solid var(--tb-border)",
+                  background: "var(--tb-bg)",
                   flexShrink: 0,
                 }}
               >
@@ -432,7 +432,7 @@ export default function AdminSeatingTemplatesPage() {
           {editingId && (
             <div className="ow-banner ow-banner-pending" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <span>You are currently editing <strong>{editingName}</strong>. Save changes when done or click Cancel.</span>
-              <button type="button" onClick={resetForm} style={{ background: "none", border: "none", color: "#854d0e", cursor: "pointer", fontWeight: 700, textDecoration: "underline" }}>
+              <button type="button" onClick={resetForm} style={{ background: "none", border: "none", color: "var(--tb-warning)", cursor: "pointer", fontWeight: 700, textDecoration: "underline" }}>
                 Cancel
               </button>
             </div>

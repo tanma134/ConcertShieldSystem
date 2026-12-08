@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo } from "react";
 import { Link } from "react-router-dom";
 import OrganizerShell from "./OrganizerShell";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/authContextValue";
 import eventApi from "../../api/eventApi";
 import reportApi from "../../api/reportApi";
 import { formatDate, formatPrice } from "../../utils/format";

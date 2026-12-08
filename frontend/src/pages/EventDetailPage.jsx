@@ -6,7 +6,7 @@ import EventCard from "../components/EventCard";
 import ReviewSection from "../components/ReviewSection";
 import eventApi from "../api/eventApi";
 import wishlistApi from "../api/wishlistApi";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/authContextValue";
 import { formatDateRange, formatPrice } from "../utils/format";
 import { getCustomerRefundWarning } from "../utils/refundPolicy";
 import "../styles/theme-dark.css";
@@ -289,15 +289,15 @@ export default function EventDetailPage() {
               <section className="tb-detail-section">
                 <h2>Admission &amp; Re-entry Policies</h2>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px', marginTop: '10px' }}>
-                  <div style={{ background: '#f8fafc', padding: '14px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-                    <div style={{ fontSize: '13px', fontWeight: 600, color: '#334155' }}>Seat Hold Timeout</div>
-                    <div style={{ fontSize: '13px', color: '#64748b', marginTop: '4px' }}>
+                  <div style={{ background: 'var(--tb-surface-2)', padding: '14px', borderRadius: '8px', border: '1px solid var(--tb-border)' }}>
+                    <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-secondary)' }}>Seat Hold Timeout</div>
+                    <div style={{ fontSize: '13px', color: 'var(--text-muted)', marginTop: '4px' }}>
                       Seats are held for <strong>{event.holdTimeoutMinutes || 10} minutes</strong> during checkout before auto-release.
                     </div>
                   </div>
-                  <div style={{ background: '#f8fafc', padding: '14px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-                    <div style={{ fontSize: '13px', fontWeight: 600, color: '#334155' }}>Re-entry Policy</div>
-                    <div style={{ fontSize: '13px', color: '#64748b', marginTop: '4px' }}>
+                  <div style={{ background: 'var(--tb-surface-2)', padding: '14px', borderRadius: '8px', border: '1px solid var(--tb-border)' }}>
+                    <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-secondary)' }}>Re-entry Policy</div>
+                    <div style={{ fontSize: '13px', color: 'var(--text-muted)', marginTop: '4px' }}>
                       {event.reEntryPolicy === 'TimeLimited'
                         ? `Time-limited: Attendees can exit and re-enter within ${event.reEntryDurationMinutes || 30} minutes.`
                         : event.reEntryPolicy === 'Unlimited'

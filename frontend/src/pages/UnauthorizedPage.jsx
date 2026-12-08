@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/authContextValue";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import "../styles/theme-dark.css";
@@ -23,14 +23,14 @@ export default function UnauthorizedPage({ message, roleRequired }) {
             className="not-found-code"
             aria-hidden="true"
             style={{
-              background: "linear-gradient(135deg, #f59e0b, #ef4444)",
+              background: "linear-gradient(135deg, var(--tb-warning), var(--tb-danger))",
               WebkitBackgroundClip: "text",
               WebkitTextFillColor: "transparent",
             }}
           >
             403
           </div>
-          <span className="not-found-eyebrow" style={{ color: "#f59e0b" }}>
+          <span className="not-found-eyebrow" style={{ color: "var(--tb-warning)" }}>
             ACCESS RESTRICTED
           </span>
           <h1 id="unauthorized-title">Permission Denied</h1>
@@ -55,7 +55,7 @@ export default function UnauthorizedPage({ message, roleRequired }) {
             {roleRequired && (
               <div>
                 Required role:{" "}
-                <strong style={{ color: "#10b981" }}>{roleRequired}</strong>
+                <strong style={{ color: "var(--tb-success)" }}>{roleRequired}</strong>
               </div>
             )}
           </div>
@@ -101,7 +101,7 @@ export default function UnauthorizedPage({ message, roleRequired }) {
             <button
               type="button"
               className="tb-btn tb-btn-ghost"
-              style={{ minHeight: "44px", color: "#f87171" }}
+              style={{ minHeight: "44px", color: "var(--tb-danger)" }}
               onClick={() => {
                 logout();
                 navigate("/login");

@@ -21,7 +21,7 @@ const errorText = err => {
 
 function Row({label,current,requested}) {
   const changed = requested !== undefined && requested !== null && requested !== current;
-  return <tr><td>{label}</td><td>{changed?<s>{current}</s>:current}</td><td>{changed?<strong style={{color:'#047857'}}>{requested}</strong>:'No change'}</td></tr>;
+  return <tr><td>{label}</td><td>{changed?<s>{current}</s>:current}</td><td>{changed?<strong style={{color:'var(--tb-success)'}}>{requested}</strong>:'No change'}</td></tr>;
 }
 
 export default function ChangeRequestsPage() {
@@ -87,7 +87,7 @@ export default function ChangeRequestsPage() {
     <button type="button" className="tb-btn tb-btn-outline" disabled={loading} onClick={load}>Refresh</button>
     {loading?<p><span className="app-loading-spinner" role="status" aria-label="Loading" /></p>:items.length===0?<p>No change requests.</p>:
     <div className="governance-table"><table><thead><tr><th>Request</th><th>Event</th><th>Type</th><th>Organizer</th><th>Status</th><th>Submitted</th><th></th></tr></thead>
-      <tbody>{items.map(i=><tr key={i.id}><td>{code(i.id)}</td><td>{i.eventTitle} (#{i.eventId})</td><td><span style={{display:'inline-block',padding:'2px 8px',borderRadius:'6px',fontSize:'11px',fontWeight:700,background:i.type==='Cancel'?'#fee2e2':i.type==='Postpone'?'#fef3c7':'#e0e7ff',color:i.type==='Cancel'?'#b91c1c':i.type==='Postpone'?'#b45309':'#3730a3'}}>{i.type.toUpperCase()}</span></td><td>Organizer #{i.organizerId}</td><td>{i.status.toUpperCase()}</td><td>{date(i.submittedAt)}</td>
+      <tbody>{items.map(i=><tr key={i.id}><td>{code(i.id)}</td><td>{i.eventTitle} (#{i.eventId})</td><td><span style={{display:'inline-block',padding:'2px 8px',borderRadius:'6px',fontSize:'11px',fontWeight:700,background:i.type==='Cancel'?'var(--tb-danger-soft)':i.type==='Postpone'?'var(--tb-warning-soft)':'var(--tb-info-soft)',color:i.type==='Cancel'?'var(--tb-danger)':i.type==='Postpone'?'var(--tb-warning)':'var(--tb-info)'}}>{i.type.toUpperCase()}</span></td><td>Organizer #{i.organizerId}</td><td>{i.status.toUpperCase()}</td><td>{date(i.submittedAt)}</td>
         <td><button type="button" className="tb-btn tb-btn-outline" onClick={()=>open(i)}>{i.status==='Pending'?'Review':'View'}</button></td></tr>)}</tbody></table></div>}
     {selected && (
       <div
@@ -96,8 +96,8 @@ export default function ChangeRequestsPage() {
         style={{
           position: "fixed",
           inset: 0,
-          backgroundColor: "rgba(15, 23, 42, 0.65)",
-          backdropFilter: "blur(4px)",
+          backgroundColor: "var(--overlay-scrim)",
+          backdropFilter: "var(--overlay-blur)",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -109,7 +109,7 @@ export default function ChangeRequestsPage() {
           className="admin-confirm-modal"
           onClick={(e) => e.stopPropagation()}
           style={{
-            backgroundColor: "#ffffff",
+            backgroundColor: "var(--tb-surface)",
             borderRadius: "16px",
             maxWidth: "780px",
             width: "100%",
@@ -126,7 +126,7 @@ export default function ChangeRequestsPage() {
               display: "flex",
               justifyContent: "space-between",
               alignItems: "center",
-              borderBottom: "1px solid #f1f5f9",
+              borderBottom: "1px solid var(--tb-border)",
               paddingBottom: "14px",
               marginBottom: "16px",
             }}
@@ -137,7 +137,7 @@ export default function ChangeRequestsPage() {
                   style={{
                     fontSize: "20px",
                     fontWeight: 800,
-                    color: "#0f172a",
+                    color: 'var(--text-primary)',
                   }}
                 >
                   {code(selected.id)} · {selected.type}
@@ -151,16 +151,16 @@ export default function ChangeRequestsPage() {
                     textTransform: "uppercase",
                     backgroundColor:
                       selected.status === "Approved"
-                        ? "#dcfce7"
+                        ? "var(--tb-success-soft)"
                         : selected.status === "Rejected"
-                        ? "#fee2e2"
-                        : "#fef3c7",
+                        ? "var(--tb-danger-soft)"
+                        : "var(--tb-warning-soft)",
                     color:
                       selected.status === "Approved"
-                        ? "#15803d"
+                        ? "var(--tb-success)"
                         : selected.status === "Rejected"
-                        ? "#b91c1c"
-                        : "#b45309",
+                        ? "var(--tb-danger)"
+                        : "var(--tb-warning)",
                   }}
                 >
                   {selected.status}
@@ -170,7 +170,7 @@ export default function ChangeRequestsPage() {
                 style={{
                   margin: "4px 0 0 0",
                   fontSize: "13px",
-                  color: "#64748b",
+                  color: 'var(--text-muted)',
                 }}
               >
                 Event: <strong>{selected.eventTitle}</strong> (#{selected.eventId}) · Organizer #{selected.organizerId} · Timezone: {selected.timezone}
@@ -180,10 +180,10 @@ export default function ChangeRequestsPage() {
               type="button"
               onClick={() => setSelected(null)}
               style={{
-                background: "#f1f5f9",
+                background: "var(--tb-surface-2)",
                 border: "none",
                 fontSize: "16px",
-                color: "#64748b",
+                color: 'var(--text-muted)',
                 cursor: "pointer",
                 width: "34px",
                 height: "34px",
@@ -246,10 +246,10 @@ export default function ChangeRequestsPage() {
           {/* Official Reason */}
           <div
             style={{
-              background: "#f8fafc",
+              background: "var(--tb-surface-2)",
               padding: "12px 16px",
               borderRadius: "10px",
-              border: "1px solid #e2e8f0",
+              border: "1px solid var(--tb-border)",
               marginBottom: "16px",
             }}
           >
@@ -257,7 +257,7 @@ export default function ChangeRequestsPage() {
               style={{
                 fontSize: "11px",
                 fontWeight: 700,
-                color: "#64748b",
+                color: 'var(--text-muted)',
                 textTransform: "uppercase",
                 letterSpacing: "0.5px",
                 marginBottom: "4px",
@@ -269,7 +269,7 @@ export default function ChangeRequestsPage() {
               style={{
                 margin: 0,
                 fontSize: "14px",
-                color: "#1e293b",
+                color: 'var(--text-primary)',
                 lineHeight: 1.5,
               }}
             >
@@ -283,9 +283,9 @@ export default function ChangeRequestsPage() {
               style={{
                 marginBottom: "16px",
                 padding: "12px 16px",
-                background: "#eff6ff",
+                background: "var(--tb-info-soft)",
                 borderRadius: "10px",
-                border: "1px solid #bfdbfe",
+                border: "1px solid var(--tb-info-soft)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
@@ -297,12 +297,12 @@ export default function ChangeRequestsPage() {
                     style={{
                       fontSize: "13px",
                       fontWeight: 700,
-                      color: "#1e40af",
+                      color: "var(--tb-info)",
                     }}
                   >
                     Legal Evidence / Venue Addendum Document
                   </div>
-                  <div style={{ fontSize: "12px", color: "#3b82f6" }}>
+                  <div style={{ fontSize: "12px", color: "var(--tb-info)" }}>
                     {selected.documentUrl.split("/").pop()}
                   </div>
                 </div>
@@ -322,8 +322,8 @@ export default function ChangeRequestsPage() {
                 }}
                 style={{
                   padding: "8px 14px",
-                  background: "#2563eb",
-                  color: "#ffffff",
+                  background: "var(--tb-info)",
+                  color: "var(--text-on-dark)",
                   border: "none",
                   borderRadius: "8px",
                   fontSize: "12px",
@@ -351,15 +351,15 @@ export default function ChangeRequestsPage() {
           >
             <div
               style={{
-                background: "#f8fafc",
+                background: "var(--tb-surface-2)",
                 padding: "12px",
                 borderRadius: "10px",
                 textAlign: "center",
-                border: "1px solid #e2e8f0",
+                border: "1px solid var(--tb-border)",
               }}
             >
               <div
-                style={{ fontSize: "11px", color: "#64748b", fontWeight: 600 }}
+                style={{ fontSize: "11px", color: 'var(--text-muted)', fontWeight: 600 }}
               >
                 AFFECTED ORDERS
               </div>
@@ -367,7 +367,7 @@ export default function ChangeRequestsPage() {
                 style={{
                   fontSize: "18px",
                   fontWeight: 800,
-                  color: "#0f172a",
+                  color: 'var(--text-primary)',
                   marginTop: "2px",
                 }}
               >
@@ -376,15 +376,15 @@ export default function ChangeRequestsPage() {
             </div>
             <div
               style={{
-                background: "#f8fafc",
+                background: "var(--tb-surface-2)",
                 padding: "12px",
                 borderRadius: "10px",
                 textAlign: "center",
-                border: "1px solid #e2e8f0",
+                border: "1px solid var(--tb-border)",
               }}
             >
               <div
-                style={{ fontSize: "11px", color: "#64748b", fontWeight: 600 }}
+                style={{ fontSize: "11px", color: 'var(--text-muted)', fontWeight: 600 }}
               >
                 AFFECTED TICKETS
               </div>
@@ -392,7 +392,7 @@ export default function ChangeRequestsPage() {
                 style={{
                   fontSize: "18px",
                   fontWeight: 800,
-                  color: "#0f172a",
+                  color: 'var(--text-primary)',
                   marginTop: "2px",
                 }}
               >
@@ -401,15 +401,15 @@ export default function ChangeRequestsPage() {
             </div>
             <div
               style={{
-                background: "#f8fafc",
+                background: "var(--tb-surface-2)",
                 padding: "12px",
                 borderRadius: "10px",
                 textAlign: "center",
-                border: "1px solid #e2e8f0",
+                border: "1px solid var(--tb-border)",
               }}
             >
               <div
-                style={{ fontSize: "11px", color: "#64748b", fontWeight: 600 }}
+                style={{ fontSize: "11px", color: 'var(--text-muted)', fontWeight: 600 }}
               >
                 TOTAL PAID AMOUNT
               </div>
@@ -417,7 +417,7 @@ export default function ChangeRequestsPage() {
                 style={{
                   fontSize: "18px",
                   fontWeight: 800,
-                  color: "#16a34a",
+                  color: "var(--tb-success)",
                   marginTop: "2px",
                 }}
               >
@@ -430,7 +430,7 @@ export default function ChangeRequestsPage() {
           <div
             style={{
               fontSize: "12px",
-              color: "#64748b",
+              color: 'var(--text-muted)',
               marginBottom: "16px",
               display: "flex",
               justifyContent: "space-between",
@@ -473,7 +473,7 @@ export default function ChangeRequestsPage() {
           {pending && (
             <div
               style={{
-                borderTop: "1px solid #f1f5f9",
+                borderTop: "1px solid var(--tb-border)",
                 paddingTop: "16px",
                 marginTop: "10px",
               }}
@@ -483,7 +483,7 @@ export default function ChangeRequestsPage() {
                   display: "block",
                   fontSize: "13px",
                   fontWeight: 600,
-                  color: "#374151",
+                  color: 'var(--text-secondary)',
                   marginBottom: "6px",
                 }}
               >
@@ -498,7 +498,7 @@ export default function ChangeRequestsPage() {
                 style={{
                   width: "100%",
                   padding: "10px 12px",
-                  border: "1px solid #d1d5db",
+                  border: "1px solid var(--tb-border-strong)",
                   borderRadius: "8px",
                   boxSizing: "border-box",
                   fontSize: "13px",
@@ -523,7 +523,7 @@ export default function ChangeRequestsPage() {
                 <button
                   type="button"
                   className="tb-btn tb-btn-outline"
-                  style={{ color: "#dc2626", borderColor: "#fca5a5" }}
+                  style={{ color: "var(--tb-danger)", borderColor: "var(--tb-danger-soft)" }}
                   disabled={busy}
                   onClick={() => decide("Rejected")}
                 >
@@ -532,7 +532,7 @@ export default function ChangeRequestsPage() {
                 <button
                   type="button"
                   className="tb-btn tb-btn-primary"
-                  style={{ background: "#16a34a", borderColor: "#16a34a" }}
+                  style={{ background: "var(--tb-success)", borderColor: "var(--tb-success)" }}
                   disabled={busy}
                   onClick={() => decide("Approved")}
                 >
@@ -547,7 +547,7 @@ export default function ChangeRequestsPage() {
               style={{
                 display: "flex",
                 justifyContent: "flex-end",
-                borderTop: "1px solid #f1f5f9",
+                borderTop: "1px solid var(--tb-border)",
                 paddingTop: "14px",
               }}
             >
@@ -572,8 +572,8 @@ export default function ChangeRequestsPage() {
         style={{
           position: "fixed",
           inset: 0,
-          backgroundColor: "rgba(15, 23, 42, 0.75)",
-          backdropFilter: "blur(4px)",
+          backgroundColor: "var(--overlay-scrim-strong)",
+          backdropFilter: "var(--overlay-blur)",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -585,13 +585,13 @@ export default function ChangeRequestsPage() {
           className="admin-confirm-modal"
           onClick={(e) => e.stopPropagation()}
           style={{
-            background: "#ffffff",
+            background: "var(--tb-surface)",
             borderRadius: "14px",
             padding: "24px",
             maxWidth: "460px",
             width: "100%",
             boxShadow: "0 20px 40px -10px rgba(0, 0, 0, 0.25)",
-            border: "1px solid #e2e8f0",
+            border: "1px solid var(--tb-border)",
           }}
         >
           <h3
@@ -599,7 +599,7 @@ export default function ChangeRequestsPage() {
               margin: "0 0 10px 0",
               fontSize: "17px",
               fontWeight: 700,
-              color: confirmAction.decision === "Approved" ? "#16a34a" : "#dc2626",
+              color: confirmAction.decision === "Approved" ? "var(--tb-success)" : "var(--tb-danger)",
             }}
           >
             {confirmAction.title}
@@ -608,7 +608,7 @@ export default function ChangeRequestsPage() {
             style={{
               margin: "0 0 20px 0",
               fontSize: "14px",
-              color: "#4b5563",
+              color: 'var(--text-secondary)',
               lineHeight: 1.5,
             }}
           >
@@ -633,9 +633,9 @@ export default function ChangeRequestsPage() {
               type="button"
               className="tb-btn tb-btn-primary"
               style={{
-                background: confirmAction.decision === "Approved" ? "#16a34a" : "#dc2626",
-                borderColor: confirmAction.decision === "Approved" ? "#16a34a" : "#dc2626",
-                color: "#ffffff",
+                background: confirmAction.decision === "Approved" ? "var(--tb-success)" : "var(--tb-danger)",
+                borderColor: confirmAction.decision === "Approved" ? "var(--tb-success)" : "var(--tb-danger)",
+                color: "var(--text-on-dark)",
               }}
               disabled={busy}
               onClick={executeDecision}

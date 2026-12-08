@@ -1,7 +1,7 @@
 .tb-payment-page {
   min-height: 100vh;
   padding-bottom: 56px;
-  color: #545260;
+  color: var(--text-secondary);
   background:
     radial-gradient(ellipse at 15% 0%, rgba(113, 54, 159, 0.2), transparent 38%),
     #d2ced7;
@@ -20,14 +20,14 @@
 
 .tb-header-content h1 {
   margin: 24px 0 6px;
-  color: #3c3552;
+  color: var(--text-secondary);
   font-size: clamp(28px, 4vw, 40px);
   letter-spacing: -0.04em;
 }
 
 .tb-header-content > p {
   margin: 0;
-  color: #524b68;
+  color: var(--text-secondary);
 }
 
 .tb-back-link {
@@ -41,7 +41,7 @@
 }
 
 .tb-back-link:hover {
-  color: #534b62;
+  color: var(--text-secondary);
 }
 
 .tb-checkout-progress {
@@ -49,7 +49,7 @@
   align-items: center;
   gap: 12px;
   margin-top: 26px;
-  color: #6e6788;
+  color: var(--text-muted);
   font-size: 12px;
 }
 
@@ -88,7 +88,7 @@
 }
 
 .tb-progress-current {
-  color: #3c3552;
+  color: var(--text-secondary);
 }
 
 .tb-payment-layout {
@@ -132,7 +132,7 @@
 
 .tb-panel-heading h2 {
   margin: 0;
-  color: #3c3552;
+  color: var(--text-secondary);
   font-size: 19px;
   letter-spacing: -0.02em;
 }
@@ -157,7 +157,7 @@
 }
 
 .tb-change-seats:disabled {
-  opacity: .55;
+  opacity: var(--disabled-opacity);
   cursor: not-allowed;
 }
 
@@ -205,7 +205,7 @@
 
 .tb-event-copy h3 {
   margin: 0 0 15px;
-  color: #3c3552;
+  color: var(--text-secondary);
   font-size: 21px;
   line-height: 1.25;
 }
@@ -218,12 +218,12 @@
 .tb-event-meta span {
   display: grid;
   gap: 3px;
-  color: #5c5473;
+  color: var(--text-secondary);
   font-size: 13px;
 }
 
 .tb-event-meta b {
-  color: #6e6788;
+  color: var(--text-muted);
   font-size: 10px;
   font-weight: 750;
   letter-spacing: 0.1em;
@@ -232,12 +232,12 @@
 
 .tb-event-loading {
   padding: 28px 0;
-  color: #524b68;
+  color: var(--text-secondary);
   font-size: 13px;
 }
 
 .tb-muted {
-  color: #524b68;
+  color: var(--text-secondary);
   font-size: 12px;
 }
 
@@ -258,14 +258,14 @@
 .tb-contact-item span {
   display: block;
   margin-bottom: 7px;
-  color: #6e6788;
+  color: var(--text-muted);
   font-size: 11px;
 }
 
 .tb-contact-item strong {
   display: block;
   overflow-wrap: anywhere;
-  color: #535060;
+  color: var(--text-secondary);
   font-size: 13px;
   font-weight: 650;
 }
@@ -285,7 +285,7 @@
   border: 1px solid rgba(148,110,200,0.14);
   border-radius: 13px;
   background: rgba(148,110,200,0.06);
-  transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+  transition: border-color var(--state-transition), background var(--state-transition), transform var(--state-transition);
 }
 
 .tb-method-card:not(.is-unavailable) {
@@ -320,7 +320,7 @@
   height: 38px;
   place-items: center;
   border-radius: 9px;
-  color: #3c3552;
+  color: var(--text-secondary);
   background: #faf5ff;
   font-size: 10px;
   font-weight: 900;
@@ -359,12 +359,12 @@
 }
 
 .tb-method-copy strong {
-  color: #2a2438;
+  color: var(--text-primary);
   font-size: 14px;
 }
 
 .tb-method-copy small {
-  color: #524b68;
+  color: var(--text-secondary);
   font-size: 11px;
   line-height: 1.4;
 }
@@ -373,7 +373,7 @@
   padding: 6px 8px;
   border: 1px solid rgba(148,110,200,0.14);
   border-radius: 999px;
-  color: #524b68;
+  color: var(--text-secondary);
   font-size: 9px;
   font-weight: 750;
   white-space: nowrap;
@@ -394,7 +394,7 @@
 .tb-voucher-box label {
   display: block;
   margin-bottom: 8px;
-  color: #514e5e;
+  color: var(--text-secondary);
   font-size: 12px;
   font-weight: 700;
 }
@@ -405,21 +405,15 @@
   padding: 12px 13px;
   border: 1px solid rgba(148,110,200,0.18);
   border-radius: 10px;
-  outline: none;
   color: white;
   background: #faf5ff;
   font: inherit;
 }
 
-.tb-voucher-control input:focus {
-  border-color: #a855f7;
-  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.12);
-}
-
 .tb-voucher-box > small {
   display: block;
   margin-top: 7px;
-  color: #6e6788;
+  color: var(--text-muted);
   font-size: 10px;
 }
 
@@ -432,7 +426,7 @@
 }
 
 .tb-countdown-label {
-  color: #524b68;
+  color: var(--text-secondary);
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.12em;
@@ -440,7 +434,7 @@
 
 .tb-countdown {
   margin: 10px 0 4px;
-  color: #514662;
+  color: var(--text-secondary);
   font-size: 40px;
   font-weight: 850;
   font-variant-numeric: tabular-nums;
@@ -460,7 +454,7 @@
 
 .tb-countdown-panel p {
   margin: 0;
-  color: #524b68;
+  color: var(--text-secondary);
   font-size: 11px;
   line-height: 1.5;
 }
@@ -477,7 +471,7 @@
   margin: 3px 0 16px;
   padding: 10px 0 13px;
   border-bottom: 1px solid rgba(148,110,200,0.14);
-  color: #6e6788;
+  color: var(--text-muted);
   font-size: 11px;
 }
 
@@ -504,17 +498,17 @@
 }
 
 .tb-summary-item strong {
-  color: #524f5f;
+  color: var(--text-secondary);
   font-size: 12px;
 }
 
 .tb-summary-item span {
-  color: #6e6788;
+  color: var(--text-muted);
   font-size: 10px;
 }
 
 .tb-summary-item > b {
-  color: #4d495a;
+  color: var(--text-secondary);
   font-size: 11px;
   white-space: nowrap;
 }
@@ -530,13 +524,13 @@
 }
 
 .tb-summary-total span {
-  color: #4b4758;
+  color: var(--text-secondary);
   font-size: 13px;
   font-weight: 700;
 }
 
 .tb-summary-total strong {
-  color: #796187;
+  color: var(--text-muted);
   font-size: 22px;
   font-weight: 850;
   white-space: nowrap;
@@ -559,7 +553,7 @@
   font-size: 13px;
   font-weight: 800;
   cursor: pointer;
-  transition: transform 160ms ease, filter 160ms ease;
+  transition: transform var(--state-transition), filter var(--state-transition);
 }
 
 .tb-pay-button:hover:not(:disabled) {
@@ -568,7 +562,7 @@
 }
 
 .tb-pay-button:disabled {
-  opacity: 0.48;
+  opacity: var(--disabled-opacity);
   cursor: not-allowed;
 }
 
@@ -578,7 +572,7 @@
   align-items: center;
   gap: 6px;
   margin-top: 13px;
-  color: #524b68;
+  color: var(--text-secondary);
   font-size: 10px;
   text-align: center;
 }
@@ -589,7 +583,7 @@
   place-content: center;
   justify-items: center;
   gap: 12px;
-  color: #726f77;
+  color: var(--text-muted);
   background: #faf5ff;
 }
 
@@ -625,7 +619,7 @@
   place-items: center;
   margin: 0 auto 15px;
   border-radius: 50%;
-  color: #3c3552;
+  color: var(--text-secondary);
   background: rgba(244, 63, 94, 0.18);
   font-size: 22px;
   font-weight: 800;
@@ -634,12 +628,12 @@
 .tb-expired-card h1 {
   margin: 0 0 7px;
   font-size: 23px;
-  color: #3c3552;
+  color: var(--text-secondary);
 }
 
 .tb-expired-card p {
   margin: 0 0 20px;
-  color: #6e6788;
+  color: var(--text-muted);
   font-size: 13px;
 }
 
@@ -785,13 +779,13 @@
 
 .qf-loading-card h2 {
   margin: 0 0 8px;
-  color: #3c3552;
+  color: var(--text-secondary);
   font-size: 21px;
 }
 
 .qf-loading-card p {
   margin: 0;
-  color: #6e6788;
+  color: var(--text-muted);
   font-size: 14px;
 }
 
@@ -856,7 +850,7 @@
   padding: 16px;
   border: 1px solid rgba(192, 132, 252, 0.28);
   border-radius: 14px;
-  color: #545161;
+  color: var(--text-secondary);
   background: linear-gradient(
     110deg,
     rgba(126, 34, 206, 0.14),
@@ -879,7 +873,7 @@
   place-items: center;
   border: 1px solid rgba(216, 180, 254, 0.2);
   border-radius: 12px;
-  color: #514662;
+  color: var(--text-secondary);
   background: rgba(168, 85, 247, 0.12);
   font-size: 18px;
   font-weight: 900;
@@ -891,12 +885,12 @@
 }
 
 .tb-voucher-open-copy strong {
-  color: #3c3552;
+  color: var(--text-secondary);
   font-size: 13px;
 }
 
 .tb-voucher-open-copy small {
-  color: #524b68;
+  color: var(--text-secondary);
   font-size: 11px;
 }
 
@@ -927,7 +921,7 @@
 }
 
 .tb-applied-voucher small {
-  color: #524b68;
+  color: var(--text-secondary);
   font-size: 11px;
 }
 
@@ -969,7 +963,7 @@
   overflow: hidden;
   border: 1px solid rgba(216, 180, 254, 0.2);
   border-radius: 20px;
-  color: #545161;
+  color: var(--text-secondary);
   background:
     radial-gradient(
       ellipse at 12% 0%,
@@ -991,13 +985,13 @@
 
 .voucher-modal-header h2 {
   margin: 0;
-  color: #3c3552;
+  color: var(--text-secondary);
   font-size: 22px;
 }
 
 .voucher-modal-header p {
   margin: 7px 0 0;
-  color: #524b68;
+  color: var(--text-secondary);
   font-size: 12px;
 }
 
@@ -1006,7 +1000,7 @@
   height: 38px;
   border: 1px solid rgba(148,110,200,0.14);
   border-radius: 11px;
-  color: #4e4a5c;
+  color: var(--text-secondary);
   background: rgba(148,110,200,0.09);
   font-size: 22px;
   cursor: pointer;
@@ -1020,7 +1014,7 @@
 .voucher-manual-form label {
   display: block;
   margin-bottom: 8px;
-  color: #504c5d;
+  color: var(--text-secondary);
   font-size: 12px;
   font-weight: 700;
 }
@@ -1036,14 +1030,8 @@
   padding: 13px 14px;
   border: 1px solid rgba(148,110,200,0.20);
   border-radius: 11px;
-  outline: none;
-  color: #3c3552;
+  color: var(--text-secondary);
   background: #faf5ff;
-}
-
-.voucher-manual-control input:focus {
-  border-color: #9a4cd8;
-  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.12);
 }
 
 .voucher-manual-control button,
@@ -1057,7 +1045,7 @@
 }
 
 .voucher-manual-control button:disabled {
-  opacity: 0.45;
+  opacity: var(--disabled-opacity);
   cursor: not-allowed;
 }
 
@@ -1082,7 +1070,7 @@
 
 .voucher-group-heading h3 {
   margin: 0;
-  color: #534f61;
+  color: var(--text-secondary);
   font-size: 13px;
 }
 
@@ -1113,7 +1101,7 @@
   padding: 13px 14px;
   border: 1px solid rgba(148,110,200,0.14);
   border-radius: 13px;
-  color: #545161;
+  color: var(--text-secondary);
   background: rgba(148,110,200,0.06);
   text-align: left;
   cursor: pointer;
@@ -1131,12 +1119,12 @@
 }
 
 .voucher-option-copy strong {
-  color: #3c3552;
+  color: var(--text-secondary);
   font-size: 12px;
 }
 
 .voucher-option-copy small {
-  color: #524b68;
+  color: var(--text-secondary);
   font-size: 11px;
 }
 
@@ -1148,7 +1136,7 @@
 
 .voucher-empty,
 .voucher-feedback {
-  color: #6e6788;
+  color: var(--text-muted);
   font-size: 11px;
 }
 
@@ -1159,7 +1147,7 @@
   gap: 12px;
   padding: 14px 25px;
   border-top: 1px solid rgba(148,110,200,0.14);
-  color: #524b68;
+  color: var(--text-secondary);
   font-size: 11px;
 }
 

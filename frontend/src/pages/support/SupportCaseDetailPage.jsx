@@ -17,7 +17,7 @@ function CustomerSupportShell({  children }) {
   return (
     <>
       <Header />
-      <main style={{ minHeight: "85vh", background: "#f8fafc", padding: "28px 0 60px 0" }}>
+      <main style={{ minHeight: "85vh", background: "var(--tb-surface-2)", padding: "28px 0 60px 0" }}>
         {children}
       </main>
       <Footer />
@@ -349,10 +349,10 @@ export default function SupportCaseDetailPage() {
                   </svg>
                   Recorded Resolution
                 </div>
-                <div style={{ color: "#065f46", fontSize: "14px", fontWeight: 500, lineHeight: 1.6, whiteSpace: "pre-wrap" }}>
+                <div style={{ color: "var(--tb-success)", fontSize: "14px", fontWeight: 500, lineHeight: 1.6, whiteSpace: "pre-wrap" }}>
                   {detail.resolution}
                 </div>
-                <div style={{ fontSize: "12px", color: "#047857", marginTop: "10px", fontWeight: 600 }}>
+                <div style={{ fontSize: "12px", color: "var(--tb-success)", marginTop: "10px", fontWeight: 600 }}>
                   Resolved by <strong>{detail.resolvedByName || "Staff"}</strong> on{" "}
                   {formatDate(detail.resolvedAt)}
                 </div>
@@ -366,7 +366,7 @@ export default function SupportCaseDetailPage() {
                 style={{
                   fontSize: "14px",
                   lineHeight: 1.7,
-                  color: "#1d1730",
+                  color: 'var(--text-primary)',
                   fontWeight: 500,
                   whiteSpace: "pre-wrap",
                   background: "var(--sc-bg-surface)",
@@ -383,8 +383,8 @@ export default function SupportCaseDetailPage() {
                 <div
                   style={{
                     marginTop: "16px",
-                    background: "#f0fdf4",
-                    border: "1px solid #bbf7d0",
+                    background: "var(--tb-success-soft)",
+                    border: "1px solid var(--tb-success-soft)",
                     borderRadius: "8px",
                     padding: "14px 18px",
                     display: "flex",
@@ -401,13 +401,13 @@ export default function SupportCaseDetailPage() {
                           fontSize: "11px",
                           fontWeight: 700,
                           textTransform: "uppercase",
-                          color: "#166534",
+                          color: "var(--tb-success)",
                           letterSpacing: "0.5px",
                         }}
                       >
                         Supporting Evidence Attached
                       </div>
-                      <div style={{ fontSize: "14px", fontWeight: 600, color: "#14532d", marginTop: "2px" }}>
+                      <div style={{ fontSize: "14px", fontWeight: 600, color: "var(--tb-success)", marginTop: "2px" }}>
                         {evidenceFileName}
                       </div>
                     </div>
@@ -417,8 +417,8 @@ export default function SupportCaseDetailPage() {
                     onClick={() => setShowEvidenceModal(true)}
                     style={{
                       padding: "8px 16px",
-                      background: "#16a34a",
-                      color: "#ffffff",
+                      background: "var(--tb-success)",
+                      color: "var(--text-on-dark)",
                       border: "none",
                       borderRadius: "6px",
                       fontSize: "12px",
@@ -452,13 +452,13 @@ export default function SupportCaseDetailPage() {
                       <div className="sc-timeline-dot" />
                       <div className="sc-timeline-meta">
                         <div>
-                          <strong style={{ color: "#1d1730" }}>{n.authorName}</strong>{" "}
+                          <strong style={{ color: 'var(--text-primary)' }}>{n.authorName}</strong>{" "}
                           <span style={{ color: "var(--sc-text-muted)" }}>({n.authorRole})</span>
                           {n.noteType && n.noteType !== "Comment" && (
                             <span
                               style={{
                                 marginLeft: "8px",
-                                background: "#dcd3e8",
+                                background: "var(--tb-surface-3)",
                                 padding: "2px 6px",
                                 borderRadius: "4px",
                                 fontSize: "11px",
@@ -507,7 +507,7 @@ export default function SupportCaseDetailPage() {
           <div>
             {/* Customer Information Card */}
             <div className="sc-meta-card">
-              <h3 style={{ fontSize: "14px", fontWeight: 700, margin: "0 0 12px 0", color: "#1d1730" }}>
+              <h3 style={{ fontSize: "14px", fontWeight: 700, margin: "0 0 12px 0", color: 'var(--text-primary)' }}>
                 Customer Information
               </h3>
               <div className="sc-meta-row">
@@ -532,7 +532,7 @@ export default function SupportCaseDetailPage() {
 
             {/* Related Context Card */}
             <div className="sc-meta-card">
-              <h3 style={{ fontSize: "14px", fontWeight: 700, margin: "0 0 12px 0", color: "#1d1730" }}>
+              <h3 style={{ fontSize: "14px", fontWeight: 700, margin: "0 0 12px 0", color: 'var(--text-primary)' }}>
                 Context References
               </h3>
               <div className="sc-meta-row">
@@ -545,7 +545,7 @@ export default function SupportCaseDetailPage() {
                       style={{
                         background: "none",
                         border: "none",
-                        color: "#2563eb",
+                        color: "var(--tb-info)",
                         fontWeight: 700,
                         cursor: "pointer",
                         padding: 0,
@@ -572,9 +572,9 @@ export default function SupportCaseDetailPage() {
                     marginTop: "8px",
                     marginBottom: "12px",
                     width: "100%",
-                    background: "linear-gradient(135deg, #e8439c 0%, #a855f7 100%)",
+                    background: "var(--tb-gradient)",
                     border: "none",
-                    color: "#fff",
+                    color: "var(--text-on-dark)",
                     padding: "7px 12px",
                     borderRadius: "6px",
                     fontSize: "12px",
@@ -600,7 +600,7 @@ export default function SupportCaseDetailPage() {
                       rel="noopener noreferrer"
                       title="Open ticket details in a new tab"
                       style={{
-                        color: "#2563eb",
+                        color: "var(--tb-info)",
                         textDecoration: "underline",
                         display: "inline-flex",
                         alignItems: "center",
@@ -620,7 +620,7 @@ export default function SupportCaseDetailPage() {
                 <span className="sc-meta-label">Payment Reference</span>
                 <span className="sc-meta-val">
                   {detail.paymentReference ? (
-                    <code style={{ color: "#4338ca", fontWeight: 600 }}>{detail.paymentReference}</code>
+                    <code style={{ color: "var(--tb-info)", fontWeight: 600 }}>{detail.paymentReference}</code>
                   ) : (
                     <span style={{ color: "var(--sc-text-muted)" }}>None</span>
                   )}
@@ -630,12 +630,12 @@ export default function SupportCaseDetailPage() {
 
             {/* Assignment & Timestamps Card */}
             <div className="sc-meta-card">
-              <h3 style={{ fontSize: "14px", fontWeight: 700, margin: "0 0 12px 0", color: "#1d1730" }}>
+              <h3 style={{ fontSize: "14px", fontWeight: 700, margin: "0 0 12px 0", color: 'var(--text-primary)' }}>
                 Assignment & Timestamps
               </h3>
               <div className="sc-meta-row">
                 <span className="sc-meta-label">Assigned Staff</span>
-                <span className="sc-meta-val" style={{ color: detail.assignedStaffName ? "#1d4ed8" : "#4b5563", fontWeight: 600 }}>
+                <span className="sc-meta-val" style={{ color: detail.assignedStaffName ? "var(--tb-info)" : "var(--text-secondary)", fontWeight: 600 }}>
                   {detail.assignedStaffName || "Unassigned"}
                 </span>
               </div>
@@ -666,7 +666,7 @@ export default function SupportCaseDetailPage() {
                 <button
                   type="button"
                   onClick={() => setShowAssignModal(false)}
-                  style={{ background: "none", border: "none", color: "#7e7694", cursor: "pointer", fontSize: "18px" }}
+                  style={{ background: "none", border: "none", color: 'var(--text-muted)', cursor: "pointer", fontSize: "18px" }}
                 >
                   Close
                 </button>
@@ -743,7 +743,7 @@ export default function SupportCaseDetailPage() {
                 <button
                   type="button"
                   onClick={() => setShowResolveModal(false)}
-                  style={{ background: "none", border: "none", color: "#7e7694", cursor: "pointer", fontSize: "18px" }}
+                  style={{ background: "none", border: "none", color: 'var(--text-muted)', cursor: "pointer", fontSize: "18px" }}
                 >
                   Close
                 </button>
@@ -751,7 +751,7 @@ export default function SupportCaseDetailPage() {
 
               <form onSubmit={handleResolveCase}>
                 <div className="sc-modal-body">
-                  <div style={{ background: "rgba(245, 158, 11, 0.1)", border: "1px solid rgba(245, 158, 11, 0.3)", padding: "12px", borderRadius: "8px", fontSize: "12px", color: "#e8b82e" }}>
+                  <div style={{ background: "rgba(245, 158, 11, 0.1)", border: "1px solid rgba(245, 158, 11, 0.3)", padding: "12px", borderRadius: "8px", fontSize: "12px", color: "var(--tb-warning)" }}>
                     <strong>Notice:</strong> Closing this case strictly requires a detailed resolution to be recorded. Closed cases cannot be reopened or reassigned.
                   </div>
 
@@ -810,14 +810,14 @@ export default function SupportCaseDetailPage() {
               <div className="sc-modal-header">
                 <div>
                   <h3 style={{ margin: 0 }}>Customer Supporting Evidence</h3>
-                  <div style={{ fontSize: "12px", color: "#64748b", marginTop: "3px" }}>
+                  <div style={{ fontSize: "12px", color: 'var(--text-muted)', marginTop: "3px" }}>
                     File: <strong>{evidenceFileName}</strong> • Submitted by {detail.customerName}
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowEvidenceModal(false)}
-                  style={{ background: "none", border: "none", color: "#7e7694", cursor: "pointer", fontSize: "18px" }}
+                  style={{ background: "none", border: "none", color: 'var(--text-muted)', cursor: "pointer", fontSize: "18px" }}
                 >
                   Close
                 </button>
@@ -832,8 +832,8 @@ export default function SupportCaseDetailPage() {
                     alignItems: "center",
                     flexWrap: "wrap",
                     gap: "8px",
-                    background: "#f8fafc",
-                    border: "1px solid #e2e8f0",
+                    background: "var(--tb-surface-2)",
+                    border: "1px solid var(--tb-border)",
                     borderRadius: "6px",
                     padding: "8px 12px",
                     marginBottom: "12px",
@@ -873,7 +873,7 @@ export default function SupportCaseDetailPage() {
                     >
                       -
                     </button>
-                    <span style={{ fontSize: "12px", color: "#475569", fontWeight: 600, minWidth: "45px", textAlign: "center" }}>
+                    <span style={{ fontSize: "12px", color: 'var(--text-secondary)', fontWeight: 600, minWidth: "45px", textAlign: "center" }}>
                       {evidenceFitMode === "width" ? "100%" : `${evidenceZoom}%`}
                     </span>
                     <button
@@ -890,7 +890,7 @@ export default function SupportCaseDetailPage() {
                   </div>
 
                   <div style={{ display: "flex", gap: "8px" }}>
-                    <span style={{ fontSize: "11px", fontWeight: 700, background: "#dcfce7", color: "#166534", padding: "4px 8px", borderRadius: "4px", alignSelf: "center" }}>
+                    <span style={{ fontSize: "11px", fontWeight: 700, background: "var(--tb-success-soft)", color: "var(--tb-success)", padding: "4px 8px", borderRadius: "4px", alignSelf: "center" }}>
                       Verified Attachment
                     </span>
                     <button
@@ -907,14 +907,14 @@ export default function SupportCaseDetailPage() {
                 {/* Evidence Image Direct Scrollable Viewer */}
                 <div
                   style={{
-                    background: "#f1f5f9",
+                    background: "var(--tb-surface-2)",
                     borderRadius: "8px",
                     padding: "16px",
                     textAlign: "center",
                     maxHeight: "68vh",
                     overflowY: "auto",
                     overflowX: "auto",
-                    border: "1px solid #cbd5e1",
+                    border: "1px solid var(--tb-border-strong)",
                   }}
                 >
                   <img
@@ -957,20 +957,20 @@ export default function SupportCaseDetailPage() {
                 <button
                   type="button"
                   onClick={() => setShowOrderModal(false)}
-                  style={{ background: "none", border: "none", color: "#7e7694", cursor: "pointer", fontSize: "18px" }}
+                  style={{ background: "none", border: "none", color: 'var(--text-muted)', cursor: "pointer", fontSize: "18px" }}
                 >
                   Close
                 </button>
               </div>
               <div className="sc-modal-body">
                 {loadingOrderModal ? (
-                  <div style={{ padding: "30px", textAlign: "center", color: "#64748b" }}><span className="app-loading-spinner" role="status" aria-label="Loading" /></div>
+                  <div style={{ padding: "30px", textAlign: "center", color: 'var(--text-muted)' }}><span className="app-loading-spinner" role="status" aria-label="Loading" /></div>
                 ) : orderModalData ? (
                   <div>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "16px", paddingBottom: "12px", borderBottom: "1px solid #e2e8f0" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "16px", paddingBottom: "12px", borderBottom: "1px solid var(--tb-border)" }}>
                       <div>
-                        <h4 style={{ margin: "0 0 4px 0", fontSize: "16px", color: "#0f172a" }}>{orderModalData.eventName || "Concert Order"}</h4>
-                        <div style={{ fontSize: "12px", color: "#64748b" }}>Order Date: {formatDate(orderModalData.orderDate)}</div>
+                        <h4 style={{ margin: "0 0 4px 0", fontSize: "16px", color: 'var(--text-primary)' }}>{orderModalData.eventName || "Concert Order"}</h4>
+                        <div style={{ fontSize: "12px", color: 'var(--text-muted)' }}>Order Date: {formatDate(orderModalData.orderDate)}</div>
                       </div>
                       <span
                         style={{
@@ -978,15 +978,15 @@ export default function SupportCaseDetailPage() {
                           borderRadius: "12px",
                           fontSize: "12px",
                           fontWeight: 700,
-                          background: orderModalData.status === "Paid" ? "#dcfce7" : "#fef3c7",
-                          color: orderModalData.status === "Paid" ? "#15803d" : "#b45309",
+                          background: orderModalData.status === "Paid" ? "var(--tb-success-soft)" : "var(--tb-warning-soft)",
+                          color: orderModalData.status === "Paid" ? "var(--tb-success)" : "var(--tb-warning)",
                         }}
                       >
                         {orderModalData.status}
                       </span>
                     </div>
 
-                    <div style={{ background: "#f8fafc", padding: "12px 14px", borderRadius: "6px", marginBottom: "16px", fontSize: "13px" }}>
+                    <div style={{ background: "var(--tb-surface-2)", padding: "12px 14px", borderRadius: "6px", marginBottom: "16px", fontSize: "13px" }}>
                       <div><strong>Customer:</strong> {orderModalData.fullName || detail.customerName || "—"}</div>
                       <div style={{ marginTop: "4px" }}><strong>Email:</strong> {orderModalData.email || detail.customerEmail || "—"}</div>
                       {(orderModalData.phone || detail.customerPhone) && (
@@ -995,10 +995,10 @@ export default function SupportCaseDetailPage() {
                       <div style={{ marginTop: "4px" }}><strong>Payment Method:</strong> {orderModalData.paymentMethod || "VNPay"}</div>
                     </div>
 
-                    <h5 style={{ margin: "0 0 8px 0", fontSize: "13px", color: "#334155" }}>
+                    <h5 style={{ margin: "0 0 8px 0", fontSize: "13px", color: 'var(--text-secondary)' }}>
                       Tickets ({orderModalData.orderDetails?.length || 0})
                     </h5>
-                    <div style={{ border: "1px solid #e2e8f0", borderRadius: "6px", overflow: "hidden", marginBottom: "16px" }}>
+                    <div style={{ border: "1px solid var(--tb-border)", borderRadius: "6px", overflow: "hidden", marginBottom: "16px" }}>
                       {orderModalData.orderDetails?.map((item, idx) => (
                         <div
                           key={idx}
@@ -1006,13 +1006,13 @@ export default function SupportCaseDetailPage() {
                             display: "flex",
                             justifyContent: "space-between",
                             padding: "10px 14px",
-                            borderBottom: idx < orderModalData.orderDetails.length - 1 ? "1px solid #f1f5f9" : "none",
+                            borderBottom: idx < orderModalData.orderDetails.length - 1 ? "1px solid var(--tb-border)" : "none",
                             fontSize: "13px",
                           }}
                         >
                           <div>
                             <strong>{item.ticketTypeName || "Ticket"}</strong>
-                            <div style={{ fontSize: "11px", color: "#64748b" }}>Quantity: {item.quantity}</div>
+                            <div style={{ fontSize: "11px", color: 'var(--text-muted)' }}>Quantity: {item.quantity}</div>
                           </div>
                           <div style={{ fontWeight: 600 }}>
                             {new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(item.unitPrice * item.quantity)}
@@ -1021,15 +1021,15 @@ export default function SupportCaseDetailPage() {
                       ))}
                     </div>
 
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: "8px", borderTop: "2px solid #e2e8f0", fontSize: "15px", fontWeight: 700 }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: "8px", borderTop: "2px solid var(--tb-border)", fontSize: "15px", fontWeight: 700 }}>
                       <span>Total Amount:</span>
-                      <span style={{ color: "#16a34a" }}>
+                      <span style={{ color: "var(--tb-success)" }}>
                         {new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(orderModalData.finalAmount || orderModalData.totalAmount || 0)}
                       </span>
                     </div>
                   </div>
                 ) : (
-                  <div style={{ color: "#ef4444" }}>Could not load order details.</div>
+                  <div style={{ color: "var(--tb-danger)" }}>Could not load order details.</div>
                 )}
               </div>
               <div className="sc-modal-footer">

@@ -2,7 +2,7 @@
 .ticket-detail-page {
   min-height: 68vh;
   padding: 38px 24px 72px;
-  color: #2a2438;
+  color: var(--text-primary);
   background: #faf5ff;
 }
 
@@ -18,7 +18,7 @@
   align-items: center;
   gap: 8px;
   width: fit-content;
-  color: #5a5470;
+  color: var(--text-secondary);
   text-decoration: none;
 }
 
@@ -71,7 +71,7 @@
 
 .ticket-event-info h1 {
   margin: 0;
-  color: #1e1b2e;
+  color: var(--text-primary);
   font-size: clamp(25px, 3vw, 34px);
   line-height: 1.2;
   overflow-wrap: anywhere;
@@ -104,20 +104,20 @@
 }
 
 .ticket-event-fact > div > span {
-  color: #524b68;
+  color: var(--text-secondary);
   font-size: 12px;
 }
 
 .ticket-event-fact strong,
 .ticket-event-fact small {
   overflow-wrap: anywhere;
-  color: #4a4458;
+  color: var(--text-secondary);
   font-size: 13px;
   font-weight: 500;
 }
 
 .ticket-event-fact small {
-  color: #6b6480;
+  color: var(--text-secondary);
 }
 
 .ticket-detail-card {
@@ -135,7 +135,7 @@
 
 .ticket-detail-header h2 {
   margin: 0;
-  color: #1e1b2e;
+  color: var(--text-primary);
   font-size: 20px;
 }
 
@@ -166,7 +166,7 @@
 }
 
 .ticket-status.other {
-  color: #374151;
+  color: var(--text-secondary);
   background: #f3f4f6;
   border: 1px solid #d1d5db;
   font-weight: 700;
@@ -187,13 +187,13 @@
 }
 
 .ticket-detail-field span {
-  color: #524b68;
+  color: var(--text-secondary);
   font-size: 12px;
 }
 
 .ticket-detail-field strong {
   overflow-wrap: anywhere;
-  color: #4a4458;
+  color: var(--text-secondary);
   font-size: 14px;
   font-weight: 600;
 }
@@ -209,7 +209,7 @@
 
 .ticket-detail-footer p {
   margin: 0;
-  color: #6b6480;
+  color: var(--text-secondary);
   font-size: 13px;
 }
 
@@ -243,12 +243,12 @@
   padding: 48px 20px;
   border: 1px dashed #ddd4e9;
   border-radius: 14px;
-  color: #6b6480;
+  color: var(--text-secondary);
   text-align: center;
 }
 
 .ticket-detail-state strong {
-  color: #2a2438;
+  color: var(--text-primary);
   font-size: 18px;
 }
 
@@ -280,7 +280,7 @@
   padding: 30px 24px;
   border: 1px solid #ddd4e9;
   border-radius: 18px;
-  color: #2a2438;
+  color: var(--text-primary);
   background: #f5f0fa;
   text-align: center;
 }
@@ -293,7 +293,7 @@
   height: 36px;
   border: 0;
   border-radius: 50%;
-  color: #5a5470;
+  color: var(--text-secondary);
   background: #f1ecfa;
   font-size: 24px;
   cursor: pointer;
@@ -301,13 +301,13 @@
 
 .ticket-qr-dialog h2 {
   margin: 0;
-  color: #1e1b2e;
+  color: var(--text-primary);
   font-size: 22px;
 }
 
 .ticket-qr-event {
   margin: 8px 0 18px;
-  color: #6b6480;
+  color: var(--text-secondary);
 }
 
 .ticket-qr-image {
@@ -327,7 +327,7 @@
   margin: 0 auto;
   place-items: center;
   border-radius: 12px;
-  color: #736c80;
+  color: var(--text-muted);
   background: #faf5ff;
 }
 
@@ -339,7 +339,7 @@
 
 .ticket-qr-instruction {
   margin-bottom: 0;
-  color: #6b6480;
+  color: var(--text-secondary);
   font-size: 13px;
 }
 
@@ -412,7 +412,7 @@
 
 .ticket-purchase-panel h3 {
   margin: 0 0 16px;
-  color: #4a4458;
+  color: var(--text-secondary);
   font-size: 14px;
 }
 
@@ -443,14 +443,14 @@
 
 .ticket-history-header h2 {
   margin: 0;
-  color: #1e1b2e;
+  color: var(--text-primary);
   font-size: 20px;
 }
 
 .ticket-history-state {
   margin: 0;
   padding: 22px 0 4px;
-  color: #6b6480;
+  color: var(--text-secondary);
   font-size: 14px;
 }
 
@@ -511,20 +511,20 @@
 }
 
 .ticket-history-main strong {
-  color: #2a2438;
+  color: var(--text-primary);
   font-size: 14px;
 }
 
 .ticket-history-main time {
   flex: 0 0 auto;
-  color: #6b6480;
+  color: var(--text-secondary);
   font-size: 12px;
 }
 
 .ticket-history-status,
 .ticket-history-meta {
   margin: 7px 0 0;
-  color: #6b6480;
+  color: var(--text-secondary);
   font-size: 12px;
 }
 
@@ -539,7 +539,6 @@
     gap: 5px;
   }
 }
-
 
 /* ==========================================================================
    Refund / Return Modal & Action Buttons
@@ -606,16 +605,16 @@
   border: 1px solid #e2e8f0;
   font-size: 12.5px;
   font-weight: 600;
-  color: #64748b;
+  color: var(--text-muted);
   cursor: pointer;
   padding: 5px 12px;
   border-radius: 8px;
-  transition: all 0.2s;
+  transition: all var(--state-transition);
 }
 
 .ticket-modal-close-btn:hover {
-  background: #f1f5f9;
-  color: #0f172a;
+  background: var(--state-hover-bg);
+  color: var(--text-primary);
 }
 
 .ticket-doc-badge {
@@ -624,7 +623,7 @@
   justify-content: center;
   padding: 6px 10px;
   background: #f1f5f9;
-  color: #475569;
+  color: var(--text-secondary);
   border: 1px solid #cbd5e1;
   border-radius: 6px;
   font-size: 11px;
@@ -668,14 +667,14 @@
   margin: 0;
   font-size: 18px;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--text-primary);
   line-height: 1.3;
 }
 
 .ticket-modal-subtitle {
   margin: 3px 0 0;
   font-size: 13px;
-  color: #64748b;
+  color: var(--text-muted);
 }
 
 .ticket-modal-info-box {
@@ -691,7 +690,7 @@
   justify-content: space-between;
   margin-bottom: 8px;
   font-size: 13.5px;
-  color: #475569;
+  color: var(--text-secondary);
 }
 
 .ticket-modal-info-row:last-child {
@@ -699,7 +698,7 @@
 }
 
 .ticket-modal-info-row strong {
-  color: #0f172a;
+  color: var(--text-primary);
 }
 
 .ticket-modal-policy-badge {
@@ -723,13 +722,13 @@
   margin: 0 0 8px;
   font-size: 13.5px;
   font-weight: 600;
-  color: #334155;
+  color: var(--text-secondary);
 }
 
 .ticket-modal-char-count {
   font-size: 12px;
   font-weight: normal;
-  color: #94a3b8;
+  color: var(--text-muted);
 }
 
 .ticket-modal-textarea {
@@ -739,17 +738,11 @@
   border: 1px solid #cbd5e1;
   font-size: 14px;
   font-family: inherit;
-  color: #1e293b;
+  color: var(--text-primary);
   resize: vertical;
   background: #ffffff;
-  transition: all 0.2s;
+  transition: all var(--state-transition);
   box-sizing: border-box;
-}
-
-.ticket-modal-textarea:focus {
-  outline: none;
-  border-color: #e11d48;
-  box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.12);
 }
 
 .ticket-modal-actions {
@@ -790,13 +783,13 @@
   display: block;
   font-size: 13.5px;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--text-primary);
 }
 
 .ticket-bank-box-title p {
   margin: 1px 0 0;
   font-size: 11px;
-  color: #64748b;
+  color: var(--text-muted);
 }
 
 .ticket-bank-grid {
@@ -818,7 +811,7 @@
 .ticket-bank-field label {
   font-size: 11.5px;
   font-weight: 600;
-  color: #475569;
+  color: var(--text-secondary);
 }
 
 .ticket-form-input {
@@ -828,15 +821,9 @@
   border: 1px solid #cbd5e1;
   background: #ffffff;
   font-size: 13px;
-  color: #0f172a;
-  outline: none;
-  transition: all 0.2s;
+  color: var(--text-primary);
+  transition: all var(--state-transition);
   box-sizing: border-box;
-}
-
-.ticket-form-input:focus {
-  border-color: #f43f5e;
-  box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.12);
 }
 
 /* Evidence Upload Box */
@@ -852,7 +839,7 @@
   font-weight: 600;
   cursor: pointer;
   padding: 0;
-  transition: all 0.2s;
+  transition: all var(--state-transition);
 }
 
 .ticket-toggle-link-btn:hover {
@@ -866,7 +853,7 @@
   background: #f8fafc;
   padding: 10px 14px;
   text-align: center;
-  transition: all 0.2s;
+  transition: all var(--state-transition);
   cursor: pointer;
 }
 
@@ -882,7 +869,7 @@
   justify-content: center;
   cursor: pointer;
   gap: 3px;
-  color: #334155;
+  color: var(--text-secondary);
   font-size: 12.5px;
   font-weight: 500;
 }
@@ -893,7 +880,7 @@
 
 .ticket-upload-btn-label small {
   font-size: 11px;
-  color: #94a3b8;
+  color: var(--text-muted);
 }
 
 .ticket-upload-preview-wrap {
@@ -929,7 +916,7 @@
 .ticket-upload-file-name {
   font-size: 12.5px;
   font-weight: 600;
-  color: #0f172a;
+  color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -937,7 +924,7 @@
 
 .ticket-upload-file-size {
   font-size: 11px;
-  color: #64748b;
+  color: var(--text-muted);
 }
 
 .ticket-upload-remove-btn {
@@ -949,7 +936,7 @@
   font-size: 11.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all var(--state-transition);
 }
 
 .ticket-upload-remove-btn:hover {
@@ -960,7 +947,7 @@
   display: block;
   margin-top: 4px;
   font-size: 11px;
-  color: #64748b;
+  color: var(--text-muted);
   line-height: 1.4;
 }
 
@@ -969,16 +956,16 @@
   border-radius: 10px;
   border: 1px solid #cbd5e1;
   background: #ffffff;
-  color: #475569;
+  color: var(--text-secondary);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all var(--state-transition);
 }
 
 .ticket-modal-cancel-btn:hover:not(:disabled) {
-  background: #f1f5f9;
-  color: #0f172a;
+  background: var(--state-hover-bg);
+  color: var(--text-primary);
 }
 
 .ticket-modal-submit-btn {
@@ -994,7 +981,7 @@
   font-weight: 600;
   cursor: pointer;
   box-shadow: 0 4px 14px rgba(225, 29, 72, 0.32);
-  transition: all 0.2s;
+  transition: all var(--state-transition);
 }
 
 .ticket-modal-submit-btn:hover:not(:disabled) {
@@ -1004,12 +991,12 @@
 
 .ticket-modal-submit-btn:disabled {
   background: #e2e8f0 !important;
-  color: #94a3b8 !important;
+  color: var(--text-muted) !important;
   cursor: not-allowed !important;
   box-shadow: none !important;
   border: 1px solid #cbd5e1 !important;
   transform: none !important;
-  opacity: 0.9;
+  opacity: var(--disabled-opacity);
 }
 
 /* Need Help Support Button in Ticket Details */
@@ -1025,11 +1012,11 @@
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
-  transition: all 0.2s;
+  transition: all var(--state-transition);
 }
 
 .ticket-help-link:hover {
-  background: #f3e8ff;
+  background: var(--state-hover-bg);
   color: #6b21a8;
   border-color: #c084fc;
 }
@@ -1046,7 +1033,7 @@
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all var(--state-transition);
 }
 
 .ticket-refund-btn:hover {

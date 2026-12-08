@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import incidentApi from "../../api/incidentApi";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/authContextValue";
 import { useToast } from "../../components/ToastProvider";
 import StaffShell from "./StaffShell";
 import AdminShell from "../admin/AdminShell";
@@ -261,7 +261,7 @@ export default function IncidentListPage() {
             <option value="Other">Other</option>
           </select>
 
-          <label style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "13px", cursor: "pointer", color: "#4a4458" }}>
+          <label style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "13px", cursor: "pointer", color: 'var(--text-secondary)' }}>
             <input
               type="checkbox"
               checked={onlyEscalated}
@@ -315,39 +315,39 @@ export default function IncidentListPage() {
                 {filteredIncidents.map((inc) => (
                   <tr key={inc.id}>
                     <td>
-                      <strong style={{ color: "#7a7392", fontFamily: "ui-monospace, monospace" }}>
+                      <strong style={{ color: 'var(--text-muted)', fontFamily: "ui-monospace, monospace" }}>
                         #{inc.id}
                       </strong>
                     </td>
                     <td>
-                      <div style={{ fontWeight: 700, color: "#1d1730", marginBottom: "4px" }}>
+                      <div style={{ fontWeight: 700, color: 'var(--text-primary)', marginBottom: "4px" }}>
                         {inc.title}
                       </div>
                       <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
                         <span className="inc-cat-badge">{inc.category}</span>
                         {inc.evidenceCount > 0 && (
-                          <span style={{ fontSize: "11px", color: "#7e7694", display: "inline-flex", alignItems: "center" }}>
+                          <span style={{ fontSize: "11px", color: 'var(--text-muted)', display: "inline-flex", alignItems: "center" }}>
                             {inc.evidenceCount} {inc.evidenceCount === 1 ? "file" : "files"}
                           </span>
                         )}
                       </div>
                     </td>
                     <td>
-                      <div style={{ color: "#1d1730", fontWeight: 700 }}>
+                      <div style={{ color: 'var(--text-primary)', fontWeight: 700 }}>
                         {inc.eventName || `Event #${inc.eventId}`}
                       </div>
-                      <div style={{ fontSize: "12px", color: "#524b68", marginTop: "2px", fontWeight: 500 }}>
+                      <div style={{ fontSize: "12px", color: 'var(--text-secondary)', marginTop: "2px", fontWeight: 500 }}>
                         {inc.location}
                       </div>
                     </td>
                     <td>{getSeverityBadge(inc.severity)}</td>
                     <td>{getStatusBadge(inc.status, inc.isEscalated)}</td>
                     <td>
-                      <div style={{ color: "#1e1b2e", fontWeight: 600 }}>{inc.reporterName}</div>
+                      <div style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{inc.reporterName}</div>
                       <div style={{ fontSize: "11px", color: "var(--inc-text-muted)" }}>ID: {inc.reporterId}</div>
                     </td>
                     <td>
-                      <div style={{ fontSize: "12px", color: "#5f587a" }}>
+                      <div style={{ fontSize: "12px", color: 'var(--text-secondary)' }}>
                         {new Date(inc.createdAt).toLocaleString("en-US", {
                           hour: "2-digit",
                           minute: "2-digit",
@@ -412,18 +412,18 @@ export default function IncidentListPage() {
                 <div className="inc-modal-body">
                   <div
                     style={{
-                      background: "#fef2f2",
-                      border: "1px solid #fecaca",
+                      background: "var(--tb-danger-soft)",
+                      border: "1px solid var(--tb-danger-soft)",
                       borderRadius: "6px",
                       padding: "12px 14px",
                       marginBottom: "16px",
-                      color: "#991b1b",
+                      color: "var(--tb-danger)",
                       fontSize: "13px",
                       lineHeight: "1.5",
                       fontWeight: 500,
                     }}
                   >
-                    <strong style={{ color: "#7f1d1d" }}>Notice:</strong> Incident <strong style={{ color: "#7f1d1d" }}>#{escalateTarget.id} - "{escalateTarget.title}"</strong> will be forwarded to administrator command for review.
+                    <strong style={{ color: "var(--tb-danger)" }}>Notice:</strong> Incident <strong style={{ color: "var(--tb-danger)" }}>#{escalateTarget.id} - "{escalateTarget.title}"</strong> will be forwarded to administrator command for review.
                   </div>
 
                   <div className="inc-form-group">

@@ -1,7 +1,7 @@
 .order-details-page {
   min-height: 70vh;
   padding: 36px 24px 80px;
-  color: #545261;
+  color: var(--text-secondary);
   background: #faf5ff;
 }
 
@@ -13,7 +13,7 @@
 .order-details-back {
   display: inline-block;
   margin-bottom: 22px;
-  color: #5c5473;
+  color: var(--text-secondary);
   text-decoration: none;
 }
 
@@ -58,7 +58,7 @@
 
 .order-details-event h1 {
   margin: 0 0 16px;
-  color: #1e1b2e;
+  color: var(--text-primary);
   font-size: clamp(22px, 3.2vw, 32px);
   line-height: 1.4 !important;
   word-break: break-word;
@@ -105,7 +105,7 @@
 
 .order-details-section-heading h2 {
   margin: 0;
-  color: #3c3552;
+  color: var(--text-secondary);
   font-size: 22px;
 }
 
@@ -125,12 +125,12 @@
 .order-details-meta span,
 .order-details-seats > span,
 .order-details-unit-price {
-  color: #6e6788;
+  color: var(--text-muted);
   font-size: 13px;
 }
 
 .order-details-meta strong {
-  color: #524f5f;
+  color: var(--text-secondary);
   font-size: 14px;
 }
 
@@ -157,18 +157,18 @@
 
 .order-details-ticket-main h3 {
   margin: 0 0 6px;
-  color: #3c3552;
+  color: var(--text-secondary);
   font-size: 16px;
 }
 
 .order-details-ticket-main p {
   margin: 0;
-  color: #524b68;
+  color: var(--text-secondary);
   font-size: 14px;
 }
 
 .order-details-ticket-main > strong {
-  color: #3c3552;
+  color: var(--text-secondary);
   white-space: nowrap;
 }
 
@@ -190,7 +190,7 @@
   padding: 5px 9px;
   border: 1px solid #d9d4de;
   border-radius: 7px;
-  color: #51465f;
+  color: var(--text-secondary);
   font-size: 12px;
 }
 
@@ -209,11 +209,11 @@
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  color: #524b68;
+  color: var(--text-secondary);
 }
 
 .order-details-totals strong {
-  color: #524f5f;
+  color: var(--text-secondary);
 }
 
 .order-details-totals .order-details-discount {
@@ -223,12 +223,12 @@
 .order-details-totals .order-details-grand-total {
   padding-top: 14px;
   border-top: 1px solid #d9d4de;
-  color: #3c3552;
+  color: var(--text-secondary);
   font-size: 17px;
 }
 
 .order-details-grand-total strong {
-  color: #3c3552;
+  color: var(--text-secondary);
   font-size: 19px;
 }
 
@@ -259,19 +259,19 @@
   gap: 8px;
   padding: 12px 18px;
   border-radius: 9px;
-  color: #5f587a;
+  color: var(--text-secondary);
   background: #faf5ff;
   border: 1px solid #dcd3e8;
   font-weight: 600;
   font-size: 14px;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--state-transition);
   margin-right: 12px;
 }
 
 .order-details-support-btn:hover {
-  background: #faf5ff;
-  color: #3c3552;
+  background: var(--state-hover-bg);
+  color: var(--text-secondary);
   border-color: #6b6480;
 }
 
@@ -279,7 +279,7 @@
   padding: 44px 24px;
   border: 1px solid #e5ddf0;
   border-radius: 16px;
-  color: #6d6a72;
+  color: var(--text-secondary);
   background: #faf5ff;
   text-align: center;
 }
@@ -377,7 +377,7 @@
 .order-support-title {
   font-size: 15px;
   font-weight: 700;
-  color: #1d1730;
+  color: var(--text-primary);
   margin: 0;
 }
 
@@ -404,7 +404,7 @@
 
 .order-support-desc {
   font-size: 13px;
-  color: #4a4260;
+  color: var(--text-secondary);
   margin: 0 0 8px;
   font-weight: 500;
 }
@@ -415,13 +415,13 @@
   background: rgba(16, 185, 129, 0.12);
   border-left: 3px solid #0e9e78;
   border-radius: 6px;
-  color: #4a4458;
+  color: var(--text-secondary);
   font-size: 13px;
 }
 
 .order-support-meta {
   font-size: 12px;
-  color: #6b6480;
+  color: var(--text-secondary);
   margin-top: 6px;
 }
 

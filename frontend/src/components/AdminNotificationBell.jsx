@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/authContextValue";
 import notificationApi from "../api/notificationApi";
 import "./AdminNotificationBell.css";
 
@@ -216,7 +216,7 @@ export default function AdminNotificationBell() {
       </button>
 
       {open && (
-        <div className="admin-notif-dropdown">
+        <div className="dropdown__menu dropdown--right admin-notif-dropdown">
           <div className="admin-notif-header">
             <span>
               <strong>Notifications</strong> {unreadCount > 0 && `(${unreadCount} unread)`}
@@ -235,7 +235,7 @@ export default function AdminNotificationBell() {
               notifications.slice(0, 8).map((notif) => (
                 <div
                   key={notif.notificationId}
-                  className={`admin-notif-item ${!notif.isRead ? "unread" : ""}`}
+                  className={`dropdown__item admin-notif-item ${!notif.isRead ? "unread" : ""}`}
                   onClick={() => handleNotificationClick(notif)}
                 >
                   <div className={`admin-notif-dot ${notif.isRead ? "read" : ""}`} />

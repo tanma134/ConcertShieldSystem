@@ -1,7 +1,7 @@
 import { useLocation } from "react-router-dom";
 import PanelShell, { Icon } from "../../components/PanelShell";
 import useAdminPending from "../../hooks/useAdminPending";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/authContextValue";
 import "./TicketDisputeListPage.css";
 
 

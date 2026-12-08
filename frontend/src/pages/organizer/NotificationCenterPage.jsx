@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import notificationApi from "../api/notificationApi";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/authContextValue";
 import "./NotificationCenterPage.css";
 
 const normalizeNotification = (n) => ({

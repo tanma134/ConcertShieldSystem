@@ -180,11 +180,11 @@ export default function GovernancePanel({ event, admin = false, onUpdated, onCom
   return (
     <section className="governance-panel ow-panel">
       {(event.salesFrozen || event.status === 'Postponed') && (
-        <div style={{ padding: '12px 16px', background: '#fef2f2', border: '1px solid #f87171', borderRadius: '8px', marginBottom: '16px' }}>
-          <strong style={{ color: '#b91c1c', display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div style={{ padding: '12px 16px', background: 'var(--tb-danger-soft)', border: '1px solid var(--tb-danger)', borderRadius: '8px', marginBottom: '16px' }}>
+          <strong style={{ color: 'var(--tb-danger)', display: 'flex', alignItems: 'center', gap: '8px' }}>
             Ticket Sales Frozen
           </strong>
-          <p style={{ margin: '4px 0 0 0', fontSize: '13px', color: '#7f1d1d' }}>
+          <p style={{ margin: '4px 0 0 0', fontSize: '13px', color: 'var(--tb-danger)' }}>
             Ticket sales are currently frozen for this concert to guarantee inventory consistency while schedule changes or refunds are being processed.
           </p>
         </div>
@@ -192,7 +192,7 @@ export default function GovernancePanel({ event, admin = false, onUpdated, onCom
 
       <h2>Compliance Documents & Governance</h2>
       {error && <div className="ow-error" role="alert">{error}</div>}
-      {notice && <p role="status" style={{ color: '#047857', fontWeight: 500 }}>{notice}</p>}
+      {notice && <p role="status" style={{ color: 'var(--tb-success)', fontWeight: 500 }}>{notice}</p>}
       <button className="tb-btn tb-btn-outline" disabled={busy || loading} onClick={load}>Refresh</button>
 
       {loading ? <p><span className="app-loading-spinner" role="status" aria-label="Loading" /></p> : record && (
@@ -289,7 +289,7 @@ export default function GovernancePanel({ event, admin = false, onUpdated, onCom
       )}
 
       <h2 id="event-change-governance" style={{ marginTop: '28px' }}>Event Change Governance</h2>
-      <p style={{ margin: "4px 0 10px 0", color: "#6b7280", fontSize: "13px" }}>
+      <p style={{ margin: "4px 0 10px 0", color: 'var(--text-muted)', fontSize: "13px" }}>
         Formal workflow for event schedule modification after ticket sales have opened. Requires Force Majeure justification, impact preview, and Admin approval.
       </p>
       <p>Current schedule: {event.status === 'Postponed' ? 'To be announced (Postponed)' : `${date(event.startsAt)} – ${date(event.endsAt)}`} · Timezone: {event.timezone}</p>
@@ -327,15 +327,15 @@ export default function GovernancePanel({ event, admin = false, onUpdated, onCom
                   min={nowMin}
                   value={form.newStartsAt}
                   onChange={e => updateForm('newStartsAt', e.target.value)}
-                  style={isStartInPast || isStartBeforeSales ? { borderColor: '#ef4444', background: '#fef2f2' } : {}}
+                  style={isStartInPast || isStartBeforeSales ? { borderColor: 'var(--tb-danger)', background: 'var(--tb-danger-soft)' } : {}}
                 />
                 {isStartInPast && (
-                  <span style={{ color: '#ef4444', fontSize: '11px', marginTop: '2px', fontWeight: 500 }}>
+                  <span style={{ color: 'var(--tb-danger)', fontSize: '11px', marginTop: '2px', fontWeight: 500 }}>
                     Start time must be in the future (after now)
                   </span>
                 )}
                 {!isStartInPast && isStartBeforeSales && (
-                  <span style={{ color: '#ea580c', fontSize: '11px', marginTop: '2px', fontWeight: 500 }}>
+                  <span style={{ color: 'var(--tb-warning)', fontSize: '11px', marginTop: '2px', fontWeight: 500 }}>
                     Start time is earlier than ticket sales opening ({new Date(earliestSalesStart).toLocaleDateString()})
                   </span>
                 )}
@@ -349,10 +349,10 @@ export default function GovernancePanel({ event, admin = false, onUpdated, onCom
                   min={form.newStartsAt || nowMin}
                   value={form.newEndsAt}
                   onChange={e => updateForm('newEndsAt', e.target.value)}
-                  style={isEndBeforeStart ? { borderColor: '#ef4444', background: '#fef2f2' } : {}}
+                  style={isEndBeforeStart ? { borderColor: 'var(--tb-danger)', background: 'var(--tb-danger-soft)' } : {}}
                 />
                 {isEndBeforeStart && (
-                  <span style={{ color: '#ef4444', fontSize: '11px', marginTop: '2px', fontWeight: 500 }}>
+                  <span style={{ color: 'var(--tb-danger)', fontSize: '11px', marginTop: '2px', fontWeight: 500 }}>
                     End time must be after start time
                   </span>
                 )}
@@ -363,7 +363,7 @@ export default function GovernancePanel({ event, admin = false, onUpdated, onCom
           <label style={{ flex: 2 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span>Detailed justification / authority reference</span>
-              <span style={{ fontSize: '11px', color: form.reason.trim().length < 10 ? '#ef4444' : '#6b7280' }}>
+              <span style={{ fontSize: '11px', color: form.reason.trim().length < 10 ? 'var(--tb-danger)' : 'var(--text-secondary)' }}>
                 {form.reason.trim().length < 10
                   ? `Need at least ${10 - form.reason.trim().length} more characters`
                   : `${form.reason.length} / 1000`}
@@ -381,11 +381,11 @@ export default function GovernancePanel({ event, admin = false, onUpdated, onCom
           </label>
 
           <div style={{ width: '100%', marginTop: '6px', marginBottom: '8px' }}>
-            <span style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#374151', marginBottom: '4px' }}>
+            <span style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '4px' }}>
               Supporting Evidence / Legal Directive (Optional: PDF, PNG, JPG - max 15MB)
             </span>
             {!changeEvidenceFile ? (
-              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '9px 12px', border: '1px dashed #cbd5e1', borderRadius: '6px', cursor: 'pointer', background: '#f8fafc' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '9px 12px', border: '1px dashed var(--tb-border-strong)', borderRadius: '6px', cursor: 'pointer', background: 'var(--tb-surface-2)' }}>
                 <input
                   type="file"
                   accept=".pdf,image/png,image/jpeg,image/jpg"
@@ -401,12 +401,12 @@ export default function GovernancePanel({ event, admin = false, onUpdated, onCom
                     }
                   }}
                 />
-                <span style={{ fontSize: '13px', color: '#64748b' }}>Attach venue confirmation, ministerial permit, or authority notice</span>
+                <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>Attach venue confirmation, ministerial permit, or authority notice</span>
               </label>
             ) : (
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 12px', background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: '6px', width: '100%', boxSizing: 'border-box' }}>
-                <span style={{ fontSize: '13px', color: '#1e40af', fontWeight: 600 }}>{changeEvidenceFile.name} ({(changeEvidenceFile.size / (1024 * 1024)).toFixed(2)} MB)</span>
-                <button type="button" style={{ background: 'none', border: 'none', color: '#dc2626', cursor: 'pointer', fontSize: '12px', fontWeight: 600 }} onClick={() => setChangeEvidenceFile(null)}>Remove</button>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 12px', background: 'var(--tb-info-soft)', border: '1px solid var(--tb-info)', borderRadius: '6px', width: '100%', boxSizing: 'border-box' }}>
+                <span style={{ fontSize: '13px', color: 'var(--tb-info)', fontWeight: 600 }}>{changeEvidenceFile.name} ({(changeEvidenceFile.size / (1024 * 1024)).toFixed(2)} MB)</span>
+                <button type="button" style={{ background: 'none', border: 'none', color: 'var(--tb-danger)', cursor: 'pointer', fontSize: '12px', fontWeight: 600 }} onClick={() => setChangeEvidenceFile(null)}>Remove</button>
               </div>
             )}
           </div>
@@ -419,19 +419,19 @@ export default function GovernancePanel({ event, admin = false, onUpdated, onCom
           </button>
 
           {preview && (
-            <div style={{ width: '100%', marginTop: '12px', padding: '14px', background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '8px' }}>
-              <h4 style={{ margin: '0 0 8px 0', color: '#0f172a' }}>Impact Preview</h4>
+            <div style={{ width: '100%', marginTop: '12px', padding: '14px', background: 'var(--tb-surface-2)', border: '1px solid var(--tb-border-strong)', borderRadius: '8px' }}>
+              <h4 style={{ margin: '0 0 8px 0', color: 'var(--text-primary)' }}>Impact Preview</h4>
               <p style={{ margin: '4px 0' }}>Target Schedule: {preview.input.newStartsAt ? `${date(preview.input.newStartsAt)} – ${date(preview.input.newEndsAt)}` : 'Indefinite Postponement'}</p>
-              <p style={{ margin: '4px 0', fontWeight: 600, color: '#1e40af' }}>
+              <p style={{ margin: '4px 0', fontWeight: 600, color: 'var(--tb-info)' }}>
                 Estimated Impact: {preview.affected.summary.orders} orders · {preview.affected.summary.tickets} tickets · Total value: {money(preview.affected.summary.totalPaid)}
               </p>
-              <p style={{ fontSize: '12px', color: '#64748b', margin: '4px 0 10px 0' }}>
+              <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '4px 0 10px 0' }}>
                 {admin
                   ? 'Applying directly as Administrator: the current schedule changes immediately, ticket sales freeze, and affected customers are notified.'
                   : 'The current schedule stays live until Administrator approval. When approved, ticket sales will freeze immediately and affected customers will be notified.'}
               </p>
               {changeEvidenceFile && (
-                <p style={{ fontSize: '13px', color: '#0284c7', margin: '4px 0 8px 0', fontWeight: 500 }}>
+                <p style={{ fontSize: '13px', color: 'var(--tb-info)', margin: '4px 0 8px 0', fontWeight: 500 }}>
                   Attached Evidence: {changeEvidenceFile.name} (will be archived with the compliance dossier)
                 </p>
               )}
@@ -490,14 +490,14 @@ export default function GovernancePanel({ event, admin = false, onUpdated, onCom
         <article key={change.id} className="governance-change">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <strong>CR-{change.id} · {change.type} · <span className={`gov-status-${change.status.toLowerCase()}`}>{change.status}</span></strong>
-            <span style={{ fontSize: '12px', color: '#6b7280' }}>Submitted: {date(change.submittedAt)}</span>
+            <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Submitted: {date(change.submittedAt)}</span>
           </div>
-          <p style={{ margin: '6px 0', color: '#334155' }}>{change.reason}</p>
+          <p style={{ margin: '6px 0', color: 'var(--text-secondary)' }}>{change.reason}</p>
           <p style={{ fontSize: '13px', margin: '4px 0' }}>
             Schedule: {date(change.oldStartsAt)} → {change.newStartsAt ? date(change.newStartsAt) : 'Postponed'} · Synchronization: <strong>{change.processingStatus}</strong>
           </p>
           {change.reviewNotes && (
-            <p style={{ fontSize: '13px', color: '#475569', background: '#f1f5f9', padding: '6px 10px', borderRadius: '4px' }}>
+            <p style={{ fontSize: '13px', color: 'var(--text-secondary)', background: 'var(--tb-surface-2)', padding: '6px 10px', borderRadius: '4px' }}>
               Admin #{change.reviewedBy}: {change.reviewNotes}
             </p>
           )}
@@ -530,17 +530,17 @@ export default function GovernancePanel({ event, admin = false, onUpdated, onCom
       ))}
 
       {request && (
-        <section aria-label="Affected orders and tickets" style={{ marginTop: '24px', padding: '16px', background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '8px' }}>
+        <section aria-label="Affected orders and tickets" style={{ marginTop: '24px', padding: '16px', background: 'var(--tb-surface-2)', border: '1px solid var(--tb-border-strong)', borderRadius: '8px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <h3 style={{ margin: 0 }}>CR-{request.id} Audit · Concert #{id} · {event.title}</h3>
             <button className="tb-btn tb-btn-outline" onClick={() => setRequest(null)}>Close</button>
           </div>
-          <p style={{ fontSize: '13px', color: '#64748b', margin: '4px 0 10px 0' }}>
+          <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: '4px 0 10px 0' }}>
             {request.status === 'Pending' ? 'Estimated impact before approval' : 'Applied change records (Synchronized with Ticket API)'}
           </p>
 
           {affected && (
-            <p style={{ fontWeight: 600, color: '#1e40af', margin: '8px 0' }}>
+            <p style={{ fontWeight: 600, color: 'var(--tb-info)', margin: '8px 0' }}>
               Total: {affected.summary.orders} orders · {affected.summary.tickets} tickets · Paid: {money(affected.summary.totalPaid)} · Refunded: {money(affected.summary.refunded)} · Simulated (no money transferred): {money(affected.summary.simulatedRefunded || 0)}
             </p>
           )}

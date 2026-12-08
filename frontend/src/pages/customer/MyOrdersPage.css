@@ -1,7 +1,7 @@
 .my-orders-page {
   min-height: 70vh;
   padding: 48px 24px 80px;
-  color: #545261;
+  color: var(--text-secondary);
   background: #faf5ff;
 }
 
@@ -22,12 +22,12 @@
   margin: 7px 0 8px;
   font-size: clamp(30px, 4vw, 42px);
   line-height: 1.1;
-  color: #3c3552;
+  color: var(--text-secondary);
 }
 
 .my-orders-heading p:last-child {
   margin: 0;
-  color: #524b68;
+  color: var(--text-secondary);
 }
 
 .my-orders-eyebrow,
@@ -45,7 +45,7 @@
   padding: 10px 16px;
   border: 1px solid #d8d3dd;
   border-radius: 999px;
-  color: #514d5e;
+  color: var(--text-secondary);
   font-size: 14px;
 }
 
@@ -74,7 +74,7 @@
   padding: 14px 4px;
   border: 0;
   border-bottom: 2px solid transparent;
-  color: #524b68;
+  color: var(--text-secondary);
   background: transparent;
   font: inherit;
   cursor: pointer;
@@ -82,7 +82,7 @@
 
 .my-orders-tabs button.is-active {
   border-bottom-color: #d333e8;
-  color: #3c3552;
+  color: var(--text-secondary);
 }
 
 .my-orders-tabs button span {
@@ -92,7 +92,7 @@
   padding: 0 6px;
   place-items: center;
   border-radius: 999px;
-  color: #4d495a;
+  color: var(--text-secondary);
   background: #faf5ff;
   font-size: 12px;
 }
@@ -110,7 +110,7 @@
 .my-orders-date-filter label {
   display: grid;
   gap: 6px;
-  color: #6e6788;
+  color: var(--text-muted);
   font-size: 12px;
   font-weight: 600;
 }
@@ -121,7 +121,7 @@
   padding: 7px 10px;
   border: 1px solid #d8d3dd;
   border-radius: 8px;
-  color: #3c3552;
+  color: var(--text-secondary);
   background: #fff;
   font: inherit;
 }
@@ -203,7 +203,7 @@
 .my-order-poster-empty {
   display: grid;
   place-items: center;
-  color: #524b68;
+  color: var(--text-secondary);
   font-size: 12px;
 }
 
@@ -214,7 +214,7 @@
 .my-order-title-block h2 {
   overflow: hidden;
   margin: 7px 0 0;
-  color: #3c3552;
+  color: var(--text-secondary);
   font-size: 19px;
   text-overflow: ellipsis;
 }
@@ -260,13 +260,13 @@
 
 .my-order-info span,
 .my-order-amount span {
-  color: #6e6788;
+  color: var(--text-muted);
   font-size: 12px;
 }
 
 .my-order-info strong {
   overflow-wrap: anywhere;
-  color: #524f5f;
+  color: var(--text-secondary);
   font-size: 13px;
   font-weight: 600;
 }
@@ -282,12 +282,12 @@
 }
 
 .my-order-amount strong {
-  color: #3c3552;
+  color: var(--text-secondary);
   font-size: 17px;
 }
 
 .my-order-detail-note {
-  color: #6e6788;
+  color: var(--text-muted);
   font-size: 13px;
 }
 
@@ -295,14 +295,14 @@
   padding: 48px 24px;
   border: 1px solid #e5ddf0;
   border-radius: 16px;
-  color: #6d6a72;
+  color: var(--text-secondary);
   background: #faf5ff;
   text-align: center;
 }
 
 .my-orders-state h2 {
   margin: 0 0 8px;
-  color: #3c3552;
+  color: var(--text-secondary);
 }
 
 .my-orders-state p {
@@ -374,14 +374,14 @@
   font-size: 13px;
   font-weight: 700;
   text-decoration: none !important;
-  transition: all 0.2s ease;
+  transition: all var(--state-transition);
   box-shadow: 0 2px 6px rgba(168, 85, 247, 0.08);
 }
 
 .my-order-details-link:hover {
-  background: #7e22ce;
+  background: var(--tb-primary-dark, #7e22ce);
   color: #ffffff !important;
-  border-color: #7e22ce;
+  border-color: var(--tb-primary-dark, #7e22ce);
   box-shadow: 0 4px 12px rgba(126, 34, 206, 0.25);
   transform: translateY(-1px);
 }

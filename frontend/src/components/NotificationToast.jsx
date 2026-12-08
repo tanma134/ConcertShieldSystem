@@ -2,7 +2,7 @@ import { useEffect, useState, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { HubConnectionBuilder, LogLevel } from "@microsoft/signalr";
 import notificationApi from "../api/notificationApi";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/authContextValue";
 import "./NotificationToast.css";
 
 export default function NotificationToast() {

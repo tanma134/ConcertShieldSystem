@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import PanelShell from "../../components/PanelShell";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/authContextValue";
 import staffApi from "../../api/staffApi";
 
 // Full sidebar links dedicated to event staff across all 3 Staff Roles
@@ -150,9 +150,9 @@ export default function StaffShell({ children, title = "Staff Dashboard" }) {
           {/* Top Warning Banner */}
           <div
             style={{
-              background: "#fef2f2",
-              border: "1px solid #fecaca",
-              borderLeft: "4px solid #dc2626",
+              background: "var(--tb-danger-soft)",
+              border: "1px solid var(--tb-danger)",
+              borderLeft: "4px solid var(--tb-danger)",
               borderRadius: "10px",
               padding: "16px 20px",
               marginBottom: "18px",
@@ -164,10 +164,10 @@ export default function StaffShell({ children, title = "Staff Dashboard" }) {
             }}
           >
             <div>
-              <strong style={{ color: "#991b1b", fontSize: "15px", display: "block", marginBottom: "4px" }}>
+              <strong style={{ color: "var(--tb-danger)", fontSize: "15px", display: "block", marginBottom: "4px" }}>
                 Permission Denied — {requiredRoleName || restrictedFeatureName} Role Not Assigned
               </strong>
-              <span style={{ color: "#7f1d1d", fontSize: "13.5px" }}>
+              <span style={{ color: "var(--tb-danger)", fontSize: "13.5px" }}>
                 You have not been assigned the <strong>{requiredRoleName}</strong> role ({restrictedFeatureName}) by the Event Organizer. All inputs and actions on this page are disabled.
               </span>
             </div>
@@ -175,8 +175,8 @@ export default function StaffShell({ children, title = "Staff Dashboard" }) {
               type="button"
               onClick={() => setShowDeniedPopup(true)}
               style={{
-                background: "#dc2626",
-                color: "#ffffff",
+                background: "var(--tb-danger)",
+                color: "var(--text-on-dark)",
                 border: "none",
                 borderRadius: "8px",
                 padding: "8px 16px",
@@ -220,8 +220,8 @@ export default function StaffShell({ children, title = "Staff Dashboard" }) {
           style={{
             position: "fixed",
             inset: 0,
-            background: "rgba(15, 23, 42, 0.65)",
-            backdropFilter: "blur(4px)",
+            background: "var(--overlay-scrim)",
+            backdropFilter: "var(--overlay-blur)",
             zIndex: 10000,
             display: "flex",
             alignItems: "center",
@@ -232,19 +232,19 @@ export default function StaffShell({ children, title = "Staff Dashboard" }) {
         >
           <div
             style={{
-              background: "#ffffff",
+              background: "var(--tb-surface)",
               borderRadius: "14px",
               maxWidth: "460px",
               width: "100%",
               padding: "24px",
               boxShadow: "0 20px 40px rgba(0, 0, 0, 0.35)",
-              borderTop: "4px solid #dc2626",
-              color: "#111827",
+              borderTop: "4px solid var(--tb-danger)",
+              color: 'var(--text-primary)',
             }}
             onClick={(e) => e.stopPropagation()}
           >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
-              <h3 style={{ margin: 0, fontSize: "18px", fontWeight: 700, color: "#dc2626" }}>
+              <h3 style={{ margin: 0, fontSize: "18px", fontWeight: 700, color: "var(--tb-danger)" }}>
                 Permission Not Assigned
               </h3>
               <button
@@ -255,14 +255,14 @@ export default function StaffShell({ children, title = "Staff Dashboard" }) {
                   border: "none",
                   fontSize: "20px",
                   cursor: "pointer",
-                  color: "#6b7280",
+                  color: 'var(--text-muted)',
                   fontWeight: 700,
                 }}
               >
                 ×
               </button>
             </div>
-            <p style={{ margin: "0 0 18px", fontSize: "14px", lineHeight: 1.6, color: "#1f2937" }}>
+            <p style={{ margin: "0 0 18px", fontSize: "14px", lineHeight: 1.6, color: 'var(--text-primary)' }}>
               You have not been assigned the <strong>{requiredRoleName}</strong> role (required for <strong>{restrictedFeatureName}</strong>). You do not have permission to enter data or perform any actions in this section. Please contact your Event Organizer if you require access.
             </p>
             <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px" }}>
@@ -270,9 +270,9 @@ export default function StaffShell({ children, title = "Staff Dashboard" }) {
                 type="button"
                 onClick={() => navigate("/staff/gate-assignment")}
                 style={{
-                  background: "#f3f4f6",
-                  color: "#111827",
-                  border: "1px solid #d1d5db",
+                  background: "var(--tb-surface-2)",
+                  color: 'var(--text-primary)',
+                  border: "1px solid var(--tb-border-strong)",
                   borderRadius: "8px",
                   padding: "9px 16px",
                   fontSize: "13.5px",
@@ -286,8 +286,8 @@ export default function StaffShell({ children, title = "Staff Dashboard" }) {
                 type="button"
                 onClick={() => setShowDeniedPopup(false)}
                 style={{
-                  background: "#dc2626",
-                  color: "#ffffff",
+                  background: "var(--tb-danger)",
+                  color: "var(--text-on-dark)",
                   border: "none",
                   borderRadius: "8px",
                   padding: "9px 18px",

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import AdminShell from "./AdminShell";
 import StaffShell from "../staff/StaffShell";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/authContextValue";
 import ticketApi from "../../api/ticketApi";
 import { useToast } from "../../components/ToastProvider";
 import "./TicketStatusHistoryPage.css";

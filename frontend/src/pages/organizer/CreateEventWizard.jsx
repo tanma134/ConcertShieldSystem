@@ -107,7 +107,7 @@ export default function CreateEventWizard() {
         </div>
 
         {isCancelled && (
-          <div className="ow-banner ow-banner-rejected" style={{ background: "#fee2e2", borderColor: "#fca5a5", color: "#991b1b" }}>
+          <div className="ow-banner ow-banner-rejected" style={{ background: "var(--tb-danger-soft)", borderColor: "var(--tb-danger)", color: "var(--tb-danger)" }}>
             <strong>This event has been cancelled.</strong>{" "}
             {event.rejectedReason
               ? `Reason: ${cleanReason(event.rejectedReason)}`

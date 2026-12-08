@@ -1,6 +1,6 @@
 .concert-orders-page {
   padding: 28px;
-  color: #545161;
+  color: var(--text-secondary);
 }
 
 .concert-orders-header {
@@ -22,12 +22,14 @@
 
 .concert-orders-header h1 {
   margin: 0;
-  font-size: 27px;
+  font-size: var(--heading-page);
+  font-weight: 700;
+  line-height: 1.2;
 }
 
 .concert-orders-description {
   margin: 8px 0 0;
-  color: #89848e;
+  color: var(--text-muted);
   font-size: 14px;
 }
 
@@ -44,25 +46,25 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 38px;
+  min-height: 32px;
   border: 1px solid #d9cce8;
-  border-radius: 8px;
-  padding: 8px 13px;
-  color: #1e1b2e;
+  border-radius: var(--radius-md);
+  padding: 7px 14px;
+  color: var(--text-primary);
   background: #faf5ff;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--text-sm);
   text-decoration: none;
   cursor: pointer;
 }
 
 .co-button:hover:not(:disabled) {
-  background: #faf5ff;
+  background: var(--state-hover-bg);
 }
 
 .co-button:disabled {
   cursor: not-allowed;
-  opacity: 0.5;
+  opacity: var(--disabled-opacity);
 }
 
 .co-button-primary {
@@ -90,7 +92,7 @@
 .co-field {
   display: grid;
   gap: 7px;
-  color: #5c5473;
+  color: var(--text-secondary);
   font-size: 13px;
 }
 
@@ -102,16 +104,16 @@
   border: 1px solid #dad4e0;
   border-radius: 7px;
   padding: 10px 11px;
-  outline: none;
-  color: #1e1b2e;
+  color: var(--text-primary);
   background: #faf5ff;
   font: inherit;
 }
 
-.co-field input:focus,
-.co-field select:focus {
-  border-color: #a15bfa;
-  box-shadow: 0 0 0 2px rgb(161 91 250 / 18%);
+.co-field input:focus-visible,
+.co-field select:focus-visible {
+  border-color: var(--state-hover-border);
+  box-shadow: 0 0 0 var(--state-focus-ring-width) rgba(161, 91, 250, 0.18);
+  outline: none;
 }
 
 .co-field input::-webkit-calendar-picker-indicator {
@@ -136,7 +138,7 @@
 
 .co-alert-error {
   border: 1px solid #955660;
-  color: #8f5a64;
+  color: var(--text-muted);
   background: #fbe9ec;
 }
 
@@ -168,7 +170,7 @@
 
 .concert-orders-card-heading p {
   margin: 6px 0 0;
-  color: #6e6788;
+  color: var(--text-muted);
   font-size: 13px;
 }
 
@@ -191,7 +193,7 @@
 }
 
 .co-table th {
-  color: #8a8391;
+  color: var(--text-muted);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -200,11 +202,11 @@
 }
 
 .co-table td {
-  color: #524e5f;
+  color: var(--text-secondary);
 }
 
 .co-table tbody tr:hover {
-  background: #faf5ff;
+  background: var(--state-hover-bg);
 }
 
 .co-customer-name {
@@ -213,7 +215,7 @@
 
 .co-customer-email {
   margin-top: 4px;
-  color: #6e6788;
+  color: var(--text-muted);
   font-size: 12px;
 }
 
@@ -222,7 +224,7 @@
   border: 1px solid #d9cce8;
   border-radius: 999px;
   padding: 4px 9px;
-  color: #4d465f;
+  color: var(--text-secondary);
   background: #faf5ff;
   font-size: 12px;
   font-weight: 700;
@@ -237,7 +239,7 @@
 
 .co-status-pending {
   border-color: #78602b;
-  color: #544942;
+  color: var(--text-secondary);
   background: #faf5ff;
 }
 
@@ -245,20 +247,20 @@
 .co-status-expired,
 .co-status-refunded {
   border-color: #955660;
-  color: #8f5a64;
+  color: var(--text-muted);
   background: #fbe9ec;
 }
 
 .co-state {
   padding: 40px 20px;
-  color: #87838f;
+  color: var(--text-muted);
   text-align: center;
 }
 
 .co-pagination {
   justify-content: space-between;
   padding: 15px 20px;
-  color: #5c5473;
+  color: var(--text-secondary);
   font-size: 13px;
 }
 

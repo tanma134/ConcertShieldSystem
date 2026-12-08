@@ -4,7 +4,7 @@ import jsQR from "jsqr";
 import { BrowserMultiFormatReader, BrowserQRCodeReader } from "@zxing/library";
 import checkinApi from "../../api/checkinApi";
 import staffApi from "../../api/staffApi";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/authContextValue";
 import StaffShell from "./StaffShell";
 import offlineCheckinDb from "../../utils/offlineCheckinDb";
 import OfflineConflictModal from "../../components/OfflineConflictModal";
@@ -1241,9 +1241,9 @@ export default function StaffCheckinTerminalPage() {
 
                   return (
                     <>
-                      <span>From: <strong style={{ color: "#38bdf8" }}>{shiftStatus.fromLabel}</strong></span>
+                      <span>From: <strong style={{ color: "var(--tb-info)" }}>{shiftStatus.fromLabel}</strong></span>
                       <span style={{ margin: "0 6px", opacity: 0.5 }}>–</span>
-                      <span>To: <strong style={{ color: "#38bdf8" }}>{shiftStatus.toLabel}</strong></span>
+                      <span>To: <strong style={{ color: "var(--tb-info)" }}>{shiftStatus.toLabel}</strong></span>
                       <span style={{ margin: "0 6px", opacity: 0.5 }}>|</span>
                       <span>Gate: <strong>{gate}</strong></span>
                       <span style={{ margin: "0 6px", opacity: 0.5 }}>|</span>
@@ -1251,12 +1251,12 @@ export default function StaffCheckinTerminalPage() {
                       <span style={{ margin: "0 6px", opacity: 0.5 }}>|</span>
                       <span>
                         Status:{" "}
-                        <strong style={{ color: shiftStatus.active ? "#22c55e" : "#f43f5e" }}>
+                        <strong style={{ color: shiftStatus.active ? "var(--tb-success)" : "var(--tb-danger)" }}>
                           {shiftStatus.active ? "● On Shift" : "○ Inactive"}
                         </strong>
                       </span>
                       {((gateAssignment?.allowedTicketTiers && gateAssignment.allowedTicketTiers.length > 0) || (matchedEv?.allowedTicketTypes && matchedEv.allowedTicketTypes.length > 0)) && (
-                        <span style={{ marginLeft: "8px", color: "#38bdf8" }}>
+                        <span style={{ marginLeft: "8px", color: "var(--tb-info)" }}>
                           | Permitted: <strong>{(gateAssignment?.allowedTicketTiers?.length > 0 ? gateAssignment.allowedTicketTiers : [matchedEv?.allowedTicketTypes]).join(", ")}</strong>
                         </span>
                       )}
@@ -1264,7 +1264,7 @@ export default function StaffCheckinTerminalPage() {
                   );
                 })()
               ) : (
-                <span style={{ color: "#ef4444" }}>No event assigned yet</span>
+                <span style={{ color: "var(--tb-danger)" }}>No event assigned yet</span>
               )}
             </p>
           </div>
@@ -1325,32 +1325,32 @@ export default function StaffCheckinTerminalPage() {
                 style={{
                   margin: "32px auto",
                   maxWidth: "640px",
-                  background: "#ffffff",
-                  border: "1px solid #fecaca",
-                  borderTop: "5px solid #dc2626",
+                  background: "var(--tb-surface)",
+                  border: "1px solid var(--tb-danger-soft)",
+                  borderTop: "5px solid var(--tb-danger)",
                   borderRadius: "14px",
                   padding: "32px 28px",
                   textAlign: "center",
-                  boxShadow: "0 10px 25px rgba(0, 0, 0, 0.08)",
-                  color: "#0f172a",
+                  boxShadow: "var(--shadow-md)",
+                  color: 'var(--text-primary)',
                 }}
               >
-                <h2 style={{ margin: "0 0 12px", fontSize: "1.35rem", fontWeight: 800, color: "#dc2626" }}>
+                <h2 style={{ margin: "0 0 12px", fontSize: "1.35rem", fontWeight: 800, color: "var(--tb-danger)" }}>
                   Outside Assigned Shift Hours — Check-in Terminal Locked
                 </h2>
-                <p style={{ margin: "0 0 18px", fontSize: "0.96rem", lineHeight: 1.6, color: "#334155" }}>
+                <p style={{ margin: "0 0 18px", fontSize: "0.96rem", lineHeight: 1.6, color: 'var(--text-secondary)' }}>
                   You cannot enter the Check-in Scan Terminal right now because you are outside your assigned shift schedule:
                 </p>
                 <div
                   style={{
-                    background: "#fef2f2",
-                    border: "1px solid #fecaca",
+                    background: "var(--tb-danger-soft)",
+                    border: "1px solid var(--tb-danger-soft)",
                     borderRadius: "10px",
                     padding: "14px 18px",
                     marginBottom: "22px",
                     display: "inline-block",
                     fontSize: "0.95rem",
-                    color: "#991b1b",
+                    color: "var(--tb-danger)",
                   }}
                 >
                   <div><strong>From:</strong> {shiftStatus.fromLabel}</div>
@@ -1361,8 +1361,8 @@ export default function StaffCheckinTerminalPage() {
                     type="button"
                     onClick={() => navigate("/staff/gate-assignment")}
                     style={{
-                      background: "#dc2626",
-                      color: "#ffffff",
+                      background: "var(--tb-danger)",
+                      color: "var(--text-on-dark)",
                       border: "none",
                       borderRadius: "8px",
                       padding: "11px 24px",
@@ -1381,8 +1381,8 @@ export default function StaffCheckinTerminalPage() {
                 style={{
                   position: "fixed",
                   inset: 0,
-                  background: "rgba(15, 23, 42, 0.65)",
-                  backdropFilter: "blur(4px)",
+                  background: "var(--overlay-scrim)",
+                  backdropFilter: "var(--overlay-blur)",
                   zIndex: 10000,
                   display: "flex",
                   alignItems: "center",
@@ -1392,22 +1392,22 @@ export default function StaffCheckinTerminalPage() {
               >
                 <div
                   style={{
-                    background: "#ffffff",
+                    background: "var(--tb-surface)",
                     borderRadius: "14px",
                     maxWidth: "460px",
                     width: "100%",
                     padding: "24px",
-                    boxShadow: "0 20px 40px rgba(0, 0, 0, 0.35)",
-                    borderTop: "4px solid #dc2626",
-                    color: "#111827",
+                    boxShadow: "var(--shadow-modal)",
+                    borderTop: "4px solid var(--tb-danger)",
+                    color: 'var(--text-primary)',
                   }}
                 >
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
-                    <h3 style={{ margin: 0, fontSize: "18px", fontWeight: 700, color: "#dc2626" }}>
+                    <h3 style={{ margin: 0, fontSize: "18px", fontWeight: 700, color: "var(--tb-danger)" }}>
                       Outside Assigned Shift Hours
                     </h3>
                   </div>
-                  <p style={{ margin: "0 0 18px", fontSize: "14px", lineHeight: 1.6, color: "#1f2937" }}>
+                  <p style={{ margin: "0 0 18px", fontSize: "14px", lineHeight: 1.6, color: 'var(--text-primary)' }}>
                     You cannot enter the Check-in Scan Terminal right now because you are outside your assigned shift schedule (<strong>From: {shiftStatus.fromLabel} – To: {shiftStatus.toLabel}</strong>). Check-in terminal access is only permitted during your scheduled shift hours.
                   </p>
                   <div style={{ display: "flex", justifyContent: "flex-end" }}>
@@ -1415,8 +1415,8 @@ export default function StaffCheckinTerminalPage() {
                       type="button"
                       onClick={() => navigate("/staff/gate-assignment")}
                       style={{
-                        background: "#dc2626",
-                        color: "#ffffff",
+                        background: "var(--tb-danger)",
+                        color: "var(--text-on-dark)",
                         border: "none",
                         borderRadius: "8px",
                         padding: "9px 18px",
@@ -1520,19 +1520,13 @@ export default function StaffCheckinTerminalPage() {
             borderRadius: "12px",
             background:
               activeScanAlert.status === "SUCCESS"
-                ? "#064e3b"
+                ? "var(--tb-success)"
                 : activeScanAlert.status === "ALREADY_USED"
-                ? "#78350f"
-                : "#7f1d1d",
-            border: `2px solid ${
-              activeScanAlert.status === "SUCCESS"
-                ? "#10b981"
-                : activeScanAlert.status === "ALREADY_USED"
-                ? "#f59e0b"
-                : "#ef4444"
-            }`,
-            color: "#ffffff",
-            boxShadow: "0 10px 25px rgba(0,0,0,0.4)",
+                ? "var(--tb-warning)"
+                : "var(--tb-danger)",
+            border: "none",
+            color: "var(--text-on-dark)",
+            boxShadow: "var(--shadow-lg)",
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
@@ -1549,13 +1543,8 @@ export default function StaffCheckinTerminalPage() {
                   fontSize: "0.85rem",
                   fontWeight: 800,
                   letterSpacing: "0.05em",
-                  background:
-                    activeScanAlert.status === "SUCCESS"
-                      ? "#10b981"
-                      : activeScanAlert.status === "ALREADY_USED"
-                      ? "#f59e0b"
-                      : "#ef4444",
-                  color: activeScanAlert.status === "ALREADY_USED" ? "#111827" : "#ffffff",
+                  background: "rgba(255, 255, 255, 0.22)",
+                  color: "var(--text-on-dark)",
                 }}
               >
                 {activeScanAlert.status === "SUCCESS"
@@ -1581,21 +1570,21 @@ export default function StaffCheckinTerminalPage() {
                 : (activeScanAlert.message || "Invalid QR code. Admission rejected!")}
             </div>
 
-            <div style={{ display: "flex", gap: "16px", flexWrap: "wrap", fontSize: "0.9rem", color: "#e2e8f0" }}>
+            <div style={{ display: "flex", gap: "16px", flexWrap: "wrap", fontSize: "0.9rem", color: "var(--text-on-dark)" }}>
               {activeScanAlert.customerName && activeScanAlert.customerName !== "N/A" && (
-                <span>Attendee: <strong style={{ color: "#fff" }}>{activeScanAlert.customerName}</strong></span>
+                <span>Attendee: <strong style={{ color: "var(--text-on-dark)" }}>{activeScanAlert.customerName}</strong></span>
               )}
               {activeScanAlert.zoneName && activeScanAlert.zoneName !== "N/A" && (
-                <span>Ticket Type: <strong style={{ color: "#fff" }}>{activeScanAlert.zoneName}</strong></span>
+                <span>Ticket Type: <strong style={{ color: "var(--text-on-dark)" }}>{activeScanAlert.zoneName}</strong></span>
               )}
               {activeScanAlert.orderId && activeScanAlert.orderId !== "N/A" && (
-                <span>Order ID: <strong style={{ color: "#fff" }}>#{activeScanAlert.orderId}</strong></span>
+                <span>Order ID: <strong style={{ color: "var(--text-on-dark)" }}>#{activeScanAlert.orderId}</strong></span>
               )}
-              <span>Gate: <strong style={{ color: "#fff" }}>{gateAssignment?.gateName || "Gate A"}</strong></span>
+              <span>Gate: <strong style={{ color: "var(--text-on-dark)" }}>{gateAssignment?.gateName || "Gate A"}</strong></span>
             </div>
 
             {activeScanAlert.status === "ALREADY_USED" && activeScanAlert.previousScanTime && (
-              <div style={{ marginTop: "6px", fontSize: "0.85rem", color: "#fef08a" }}>
+              <div style={{ marginTop: "6px", fontSize: "0.85rem", color: "var(--text-on-dark)" }}>
                 Previously admitted at {new Date(activeScanAlert.previousScanTime).toLocaleTimeString()} at {activeScanAlert.previousGateName || "Gate A"}.
               </div>
             )}
@@ -1607,8 +1596,8 @@ export default function StaffCheckinTerminalPage() {
                 type="button"
                 onClick={() => setShowConflictModal(true)}
                 style={{
-                  background: "#f59e0b",
-                  color: "#111827",
+                  background: "var(--tb-surface)",
+                  color: "var(--text-primary)",
                   border: "none",
                   borderRadius: "8px",
                   padding: "10px 18px",
@@ -1625,7 +1614,7 @@ export default function StaffCheckinTerminalPage() {
               onClick={() => setActiveScanAlert(null)}
               style={{
                 background: "rgba(255,255,255,0.2)",
-                color: "#ffffff",
+                color: "var(--text-on-dark)",
                 border: "1px solid rgba(255,255,255,0.4)",
                 borderRadius: "8px",
                 padding: "10px 18px",
@@ -1769,24 +1758,24 @@ export default function StaffCheckinTerminalPage() {
                 <tbody>
                   {scanFeed.length === 0 ? (
                     <tr>
-                      <td colSpan="6" style={{ textAlign: "center", padding: "2rem", color: "#6b6480" }}>
+                      <td colSpan="6" style={{ textAlign: "center", padding: "2rem", color: 'var(--text-muted)' }}>
                         No admissions recorded yet for this shift.
                       </td>
                     </tr>
                   ) : (
                     scanFeed.slice(0, 10).map((item, idx) => (
                       <tr key={item.scanId || idx}>
-                        <td style={{ color: "#7a7392", fontFamily: "monospace" }}>
+                        <td style={{ color: 'var(--text-muted)', fontFamily: "monospace" }}>
                           {new Date(item.scannedAt).toLocaleTimeString()}
                         </td>
                         <td>
-                          <strong style={{ color: "#1e1b2e" }}>{item.customerName || "N/A"}</strong>
+                          <strong style={{ color: 'var(--text-primary)' }}>{item.customerName || "N/A"}</strong>
                         </td>
                         <td>
-                          <span style={{ color: "#2fa4e0", fontWeight: 600 }}>{item.zoneName || "General Admission"}</span>
+                          <span style={{ color: "var(--tb-info)", fontWeight: 600 }}>{item.zoneName || "General Admission"}</span>
                         </td>
                         <td>
-                          <span style={{ color: "#7a7392" }}>{item.gateName || gateAssignment?.gateName || "Gate A"}</span>
+                          <span style={{ color: 'var(--text-muted)' }}>{item.gateName || gateAssignment?.gateName || "Gate A"}</span>
                         </td>
                         <td>
                           <span className="method-tag-dark">{item.scanMethod || "Dynamic QR"}</span>
@@ -1864,7 +1853,7 @@ export default function StaffCheckinTerminalPage() {
 
               {/* Real-time DB lookup results for this CCCD */}
               {searchingManualTickets && (
-                <div className="cccd-box-full" style={{ color: "#2fa4e0", padding: "0.5rem 0", fontStyle: "italic" }}>
+                <div className="cccd-box-full" style={{ color: "var(--tb-info)", padding: "0.5rem 0", fontStyle: "italic" }}>
                   Searching tickets in database...
                 </div>
               )}
@@ -1877,7 +1866,7 @@ export default function StaffCheckinTerminalPage() {
 
               {manualLookupTickets.length > 0 && (
                 <div className="cccd-box-full manual-tickets-preview-box" style={{ margin: "0.5rem 0" }}>
-                  <label style={{ fontSize: "0.875rem", color: "#475569", fontWeight: 600, display: "block", marginBottom: "0.5rem" }}>
+                  <label style={{ fontSize: "0.875rem", color: 'var(--text-secondary)', fontWeight: 600, display: "block", marginBottom: "0.5rem" }}>
                     Tickets Found in Database ({manualLookupTickets.length} ticket(s)) — Select a ticket to check in:
                   </label>
                   <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
@@ -1899,8 +1888,8 @@ export default function StaffCheckinTerminalPage() {
                             justifyContent: "space-between",
                             padding: "0.75rem 1rem",
                             borderRadius: "8px",
-                            background: isSelected ? "#fdf2f8" : "#f8fafc",
-                            border: isSelected ? "2px solid #d91a63" : "1px solid #cbd5e1",
+                            background: isSelected ? "var(--tb-pink-light)" : "var(--tb-surface-2)",
+                            border: isSelected ? "2px solid var(--tb-pink)" : "1px solid var(--tb-border-strong)",
                             cursor: isAvailable ? "pointer" : "not-allowed",
                             opacity: isAvailable ? 1 : 0.65,
                             transition: "all 0.2s ease",
@@ -1916,14 +1905,14 @@ export default function StaffCheckinTerminalPage() {
                                 setSelectedManualTicket(t);
                                 setManualForm((prev) => ({ ...prev, ticketCode: t.ticketCode }));
                               }}
-                              style={{ accentColor: "#d91a63", width: "18px", height: "18px", cursor: isAvailable ? "pointer" : "default" }}
+                              style={{ accentColor: "var(--tb-pink)", width: "18px", height: "18px", cursor: isAvailable ? "pointer" : "default" }}
                             />
                             <div>
                               <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
-                                <strong style={{ color: "#1e1b2e" }}>{t.customerName || "Attendee"}</strong>
+                                <strong style={{ color: 'var(--text-primary)' }}>{t.customerName || "Attendee"}</strong>
                               </div>
-                              <div style={{ fontSize: "0.8rem", color: "#7a7392", marginTop: "0.2rem" }}>
-                                Zone: <span style={{ color: "#d99a16" }}>{t.zoneName}</span> • Seat: {t.seatNumber || "General"}
+                              <div style={{ fontSize: "0.8rem", color: 'var(--text-muted)', marginTop: "0.2rem" }}>
+                                Zone: <span style={{ color: "var(--tb-warning)" }}>{t.zoneName}</span> • Seat: {t.seatNumber || "General"}
                               </div>
                             </div>
                           </div>
@@ -2095,9 +2084,9 @@ export default function StaffCheckinTerminalPage() {
                       <div>
                         <h3>{lookupResults.tickets[0]?.customerName || "Nguyen Thanh"}</h3>
                         <div className="attendee-meta-pills">
-                          <span>Phone: <strong style={{ color: "#d99a16" }}>{lookupResults.tickets[0]?.maskedPhone}</strong></span>
-                          <span>CCCD: <strong style={{ color: "#d99a16" }}>{lookupResults.tickets[0]?.maskedCccd}</strong></span>
-                          <span>Order: <strong style={{ color: "#d91a63" }}>{lookupResults.tickets[0]?.orderId || "#AC-1847"}</strong></span>
+                          <span>Phone: <strong style={{ color: "var(--tb-warning)" }}>{lookupResults.tickets[0]?.maskedPhone}</strong></span>
+                          <span>CCCD: <strong style={{ color: "var(--tb-warning)" }}>{lookupResults.tickets[0]?.maskedCccd}</strong></span>
+                          <span>Order: <strong style={{ color: "var(--tb-pink)" }}>{lookupResults.tickets[0]?.orderId || "#AC-1847"}</strong></span>
                         </div>
                       </div>
                     </div>
@@ -2108,7 +2097,7 @@ export default function StaffCheckinTerminalPage() {
                         {lookupResults.tickets.map((t) => (
                           <div key={t.ticketId} className="associated-ticket-item">
                             <div className="t-left">
-                              <span className="t-code-badge" style={{ background: "rgba(56, 189, 248, 0.2)", color: "#38bdf8" }}>{t.zoneName}</span>
+                              <span className="t-code-badge" style={{ background: "rgba(56, 189, 248, 0.2)", color: "var(--tb-info)" }}>{t.zoneName}</span>
                               <span className="t-zone-info">Seat: {t.seatNumber || "General"}</span>
                               <span className="t-price-tag">{(t.price || 1500000).toLocaleString()} VND</span>
                             </div>
@@ -2223,27 +2212,27 @@ export default function StaffCheckinTerminalPage() {
                 <tbody>
                   {scanFeed.length === 0 ? (
                     <tr>
-                      <td colSpan="6" style={{ textAlign: "center", padding: "2rem", color: "#6b6480" }}>
+                      <td colSpan="6" style={{ textAlign: "center", padding: "2rem", color: 'var(--text-muted)' }}>
                         No scan records found matching this filter.
                       </td>
                     </tr>
                   ) : (
                     scanFeed.map((item, idx) => (
                       <tr key={item.scanId || idx}>
-                        <td style={{ color: "#7a7392", fontFamily: "monospace" }}>
+                        <td style={{ color: 'var(--text-muted)', fontFamily: "monospace" }}>
                           {new Date(item.scannedAt).toLocaleTimeString()}
                         </td>
                         <td>
-                          <strong style={{ color: "#1e1b2e" }}>{item.customerName || "N/A"}</strong>
+                          <strong style={{ color: 'var(--text-primary)' }}>{item.customerName || "N/A"}</strong>
                         </td>
                         <td>
-                          <span style={{ color: "#2fa4e0", fontWeight: 600 }}>{item.zoneName || "General Admission"}</span>
+                          <span style={{ color: "var(--tb-info)", fontWeight: 600 }}>{item.zoneName || "General Admission"}</span>
                         </td>
                         <td>
                           {item.orderId ? `#${item.orderId}` : "N/A"}
                         </td>
                         <td>
-                          <span style={{ color: "#7a7392" }}>{item.gateName || gateAssignment?.gateName || "Gate A"}</span>
+                          <span style={{ color: 'var(--text-muted)' }}>{item.gateName || gateAssignment?.gateName || "Gate A"}</span>
                         </td>
                         <td>
                           <span className={`status-badge-pill ${item.status?.toLowerCase()}`}>
@@ -2278,30 +2267,30 @@ export default function StaffCheckinTerminalPage() {
             <div className="offline-status-grid">
               <div className="offline-info-card">
                 <span className="offline-card-title">Network Connectivity</span>
-                <strong style={{ fontSize: "1.3rem", color: isNetworkOnline ? "#0e9e78" : "#d63a3a" }}>
+                <strong style={{ fontSize: "1.3rem", color: isNetworkOnline ? "var(--tb-success)" : "var(--tb-danger)" }}>
                   {isNetworkOnline ? "Online (Server Reachable)" : "Offline (Network Disconnected)"}
                 </strong>
-                <p style={{ margin: "0.5rem 0 0", color: "#7a7392", fontSize: "0.85rem" }}>
-                  Current Mode: <strong style={{ color: isOfflineMode ? "#d98f14" : "#0e9e78" }}>{isOfflineMode ? "Offline Verification Active" : "Cloud Online"}</strong>
+                <p style={{ margin: "0.5rem 0 0", color: 'var(--text-muted)', fontSize: "0.85rem" }}>
+                  Current Mode: <strong style={{ color: isOfflineMode ? "var(--tb-warning)" : "var(--tb-success)" }}>{isOfflineMode ? "Offline Verification Active" : "Cloud Online"}</strong>
                 </p>
               </div>
 
               <div className="offline-info-card">
                 <span className="offline-card-title">Cached Offline Package</span>
-                <strong style={{ fontSize: "1.3rem", color: offlinePackageMeta ? "#d91a63" : "#7a7392" }}>
+                <strong style={{ fontSize: "1.3rem", color: offlinePackageMeta ? "var(--tb-pink)" : "var(--text-secondary)" }}>
                   {offlinePackageMeta ? `${offlinePackageMeta.totalTickets || 3} Preloaded Tickets` : "No Package Loaded"}
                 </strong>
-                <p style={{ margin: "0.5rem 0 0", color: "#7a7392", fontSize: "0.85rem" }}>
+                <p style={{ margin: "0.5rem 0 0", color: 'var(--text-muted)', fontSize: "0.85rem" }}>
                   Event: <strong>{offlinePackageMeta?.eventTitle || "Assigned Concert"}</strong>
                 </p>
               </div>
 
               <div className="offline-info-card">
                 <span className="offline-card-title">Pending Sync Queue</span>
-                <strong style={{ fontSize: "1.3rem", color: offlineQueueCount > 0 ? "#d99a16" : "#0e9e78" }}>
+                <strong style={{ fontSize: "1.3rem", color: offlineQueueCount > 0 ? "var(--tb-warning)" : "var(--tb-success)" }}>
                   {offlineQueueCount} Scans Waiting
                 </strong>
-                <p style={{ margin: "0.5rem 0 0", color: "#7a7392", fontSize: "0.85rem" }}>
+                <p style={{ margin: "0.5rem 0 0", color: 'var(--text-muted)', fontSize: "0.85rem" }}>
                   Stored safely in local IndexedDB until connection restores.
                 </p>
               </div>
@@ -2388,7 +2377,7 @@ export default function StaffCheckinTerminalPage() {
                     <strong>{terminalDialog.syncDetails.alreadyUsedCount} tickets</strong>
                   </div>
                   {terminalDialog.syncDetails.conflictCount > 0 && (
-                    <div className="sync-stat-row" style={{ color: "#d64545", fontWeight: 700 }}>
+                    <div className="sync-stat-row" style={{ color: "var(--tb-danger)", fontWeight: 700 }}>
                       <span>Duplicate scan conflicts detected:</span>
                       <strong>{terminalDialog.syncDetails.conflictCount} tickets</strong>
                     </div>
@@ -2406,7 +2395,7 @@ export default function StaffCheckinTerminalPage() {
                 <button
                   type="button"
                   className="btn btn-dialog-action"
-                  style={{ background: "#c06a0a", borderColor: "#b45309", color: "#fff", marginRight: "10px" }}
+                  style={{ background: "var(--tb-warning)", borderColor: "var(--tb-warning)", color: "var(--text-on-dark)", marginRight: "10px" }}
                   onClick={() => {
                     setTerminalDialog(null);
                     setShowConflictModal(true);

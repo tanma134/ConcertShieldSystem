@@ -7,8 +7,9 @@
   --tb-surface-2: #f8f1fe;
   --tb-border: #ece0f8;
   --tb-border-2: #e0cff3;
-  --tb-text: #1d1730;
-  --tb-text-muted: #6b6284;
+  --tb-text: var(--text-primary);
+  --tb-text-muted: var(--text-secondary);
+  --tb-text-faint: var(--text-muted);
   --tb-pink: #ec4899;
   --tb-pink-strong: #d63384;
   --tb-purple: #a855f7;
@@ -135,14 +136,15 @@
   overflow: hidden;
   padding-left: 18px;
   box-shadow: 0 4px 16px -10px rgba(76, 45, 120, 0.4);
-  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  transition: border-color var(--state-transition), box-shadow var(--state-transition);
 }
 
 .tb-search:hover { border-color: #c9a9ea; }
 
 .tb-search:focus-within {
-  border-color: var(--tb-purple);
-  box-shadow: 0 0 0 4px rgba(168, 85, 247, 0.14);
+  border-color: var(--state-focus-ring);
+  outline: var(--state-focus-ring-width) solid var(--state-focus-ring);
+  outline-offset: var(--state-focus-ring-offset);
 }
 
 .tb-search-icon {
@@ -159,11 +161,9 @@
   padding: 11px 12px;
   font-size: 14px;
   color: var(--tb-text);
-  outline: none;
   min-width: 0;
 }
 
-.tb-search input::placeholder { color: var(--tb-text-muted); }
 
 .tb-search button {
   border: none;
@@ -175,25 +175,19 @@
   margin: 4px;
   border-radius: 999px;
   flex-shrink: 0;
-  transition: filter 0.15s ease;
+  transition: filter var(--state-transition);
 }
 
 .tb-search button:hover { filter: brightness(1.06); }
 
+/* Modifier: panel rộng theo ô tìm kiếm, có padding riêng */
 .tb-search-dropdown {
-  position: absolute;
-  top: calc(100% + 10px);
   left: 0;
   right: 0;
-  background: #fff;
-  border: 1px solid var(--tb-border);
-  border-radius: 18px;
+  min-width: 0;
   padding: 16px;
-  display: flex;
-  flex-direction: column;
+  border-radius: 18px;
   gap: 14px;
-  box-shadow: 0 24px 48px -20px rgba(76, 45, 120, 0.35);
-  z-index: 40;
 }
 
 .tb-search-section {
@@ -216,18 +210,9 @@
   padding: 4px 2px;
 }
 
+/* Modifier: gợi ý tìm kiếm chỉ cần bỏ gạch chân, item style lấy từ .dropdown__item */
 .tb-search-suggestion {
-  display: block;
-  padding: 9px 12px;
-  border-radius: 10px;
-  font-size: 13.5px;
-  color: var(--tb-text);
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.tb-search-suggestion:hover {
-  background: var(--tb-primary-light);
-  color: var(--tb-purple);
+  text-decoration: none;
 }
 
 .tb-search-chips {
@@ -244,13 +229,13 @@
   font-weight: 600;
   padding: 7px 14px;
   border-radius: 999px;
-  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  transition: border-color var(--state-transition), color var(--state-transition), background var(--state-transition);
 }
 
 .tb-search-chip:hover {
   border-color: var(--tb-pink);
   color: var(--tb-pink);
-  background: rgba(236, 72, 153, 0.08);
+  background: var(--state-hover-bg);
 }
 
 /* ===== Actions ===== */
@@ -275,7 +260,7 @@
   font-size: 13px;
   font-weight: 700;
   background: #fff;
-  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+  transition: transform var(--state-transition), border-color var(--state-transition), background var(--state-transition), color var(--state-transition);
 }
 
 .tb-header .tb-create-btn {
@@ -287,7 +272,7 @@
   transform: translateY(-1px);
   border-color: var(--tb-purple);
   color: var(--tb-purple);
-  background: #fbf7ff;
+  background: var(--state-hover-bg);
 }
 
 .tb-header .tb-become-org-btn {
@@ -310,12 +295,12 @@
   border: none;
   padding: 8px 10px;
   border-radius: 999px;
-  transition: color 0.15s ease, background 0.15s ease;
+  transition: color var(--state-transition), background var(--state-transition);
 }
 
 .tb-header-link:hover {
   color: var(--tb-pink);
-  background: rgba(236, 72, 153, 0.08);
+  background: var(--state-hover-bg);
 }
 
 /* Nút đăng nhập: gradient */
@@ -327,7 +312,7 @@
   color: #ffffff;
   background: var(--tb-gradient);
   box-shadow: 0 8px 18px -10px rgba(192, 38, 211, 0.85);
-  transition: transform 0.15s ease, filter 0.15s ease;
+  transition: transform var(--state-transition), filter var(--state-transition);
 }
 
 .tb-header .tb-login-btn:hover {
@@ -350,7 +335,7 @@
   border-radius: 999px;
   background: #fff;
   box-shadow: 0 3px 10px -6px rgba(76, 45, 120, 0.35);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color var(--state-transition), box-shadow var(--state-transition);
 }
 
 .tb-account-avatar {
@@ -391,7 +376,16 @@
   gap: 3px;
   font-size: 11px;
   font-weight: 600;
-  color: #0e9e78;
+}
+
+/* Chưa nộp eKYC: chữ đỏ */
+.tb-account-sub--missing {
+  color: var(--text-danger);
+}
+
+/* Đã nộp / đã xác thực eKYC: chữ xanh */
+.tb-account-sub--ok {
+  color: var(--text-success);
 }
 
 .tb-account-toggle:hover {
@@ -399,51 +393,13 @@
   box-shadow: 0 4px 14px -6px rgba(168, 85, 247, 0.45);
 }
 
-.tb-account-caret { transition: transform 0.15s ease; color: var(--tb-text-muted); }
+.tb-account-caret { transition: transform var(--state-transition); color: var(--tb-text-muted); }
 .tb-account-caret.open { transform: rotate(180deg); }
 
+/* Modifier: menu tài khoản hẹp hơn; item dùng .dropdown__item dùng chung */
 .tb-account-menu {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 10px);
-  background: #fff;
-  border: 1px solid var(--tb-border);
-  border-radius: 16px;
   min-width: 200px;
-  padding: 6px;
-  display: flex;
-  flex-direction: column;
-  box-shadow: 0 24px 48px -18px rgba(76, 45, 120, 0.35);
-  z-index: 40;
-}
-
-.tb-account-menu::before {
-  content: "";
-  position: absolute;
-  top: -10px;
-  left: 0;
-  right: 0;
-  height: 10px;
-}
-
-.tb-account-menu a,
-.tb-account-menu button {
-  text-align: left;
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: none;
-  background: none;
-  color: var(--tb-text);
-  font-size: 13.5px;
-  font-weight: 500;
-  width: 100%;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.tb-account-menu a:hover,
-.tb-account-menu button:hover {
-  background: var(--tb-primary-light);
-  color: var(--tb-purple);
+  border-radius: 16px;
 }
 
 /* ===== Nav ===== */
@@ -468,12 +424,12 @@
   color: var(--tb-text-muted);
   white-space: nowrap;
   cursor: default;
-  transition: color 0.15s ease, background 0.15s ease;
+  transition: color var(--state-transition), background var(--state-transition);
 }
 
 .tb-nav-item:hover {
   color: var(--tb-pink);
-  background: rgba(236, 72, 153, 0.08);
+  background: var(--state-hover-bg);
 }
 
 .tb-nav-item.active { color: var(--tb-text); }
@@ -506,7 +462,7 @@
   font-size: 13.5px;
   font-weight: 600;
   color: var(--tb-text-muted);
-  transition: color 0.15s ease, background 0.15s ease;
+  transition: color var(--state-transition), background var(--state-transition);
 }
 
 .tb-notif-btn.tb-notif-icon-only {
@@ -522,12 +478,12 @@
   color: var(--tb-text);
   box-shadow: 0 2px 6px -2px rgba(76, 45, 120, 0.2);
   cursor: pointer;
-  transition: all 0.18s ease;
+  transition: all var(--state-transition);
 }
 
 .tb-notif-btn.tb-notif-icon-only:hover {
   border-color: #d8b4fe;
-  background: #faf5ff;
+  background: var(--state-hover-bg);
   color: #7e22ce;
   transform: translateY(-1px);
   box-shadow: 0 4px 12px -2px rgba(126, 34, 206, 0.25);
@@ -535,7 +491,7 @@
 
 .tb-notif-btn:hover {
   color: var(--tb-pink);
-  background: rgba(236, 72, 153, 0.08);
+  background: var(--state-hover-bg);
 }
 
 .tb-notif-btn.tb-notif-icon-only .tb-notif-badge {
@@ -563,29 +519,13 @@
   box-shadow: 0 2px 8px rgba(236, 72, 153, 0.45);
 }
 
+/* Modifier: chiều rộng riêng cho panel thông báo */
 .tb-notif-dropdown {
-  position: absolute;
-  top: calc(100% + 10px);
-  right: 0;
   width: 370px;
   max-width: calc(100vw - 24px);
-  background: #fff;
-  border: 1px solid var(--tb-border);
+  padding: 0;
   border-radius: 18px;
-  box-shadow: 0 24px 48px -18px rgba(76, 45, 120, 0.35);
-  z-index: 40;
   overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
-
-.tb-notif-dropdown::before {
-  content: "";
-  position: absolute;
-  top: -10px;
-  left: 0;
-  right: 0;
-  height: 10px;
 }
 
 .tb-notif-header {
@@ -636,11 +576,11 @@
   border-bottom: 1px solid var(--tb-border);
   border-left: 3px solid transparent;
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition: background var(--state-transition);
 }
 
 .tb-notif-item:last-child { border-bottom: none; }
-.tb-notif-item:hover { background: var(--tb-surface-2); }
+.tb-notif-item:hover { background: var(--dropdown-item-hover-bg); }
 
 .tb-notif-item.unread {
   background: rgba(236, 72, 153, 0.06);
@@ -683,7 +623,7 @@
   padding: 2px 6px;
   border-radius: 6px;
   flex-shrink: 0;
-  transition: color 0.15s ease, background 0.15s ease;
+  transition: color var(--state-transition), background var(--state-transition);
 }
 
 .tb-notif-item-delete:hover {

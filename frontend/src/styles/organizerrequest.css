@@ -6,9 +6,9 @@
   --org-primary: #d91a63;
   --org-primary-dark: #b0124e;
   --org-primary-light: rgba(217, 26, 99, 0.16);
-  --org-text: #111827;
-  --org-text-muted: #111827;
-  --org-text-faint: #374151;
+  --org-text: var(--text-primary);
+  --org-text-muted: var(--text-secondary);
+  --org-text-faint: var(--text-muted);
   --org-radius: 16px;
 
   --org-success: #15803d;
@@ -25,6 +25,12 @@
   background: var(--org-bg);
   font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
   color: var(--org-text);
+}
+
+/* Trang public đặt trong .tb-app (đã có Header/Footer): không ép 100vh */
+.org-page.org-page--embedded {
+  min-height: auto;
+  background: transparent;
 }
 
 .org-container {
@@ -69,13 +75,13 @@
 
 .org-field label {
   font-size: 13px;
-  color: #111827;
+  color: var(--text-primary);
   font-weight: 700;
 }
 
 .org-field .optional {
   font-size: 11px;
-  color: #374151;
+  color: var(--text-secondary);
   font-weight: 500;
 }
 
@@ -90,20 +96,15 @@
   color: var(--org-text);
   background: var(--org-field-bg);
   box-sizing: border-box;
-  outline: none;
   resize: vertical;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color var(--state-transition), box-shadow var(--state-transition);
 }
 
-.org-field input::placeholder,
-.org-field textarea::placeholder {
-  color: var(--org-text-faint);
-}
-
-.org-field input:focus,
-.org-field textarea:focus {
+.org-field input:focus-visible,
+.org-field textarea:focus-visible {
   border-color: var(--org-primary);
   box-shadow: 0 0 0 3px var(--org-primary-light);
+  outline: none;
 }
 
 .org-button {
@@ -116,7 +117,7 @@
   font-size: 14.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.2s ease, transform 0.1s ease;
+  transition: background var(--state-transition), transform 0.1s ease;
 }
 
 .org-button:hover:not(:disabled) {
@@ -129,7 +130,7 @@
 
 .org-button:disabled {
   background: #faf5ff;
-  color: var(--org-text-faint);
+  color: var(--text-disabled);
   cursor: not-allowed;
 }
 
@@ -306,14 +307,15 @@
 }
 
 .org-filter-btn {
+  min-height: 32px;
   padding: 7px 14px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   border: 0.5px solid var(--org-line);
   background: transparent;
   color: var(--org-text-muted);
-  font-size: 13px;
+  font-size: var(--text-sm);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--state-transition);
 }
 
 .org-filter-btn:hover {
@@ -323,7 +325,7 @@
 .org-filter-btn.is-active {
   background: var(--org-primary);
   border-color: var(--org-primary);
-  color: #3c3552;
+  color: var(--text-on-dark);
 }
 
 /* Review modal */
@@ -385,7 +387,7 @@
   font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--state-transition);
 }
 
 .org-status-toggle button.is-approve.is-active {

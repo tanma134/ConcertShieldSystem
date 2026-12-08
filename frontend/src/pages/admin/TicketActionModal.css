@@ -15,7 +15,7 @@
   border: 1px solid #a79bb2;
   border-radius: 16px;
   background: #f7f1fc;
-  color: #2a2438;
+  color: var(--text-primary);
   box-shadow: 0 24px 80px rgba(80, 50, 120, 0.32);
 }
 
@@ -25,14 +25,14 @@
   right: 16px;
   border: 0;
   background: transparent;
-  color: #5c5473;
+  color: var(--text-secondary);
   font-size: 28px;
   cursor: pointer;
 }
 
 .ticket-action-close:disabled {
   cursor: not-allowed;
-  opacity: 0.5;
+  opacity: var(--disabled-opacity);
 }
 
 .ticket-action-eyebrow {
@@ -48,7 +48,7 @@
 
 .ticket-action-description {
   margin: 0 0 22px;
-  color: #7a7390;
+  color: var(--text-muted);
   line-height: 1.6;
 }
 
@@ -69,16 +69,10 @@
   padding: 12px;
   border: 1px solid #a79db3;
   border-radius: 8px;
-  outline: none;
   resize: vertical;
   background: #faf5ff;
-  color: #2a2438;
+  color: var(--text-primary);
   font: inherit;
-}
-
-.ticket-action-modal textarea:focus {
-  border-color: #a855f7;
-  box-shadow: 0 0 0 3px rgb(168 85 247 / 18%);
 }
 
 .ticket-action-error {
@@ -87,7 +81,7 @@
   border: 1px solid #8a4a58;
   border-radius: 8px;
   background: #fbe9ec;
-  color: #8f5a64;
+  color: var(--text-muted);
 }
 
 .ticket-action-buttons {
@@ -108,18 +102,18 @@
 
 .ticket-action-button:disabled {
   cursor: not-allowed;
-  opacity: 0.6;
+  opacity: var(--disabled-opacity);
 }
 
 .ticket-action-cancel {
   border: 1px solid #aaa1b6;
   background: #faf5ff;
-  color: #2a2438;
+  color: var(--text-primary);
 }
 
 .ticket-action-cancel:hover:not(:disabled) {
   border-color: #7e22ce;
-  background: #f3e8ff;
+  background: var(--state-hover-bg);
 }
 
 .ticket-action-cancel:focus-visible {

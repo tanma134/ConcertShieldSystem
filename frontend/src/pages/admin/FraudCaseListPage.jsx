@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import riskApi from "../../api/riskApi";
 import adminApi from "../../api/adminApi";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/authContextValue";
 import { Shell, Banner, fmt, errMsg, levelPill, statusPill, slaInfo } from "./frCommon";
 
 const LEVELS = ["", "Critical", "High", "Medium", "Low"];

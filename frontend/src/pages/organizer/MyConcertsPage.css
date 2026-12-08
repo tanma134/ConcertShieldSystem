@@ -21,26 +21,26 @@
 }
 
 .mc-head h1 {
-  font-size: 26px;
-  font-weight: 800;
+  font-size: var(--heading-page);
+  font-weight: 700;
+  line-height: 1.2;
   margin: 0 0 6px;
-  color: #1e1b2e;
+  color: var(--text-primary);
   letter-spacing: -0.02em;
 }
 
 .mc-head-sub {
   margin: 0;
-  font-size: 13.5px;
-  color: #6b6480;
+  font-size: var(--text-md);
+  color: var(--text-secondary);
   font-weight: 500;
 }
 
+/* Nút CTA đầu trang dùng đúng cỡ chuẩn tb-btn — không override kích thước. */
 .mc-create-btn {
   white-space: nowrap;
   text-decoration: none !important;
   box-shadow: 0 6px 16px rgba(168, 85, 247, 0.3);
-  padding: 10px 22px;
-  font-size: 13.5px;
 }
 
 /* Empty State Card */
@@ -60,12 +60,12 @@
 .mc-empty-card h3 {
   font-size: 20px;
   font-weight: 700;
-  color: #1e1b2e;
+  color: var(--text-primary);
   margin: 0 0 8px;
 }
 
 .mc-empty-card p {
-  color: #6b6480;
+  color: var(--text-secondary);
   font-size: 14px;
   margin: 0 0 24px;
   max-width: 440px;
@@ -87,7 +87,7 @@
   border-radius: 16px;
   padding: 20px 24px;
   box-shadow: 0 4px 18px rgba(124, 58, 237, 0.05);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all var(--state-transition) cubic-bezier(0.16, 1, 0.3, 1);
   position: relative;
   gap: 14px;
 }
@@ -118,7 +118,7 @@
   background: #f5f0fa;
   border: 1px solid #e9d5ff;
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
-  transition: transform 0.2s ease;
+  transition: transform var(--state-transition);
 }
 
 .mc-card:hover .mc-card-poster {
@@ -138,7 +138,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #8b83a0;
+  color: var(--text-muted);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.05em;
@@ -170,9 +170,9 @@
   margin: 0;
   font-size: 18px;
   font-weight: 800;
-  color: #1e1b2e;
+  color: var(--text-primary);
   line-height: 1.3;
-  transition: color 0.15s ease;
+  transition: color var(--state-transition);
 }
 
 .mc-card-title-link:hover .mc-card-title {
@@ -194,7 +194,7 @@
 
 .mc-status-draft {
   background: #f3f4f6;
-  color: #374151;
+  color: var(--text-secondary);
   border: 1px solid #d1d5db;
 }
 
@@ -218,7 +218,7 @@
 
 .mc-status-cancelled {
   background: #f8fafc;
-  color: #475569;
+  color: var(--text-secondary);
   border: 1px solid #cbd5e1;
 }
 
@@ -234,7 +234,7 @@
   align-items: center;
   gap: 8px;
   font-size: 13px;
-  color: #524b68;
+  color: var(--text-secondary);
   font-weight: 500;
 }
 
@@ -270,7 +270,7 @@
   text-decoration: none !important;
   box-shadow: 0 3px 10px rgba(16, 185, 129, 0.25);
   white-space: nowrap;
-  transition: all 0.15s ease;
+  transition: all var(--state-transition);
 }
 
 .mc-btn-live-checkin:hover {
@@ -291,7 +291,7 @@
   text-decoration: none !important;
   box-shadow: 0 3px 10px rgba(168, 85, 247, 0.22);
   white-space: nowrap;
-  transition: all 0.15s ease;
+  transition: all var(--state-transition);
 }
 
 .mc-btn-edit:hover {
@@ -322,7 +322,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #8b83a0;
+  color: var(--text-muted);
   margin-right: 2px;
 }
 
@@ -338,13 +338,13 @@
   font-size: 11.5px;
   font-weight: 600;
   text-decoration: none !important;
-  transition: all 0.15s ease;
+  transition: all var(--state-transition);
 }
 
 .mc-chip:hover {
-  background: #7e22ce;
+  background: var(--tb-primary-dark, #7e22ce);
   color: #ffffff !important;
-  border-color: #7e22ce;
+  border-color: var(--tb-primary-dark, #7e22ce);
 }
 
 .mc-footer-right {
@@ -364,7 +364,7 @@
   font-size: 11.5px;
   font-weight: 600;
   text-decoration: none !important;
-  transition: all 0.15s ease;
+  transition: all var(--state-transition);
   white-space: nowrap;
   cursor: pointer;
   background: none;
@@ -396,7 +396,7 @@
 }
 
 .mc-footer-action-danger:disabled {
-  opacity: 0.5;
+  opacity: var(--disabled-opacity);
   cursor: not-allowed;
 }
 

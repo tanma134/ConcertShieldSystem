@@ -483,7 +483,7 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
       title: "Remove Staff Member",
       message: `Are you sure you want to remove ${member.fullName} from this concert?`,
       confirmText: "Remove Staff",
-      confirmBtnStyle: { background: "#dc2626", color: "#ffffff" },
+      confirmBtnStyle: { background: "var(--tb-danger)", color: "var(--text-on-dark)" },
       onConfirm: async () => {
         setConfirmModal(null);
         setBusy(true);
@@ -582,7 +582,7 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
       title: "Delete Entry Gate",
       message: `Are you sure you want to delete gate "${gate.gateName}"? This action cannot be undone.`,
       confirmText: "Delete Gate",
-      confirmBtnStyle: { background: "#dc2626", color: "#ffffff" },
+      confirmBtnStyle: { background: "var(--tb-danger)", color: "var(--text-on-dark)" },
       onConfirm: async () => {
         setConfirmModal(null);
         try {
@@ -639,48 +639,48 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
   const summary = checkin?.summary;
 
   return (
-    <OrganizerShell title="Check-in & Staff Operations" theme="light">
+    <OrganizerShell title="Check-in & Staff Operations">
       <style>{`
         .cmp-scope h1, .cmp-scope h2, .cmp-scope h3, .cmp-scope h4 {
-          color: #0f172a !important;
+          color: var(--text-primary) !important;
         }
         .cmp-scope .ow-table th {
-          background: #f1f5f9 !important;
-          color: #334155 !important;
+          background: var(--tb-surface-2) !important;
+          color: var(--text-secondary) !important;
           font-weight: 700 !important;
           font-size: 0.8rem !important;
           text-transform: uppercase !important;
           letter-spacing: 0.04em !important;
-          border-bottom: 2px solid #cbd5e1 !important;
+          border-bottom: 2px solid var(--tb-border-strong) !important;
           border-top: none !important;
           padding: 12px 14px !important;
         }
         .cmp-scope .ow-table td {
-          background: #ffffff !important;
-          color: #0f172a !important;
-          border-bottom: 1px solid #e2e8f0 !important;
+          background: var(--tb-surface) !important;
+          color: var(--text-primary) !important;
+          border-bottom: 1px solid var(--tb-border) !important;
           padding: 12px 14px !important;
         }
         .cmp-scope .ow-table tr:hover td {
-          background: #f8fafc !important;
+          background: var(--tb-surface-2) !important;
         }
         .cmp-scope .ow-td-title {
-          color: #0f172a !important;
+          color: var(--text-primary) !important;
           font-weight: 600 !important;
         }
         .cmp-scope .ow-td-sub {
-          color: #64748b !important;
+          color: var(--text-secondary) !important;
         }
         .cmp-scope .tb-empty {
-          background: #f8fafc !important;
-          border: 1px dashed #cbd5e1 !important;
+          background: var(--tb-surface-2) !important;
+          border: 1px dashed var(--tb-border-strong) !important;
           border-radius: 8px !important;
-          color: #475569 !important;
+          color: var(--text-secondary) !important;
           text-align: center !important;
         }
         .cmp-candidate-box {
-          background: #f8fafc;
-          border: 1px solid #e2e8f0;
+          background: var(--tb-surface-2);
+          border: 1px solid var(--tb-border);
           border-radius: 10px;
           padding: 14px 16px;
           margin-bottom: 16px;
@@ -691,7 +691,7 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
         <div className="od-head" style={{ marginBottom: "20px", display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "16px" }}>
           <div>
             <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "6px", flexWrap: "wrap" }}>
-              <h1 style={{ margin: 0, fontSize: "1.75rem", fontWeight: 700, color: "#111827" }}>
+              <h1 style={{ margin: 0, fontSize: "var(--heading-page)", fontWeight: 700, color: 'var(--text-primary)' }}>
                 Staff & Gate Management
               </h1>
               {eventsList.length > 0 && (
@@ -701,11 +701,11 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
                   style={{
                     padding: "6px 12px",
                     borderRadius: "8px",
-                    border: "1px solid #cbd5e1",
+                    border: "1px solid var(--tb-border-strong)",
                     fontSize: "0.9rem",
                     fontWeight: 600,
-                    background: "#ffffff",
-                    color: "#1e293b",
+                    background: "var(--tb-surface)",
+                    color: 'var(--text-primary)',
                     cursor: "pointer",
                     boxShadow: "0 1px 2px rgba(0,0,0,0.05)"
                   }}
@@ -719,7 +719,7 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
                 </select>
               )}
             </div>
-            <p style={{ margin: 0, color: "#4b5563", fontSize: "0.95rem" }}>
+            <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: "0.95rem" }}>
               Configure gate assignments, staff shifts, and check-in access policies.
             </p>
           </div>
@@ -733,9 +733,9 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
                 borderRadius: "8px",
                 fontWeight: 600,
                 fontSize: "0.9rem",
-                background: "#ffffff",
-                border: "1px solid #0f172a",
-                color: "#0f172a",
+                background: "var(--tb-surface)",
+                border: "1px solid var(--text-primary)",
+                color: 'var(--text-primary)',
                 cursor: busy || !effectiveId ? "not-allowed" : "pointer",
                 boxShadow: "0 1px 2px rgba(0,0,0,0.05)"
               }}
@@ -749,10 +749,10 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
                 borderRadius: "8px",
                 fontWeight: 600,
                 fontSize: "0.9rem",
-                background: "linear-gradient(135deg, #d61f6e, #be185d)",
-                color: "#ffffff",
+                background: "var(--tb-gradient)",
+                color: "var(--text-on-dark)",
                 textDecoration: "none",
-                boxShadow: "0 2px 6px rgba(190, 24, 93, 0.35)",
+                boxShadow: "0 2px 6px var(--tb-shadow)",
                 display: "inline-flex",
                 alignItems: "center",
                 gap: "6px"
@@ -767,9 +767,9 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
                 borderRadius: "8px",
                 fontWeight: 600,
                 fontSize: "0.9rem",
-                background: "#ffffff",
-                border: "1px solid #be185d",
-                color: "#be185d",
+                background: "var(--tb-surface)",
+                border: "1px solid var(--tb-primary-dark)",
+                color: "var(--tb-primary-dark)",
                 textDecoration: "none",
                 boxShadow: "0 1px 2px rgba(0,0,0,0.05)"
               }}
@@ -790,9 +790,9 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
               fontSize: "0.9rem",
               fontWeight: 600,
               cursor: "pointer",
-              border: activeTab === "OPERATIONS" ? "1px solid #be185d" : "1px solid #e5e7eb",
-              background: activeTab === "OPERATIONS" ? "#be185d" : "#ffffff",
-              color: activeTab === "OPERATIONS" ? "#ffffff" : "#374151",
+              border: activeTab === "OPERATIONS" ? "1px solid var(--tb-primary-dark)" : "1px solid var(--tb-border)",
+              background: activeTab === "OPERATIONS" ? "var(--tb-primary-dark)" : "var(--tb-surface)",
+              color: activeTab === "OPERATIONS" ? "var(--tb-surface)" : "var(--text-secondary)",
               boxShadow: "0 1px 2px rgba(0,0,0,0.05)",
               transition: "all 0.15s ease",
             }}
@@ -808,9 +808,9 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
               fontSize: "0.9rem",
               fontWeight: 600,
               cursor: "pointer",
-              border: activeTab === "GATES" ? "1px solid #be185d" : "1px solid #e5e7eb",
-              background: activeTab === "GATES" ? "#be185d" : "#ffffff",
-              color: activeTab === "GATES" ? "#ffffff" : "#374151",
+              border: activeTab === "GATES" ? "1px solid var(--tb-primary-dark)" : "1px solid var(--tb-border)",
+              background: activeTab === "GATES" ? "var(--tb-primary-dark)" : "var(--tb-surface)",
+              color: activeTab === "GATES" ? "var(--tb-surface)" : "var(--text-secondary)",
               boxShadow: "0 1px 2px rgba(0,0,0,0.05)",
               transition: "all 0.15s ease",
             }}
@@ -826,9 +826,9 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
               fontSize: "0.9rem",
               fontWeight: 600,
               cursor: "pointer",
-              border: activeTab === "REPORT" ? "1px solid #be185d" : "1px solid #e5e7eb",
-              background: activeTab === "REPORT" ? "#be185d" : "#ffffff",
-              color: activeTab === "REPORT" ? "#ffffff" : "#374151",
+              border: activeTab === "REPORT" ? "1px solid var(--tb-primary-dark)" : "1px solid var(--tb-border)",
+              background: activeTab === "REPORT" ? "var(--tb-primary-dark)" : "var(--tb-surface)",
+              color: activeTab === "REPORT" ? "var(--tb-surface)" : "var(--text-secondary)",
               boxShadow: "0 1px 2px rgba(0,0,0,0.05)",
               transition: "all 0.15s ease",
             }}
@@ -846,20 +846,20 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
             {activeTab === "OPERATIONS" && (
               <div className="rp-staff-grid">
                 {/* Column 1: Assigned Staff Members */}
-                <div className="rp-section" style={{ background: "#ffffff", padding: "20px", borderRadius: "12px", border: "1px solid #e5e7eb" }}>
+                <div className="rp-section" style={{ background: "var(--tb-surface)", padding: "20px", borderRadius: "12px", border: "1px solid var(--tb-border)" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
                     <div>
-                      <h2 style={{ margin: "0 0 4px 0", fontSize: "1.2rem", fontWeight: 700, color: "#0f172a" }}>
+                      <h2 style={{ margin: "0 0 4px 0", fontSize: "1.2rem", fontWeight: 700, color: 'var(--text-primary)' }}>
                         On-Duty Staff & Gate Schedules ({staff.length})
                       </h2>
-                      <p style={{ margin: 0, color: "#475569", fontSize: "0.85rem" }}>
+                      <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: "0.85rem" }}>
                         Staff can only scan QR codes during their designated shift hours and at assigned gates.
                       </p>
                     </div>
                   </div>
 
                   {staff.length === 0 ? (
-                    <div className="tb-empty" style={{ padding: "32px 16px", background: "#f8fafc", border: "1px dashed #cbd5e1", borderRadius: "8px", color: "#475569" }}>
+                    <div className="tb-empty" style={{ padding: "32px 16px", background: "var(--tb-surface-2)", border: "1px dashed var(--tb-border-strong)", borderRadius: "8px", color: 'var(--text-secondary)' }}>
                       No staff members assigned yet. Search and assign staff from the right panel.
                     </div>
                   ) : (
@@ -898,15 +898,15 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
                                   <div className="ow-td-sub">{member.email}</div>
                                 </td>
                                 <td>
-                                  <div style={{ fontWeight: 600, color: "#111827" }}>
-                                    {(member.canCheckin ?? true) ? (member.gateName || "Main Gate") : <span style={{ color: "#94a3b8", fontWeight: 400 }}>No Gate (Non-checkin)</span>}
+                                  <div style={{ fontWeight: 600, color: 'var(--text-primary)' }}>
+                                    {(member.canCheckin ?? true) ? (member.gateName || "Main Gate") : <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>No Gate (Non-checkin)</span>}
                                   </div>
                                   {(member.canCheckin ?? true) && (gateCfg?.allowedTicketTypeList && gateCfg.allowedTicketTypeList.length > 0 ? (
-                                    <div style={{ fontSize: "0.78rem", color: "#0369a1", marginTop: "2px", fontWeight: 500 }}>
+                                    <div style={{ fontSize: "0.78rem", color: "var(--tb-info)", marginTop: "2px", fontWeight: 500 }}>
                                       Allowed: {gateCfg.allowedTicketTypeList.join(", ")}
                                     </div>
                                   ) : (
-                                    <div style={{ fontSize: "0.78rem", color: "#9ca3af", marginTop: "2px" }}>
+                                    <div style={{ fontSize: "0.78rem", color: 'var(--text-muted)', marginTop: "2px" }}>
                                       All Ticket Types
                                     </div>
                                   ))}
@@ -920,9 +920,9 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
                                           padding: "2px 6px",
                                           borderRadius: "4px",
                                           fontWeight: 600,
-                                          background: onDuty ? "#ecfdf5" : "#fef2f2",
-                                          color: onDuty ? "#065f46" : "#991b1b",
-                                          border: `1px solid ${onDuty ? "#a7f3d0" : "#fecaca"}`,
+                                          background: onDuty ? "var(--tb-success-soft)" : "var(--tb-danger-soft)",
+                                          color: onDuty ? "var(--tb-success)" : "var(--tb-danger)",
+                                          border: `1px solid ${onDuty ? "var(--tb-success-soft)" : "var(--tb-danger-soft)"}`,
                                         }}
                                       >
                                         {onDuty ? "ON SHIFT" : "OFF SHIFT"}
@@ -930,17 +930,17 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
                                     </div>
                                     {sTime && eTime ? (
                                       <>
-                                        <div style={{ fontSize: "0.82rem", color: "#0f172a" }}>
-                                          <span style={{ color: "#64748b", fontWeight: 600 }}>From:</span>{" "}
+                                        <div style={{ fontSize: "0.82rem", color: 'var(--text-primary)' }}>
+                                          <span style={{ color: 'var(--text-muted)', fontWeight: 600 }}>From:</span>{" "}
                                           <strong>{fromDisplay}</strong>
                                         </div>
-                                        <div style={{ fontSize: "0.82rem", color: "#0f172a" }}>
-                                          <span style={{ color: "#64748b", fontWeight: 600 }}>To:</span>{" "}
+                                        <div style={{ fontSize: "0.82rem", color: 'var(--text-primary)' }}>
+                                          <span style={{ color: 'var(--text-muted)', fontWeight: 600 }}>To:</span>{" "}
                                           <strong>{toDisplay}</strong>
                                         </div>
                                       </>
                                     ) : (
-                                      <div style={{ fontSize: "0.82rem", color: "#64748b" }}>All Day / Unset</div>
+                                      <div style={{ fontSize: "0.82rem", color: 'var(--text-muted)' }}>All Day / Unset</div>
                                     )}
                                   </div>
                                 </td>
@@ -959,18 +959,18 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
                                             !!(member.canCheckin || member.canManageIncidents)
                                           )
                                         }
-                                        style={{ width: "14px", height: "14px", marginTop: "2px", padding: 0, accentColor: "#d61f6e" }}
+                                        style={{ width: "14px", height: "14px", marginTop: "2px", padding: 0, accentColor: "var(--tb-pink)" }}
                                       />
                                       <div style={{ display: "flex", flexDirection: "column" }}>
                                         <span>
                                           <strong>Check-in Staff:</strong>{" "}
                                           {member.canCheckin || member.canManageIncidents ? (
-                                            <strong style={{ color: "#059669" }}>Allowed</strong>
+                                            <strong style={{ color: "var(--tb-success)" }}>Allowed</strong>
                                           ) : (
-                                            <span style={{ color: "#9ca3af" }}>No</span>
+                                            <span style={{ color: 'var(--text-muted)' }}>No</span>
                                           )}
                                         </span>
-                                        <span style={{ fontSize: "0.72rem", color: "#64748b" }}>
+                                        <span style={{ fontSize: "0.72rem", color: 'var(--text-muted)' }}>
                                           Gate Assignment, QR/Manual/Offline Check-in, On-site Incidents
                                         </span>
                                       </div>
@@ -989,18 +989,18 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
                                             !!member.canManageSupportCases
                                           )
                                         }
-                                        style={{ width: "14px", height: "14px", marginTop: "2px", padding: 0, accentColor: "#d61f6e" }}
+                                        style={{ width: "14px", height: "14px", marginTop: "2px", padding: 0, accentColor: "var(--tb-pink)" }}
                                       />
                                       <div style={{ display: "flex", flexDirection: "column" }}>
                                         <span>
                                           <strong>Security/Support Staff:</strong>{" "}
                                           {member.canManageSupportCases ? (
-                                            <strong style={{ color: "#059669" }}>Allowed</strong>
+                                            <strong style={{ color: "var(--tb-success)" }}>Allowed</strong>
                                           ) : (
-                                            <span style={{ color: "#9ca3af" }}>No</span>
+                                            <span style={{ color: 'var(--text-muted)' }}>No</span>
                                           )}
                                         </span>
-                                        <span style={{ fontSize: "0.72rem", color: "#64748b" }}>
+                                        <span style={{ fontSize: "0.72rem", color: 'var(--text-muted)' }}>
                                           Support Cases (Create/View/Resolve), Fraud Cases & Risk Decisions
                                         </span>
                                       </div>
@@ -1019,18 +1019,18 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
                                             !!member.canReviewReturns
                                           )
                                         }
-                                        style={{ width: "14px", height: "14px", marginTop: "2px", padding: 0, accentColor: "#d61f6e" }}
+                                        style={{ width: "14px", height: "14px", marginTop: "2px", padding: 0, accentColor: "var(--tb-pink)" }}
                                       />
                                       <div style={{ display: "flex", flexDirection: "column" }}>
                                         <span>
                                           <strong>Ticketing/Operations Staff:</strong>{" "}
                                           {member.canReviewReturns ? (
-                                            <strong style={{ color: "#059669" }}>Allowed</strong>
+                                            <strong style={{ color: "var(--tb-success)" }}>Allowed</strong>
                                           ) : (
-                                            <span style={{ color: "#9ca3af" }}>No</span>
+                                            <span style={{ color: 'var(--text-muted)' }}>No</span>
                                           )}
                                         </span>
-                                        <span style={{ fontSize: "0.72rem", color: "#64748b" }}>
+                                        <span style={{ fontSize: "0.72rem", color: 'var(--text-muted)' }}>
                                           Process Full/Partial Refund, View Seat/Ticket Status History
                                         </span>
                                       </div>
@@ -1044,7 +1044,7 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
                                       className="ow-link"
                                       disabled={busy}
                                       onClick={() => openEditShiftModal(member)}
-                                      style={{ color: "#2563eb", fontWeight: 600 }}
+                                      style={{ color: "var(--tb-info)", fontWeight: 600 }}
                                     >
                                       Edit Shift
                                     </button>
@@ -1068,16 +1068,16 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
                 </div>
 
                 {/* Column 2: Assign Candidate Staff */}
-                <div className="rp-section" style={{ background: "#ffffff", padding: "20px", borderRadius: "12px", border: "1px solid #e5e7eb" }}>
+                <div className="rp-section" style={{ background: "var(--tb-surface)", padding: "20px", borderRadius: "12px", border: "1px solid var(--tb-border)" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
-                    <h2 style={{ margin: 0, fontSize: "1.2rem", fontWeight: 700, color: "#0f172a" }}>Assign Staff to Gate</h2>
-                    <Link to="/organizer/staff" style={{ fontSize: "0.85rem", color: "#2563eb", textDecoration: "none", fontWeight: 600 }}>
+                    <h2 style={{ margin: 0, fontSize: "1.2rem", fontWeight: 700, color: 'var(--text-primary)' }}>Assign Staff to Gate</h2>
+                    <Link to="/organizer/staff" style={{ fontSize: "0.85rem", color: "var(--tb-info)", textDecoration: "none", fontWeight: 600 }}>
                       + Manage Accounts
                     </Link>
                   </div>
 
                   <div className="cmp-candidate-box">
-                    <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 600, color: "#334155", marginBottom: "6px" }}>
+                    <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 600, color: 'var(--text-secondary)', marginBottom: "6px" }}>
                       Search candidate by name or email
                     </label>
                     <div style={{ display: "flex", gap: "10px" }}>
@@ -1091,10 +1091,10 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
                           flex: 1,
                           padding: "8px 12px",
                           borderRadius: "8px",
-                          border: "1px solid #cbd5e1",
+                          border: "1px solid var(--tb-border-strong)",
                           fontSize: "0.9rem",
-                          background: "#ffffff",
-                          color: "#0f172a",
+                          background: "var(--tb-surface)",
+                          color: 'var(--text-primary)',
                           outline: "none"
                         }}
                       />
@@ -1107,8 +1107,8 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
                           borderRadius: "8px",
                           fontWeight: 600,
                           fontSize: "0.9rem",
-                          background: "linear-gradient(135deg, #d61f6e, #be185d)",
-                          color: "#ffffff",
+                          background: "var(--tb-gradient)",
+                          color: "var(--text-on-dark)",
                           border: "none",
                           cursor: "pointer",
                           boxShadow: "0 1px 3px rgba(190, 24, 93, 0.25)"
@@ -1120,7 +1120,7 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
                   </div>
 
                   {searched && candidates.length === 0 && (
-                    <div className="tb-empty" style={{ padding: "32px 16px", background: "#f8fafc", border: "1px dashed #cbd5e1", borderRadius: "8px", color: "#475569" }}>
+                    <div className="tb-empty" style={{ padding: "32px 16px", background: "var(--tb-surface-2)", border: "1px dashed var(--tb-border-strong)", borderRadius: "8px", color: 'var(--text-secondary)' }}>
                       No staff accounts found. Create new staff accounts in the{" "}
                       <Link to="/organizer/staff"><strong>Staff Directory</strong></Link>.
                     </div>
@@ -1167,52 +1167,52 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
                                   ) : (
                                     <div style={{ display: "flex", flexDirection: "column", gap: "10px", alignItems: "flex-start", width: "100%", maxWidth: "420px" }}>
                                       {/* 3 Staff Roles Selection */}
-                                      <div style={{ display: "flex", flexDirection: "column", gap: "8px", width: "100%", padding: "10px 12px", background: "#f8fafc", borderRadius: "8px", border: "1px solid #e2e8f0" }}>
-                                        <span style={{ fontSize: "0.8rem", fontWeight: 700, color: "#0f172a" }}>Select Staff Role(s):</span>
+                                      <div style={{ display: "flex", flexDirection: "column", gap: "8px", width: "100%", padding: "10px 12px", background: "var(--tb-surface-2)", borderRadius: "8px", border: "1px solid var(--tb-border)" }}>
+                                        <span style={{ fontSize: "0.8rem", fontWeight: 700, color: 'var(--text-primary)' }}>Select Staff Role(s):</span>
                                         <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
                                           {/* 1. Check-in Staff */}
-                                          <label style={{ display: "flex", gap: "8px", alignItems: "flex-start", fontSize: "0.8rem", cursor: "pointer", color: isCheckin ? "#0f172a" : "#475569", padding: "6px 8px", borderRadius: "6px", background: isCheckin ? "#fdf2f8" : "#ffffff", border: `1px solid ${isCheckin ? "#f472b6" : "#e2e8f0"}` }}>
+                                          <label style={{ display: "flex", gap: "8px", alignItems: "flex-start", fontSize: "0.8rem", cursor: "pointer", color: isCheckin ? "var(--text-primary)" : "var(--text-secondary)", padding: "6px 8px", borderRadius: "6px", background: isCheckin ? "var(--tb-pink-light)" : "var(--tb-surface)", border: `1px solid ${isCheckin ? "var(--tb-pink)" : "var(--tb-border)"}` }}>
                                             <input
                                               type="checkbox"
                                               checked={isCheckin}
                                               onChange={(e) => setCheckinByStaff({ ...checkinByStaff, [candidate.userId]: e.target.checked })}
-                                              style={{ width: "15px", height: "15px", marginTop: "2px", padding: 0, accentColor: "#d61f6e" }}
+                                              style={{ width: "15px", height: "15px", marginTop: "2px", padding: 0, accentColor: "var(--tb-pink)" }}
                                             />
                                             <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-                                              <span style={{ fontWeight: 700, color: "#0f172a" }}>1. Check-in Staff</span>
-                                              <span style={{ fontSize: "0.73rem", color: "#475569", lineHeight: 1.35 }}>
+                                              <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>1. Check-in Staff</span>
+                                              <span style={{ fontSize: "0.73rem", color: 'var(--text-secondary)', lineHeight: 1.35 }}>
                                                 View Gate Assignment, Scan Dynamic QR / Manual Check-in / Lookup Ticket / Scan History, Offline Check-in & Sync, Report & Escalate On-site Incidents
                                               </span>
                                             </div>
                                           </label>
 
                                           {/* 2. Security/Support Staff */}
-                                          <label style={{ display: "flex", gap: "8px", alignItems: "flex-start", fontSize: "0.8rem", cursor: "pointer", color: canSupport ? "#0f172a" : "#475569", padding: "6px 8px", borderRadius: "6px", background: canSupport ? "#fdf2f8" : "#ffffff", border: `1px solid ${canSupport ? "#f472b6" : "#e2e8f0"}` }}>
+                                          <label style={{ display: "flex", gap: "8px", alignItems: "flex-start", fontSize: "0.8rem", cursor: "pointer", color: canSupport ? "var(--text-primary)" : "var(--text-secondary)", padding: "6px 8px", borderRadius: "6px", background: canSupport ? "var(--tb-pink-light)" : "var(--tb-surface)", border: `1px solid ${canSupport ? "var(--tb-pink)" : "var(--tb-border)"}` }}>
                                             <input
                                               type="checkbox"
                                               checked={canSupport}
                                               onChange={(e) => setSupportByStaff({ ...supportByStaff, [candidate.userId]: e.target.checked })}
-                                              style={{ width: "15px", height: "15px", marginTop: "2px", padding: 0, accentColor: "#d61f6e" }}
+                                              style={{ width: "15px", height: "15px", marginTop: "2px", padding: 0, accentColor: "var(--tb-pink)" }}
                                             />
                                             <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-                                              <span style={{ fontWeight: 700, color: "#0f172a" }}>2. Security/Support Staff</span>
-                                              <span style={{ fontSize: "0.73rem", color: "#475569", lineHeight: 1.35 }}>
+                                              <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>2. Security/Support Staff</span>
+                                              <span style={{ fontSize: "0.73rem", color: 'var(--text-secondary)', lineHeight: 1.35 }}>
                                                 View / Create / Resolve Support Cases, View & Resolve Fraud Cases, View Risk Decision Details
                                               </span>
                                             </div>
                                           </label>
 
                                           {/* 3. Ticketing/Operations Staff */}
-                                          <label style={{ display: "flex", gap: "8px", alignItems: "flex-start", fontSize: "0.8rem", cursor: "pointer", color: canReview ? "#0f172a" : "#475569", padding: "6px 8px", borderRadius: "6px", background: canReview ? "#fdf2f8" : "#ffffff", border: `1px solid ${canReview ? "#f472b6" : "#e2e8f0"}` }}>
+                                          <label style={{ display: "flex", gap: "8px", alignItems: "flex-start", fontSize: "0.8rem", cursor: "pointer", color: canReview ? "var(--text-primary)" : "var(--text-secondary)", padding: "6px 8px", borderRadius: "6px", background: canReview ? "var(--tb-pink-light)" : "var(--tb-surface)", border: `1px solid ${canReview ? "var(--tb-pink)" : "var(--tb-border)"}` }}>
                                             <input
                                               type="checkbox"
                                               checked={canReview}
                                               onChange={(e) => setReviewByStaff({ ...reviewByStaff, [candidate.userId]: e.target.checked })}
-                                              style={{ width: "15px", height: "15px", marginTop: "2px", padding: 0, accentColor: "#d61f6e" }}
+                                              style={{ width: "15px", height: "15px", marginTop: "2px", padding: 0, accentColor: "var(--tb-pink)" }}
                                             />
                                             <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-                                              <span style={{ fontWeight: 700, color: "#0f172a" }}>3. Ticketing/Operations Staff</span>
-                                              <span style={{ fontSize: "0.73rem", color: "#475569", lineHeight: 1.35 }}>
+                                              <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>3. Ticketing/Operations Staff</span>
+                                              <span style={{ fontSize: "0.73rem", color: 'var(--text-secondary)', lineHeight: 1.35 }}>
                                                 Process Full/Partial Refund, View Seat/Ticket Status History
                                               </span>
                                             </div>
@@ -1222,12 +1222,12 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
 
                                       {/* Gate & Shift time parameters: ONLY visible if Check-in is selected */}
                                       {isCheckin ? (
-                                        <div style={{ display: "flex", flexDirection: "column", gap: "8px", width: "100%", padding: "10px", background: "#fdf2f8", borderRadius: "8px", border: "1px solid #fbcfe8" }}>
+                                        <div style={{ display: "flex", flexDirection: "column", gap: "8px", width: "100%", padding: "10px", background: "var(--tb-pink-light)", borderRadius: "8px", border: "1px solid var(--tb-pink-soft)" }}>
                                           {/* Gate selection */}
                                           <div style={{ display: "flex", alignItems: "center", gap: "6px", width: "100%" }}>
-                                            <span style={{ fontSize: "0.8rem", color: "#831843", width: "45px", fontWeight: 600 }}>Gate:</span>
+                                            <span style={{ fontSize: "0.8rem", color: "var(--tb-primary-dark)", width: "45px", fontWeight: 600 }}>Gate:</span>
                                             <select
-                                              style={{ padding: "5px 8px", fontSize: "0.85rem", flex: 1, background: "#ffffff", color: "#0f172a", border: "1px solid #f472b6", borderRadius: "6px" }}
+                                              style={{ padding: "5px 8px", fontSize: "0.85rem", flex: 1, background: "var(--tb-surface)", color: 'var(--text-primary)', border: "1px solid var(--tb-pink)", borderRadius: "6px" }}
                                               value={currentChosenGate}
                                               onChange={(e) =>
                                                 setGateByStaff({ ...gateByStaff, [candidate.userId]: e.target.value })
@@ -1244,37 +1244,37 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
                                           {/* Shift hours from/to datetime selection */}
                                           <div style={{ display: "flex", flexDirection: "column", gap: "6px", width: "100%" }}>
                                             <div style={{ display: "flex", alignItems: "center", gap: "6px", width: "100%" }}>
-                                              <span style={{ fontSize: "0.8rem", color: "#831843", width: "45px", fontWeight: 600 }}>From:</span>
+                                              <span style={{ fontSize: "0.8rem", color: "var(--tb-primary-dark)", width: "45px", fontWeight: 600 }}>From:</span>
                                               <input
                                                 type="datetime-local"
                                                 value={currentStartDt}
                                                 onChange={(e) =>
                                                   setShiftStartDateTimeByStaff({ ...shiftStartDateTimeByStaff, [candidate.userId]: e.target.value })
                                                 }
-                                                style={{ padding: "5px 8px", fontSize: "0.82rem", borderRadius: "6px", border: "1px solid #f472b6", flex: 1, background: "#ffffff", color: "#0f172a" }}
+                                                style={{ padding: "5px 8px", fontSize: "0.82rem", borderRadius: "6px", border: "1px solid var(--tb-pink)", flex: 1, background: "var(--tb-surface)", color: 'var(--text-primary)' }}
                                               />
                                             </div>
                                             <div style={{ display: "flex", alignItems: "center", gap: "6px", width: "100%" }}>
-                                              <span style={{ fontSize: "0.8rem", color: "#831843", width: "45px", fontWeight: 600 }}>To:</span>
+                                              <span style={{ fontSize: "0.8rem", color: "var(--tb-primary-dark)", width: "45px", fontWeight: 600 }}>To:</span>
                                               <input
                                                 type="datetime-local"
                                                 value={currentEndDt}
                                                 onChange={(e) =>
                                                   setShiftEndDateTimeByStaff({ ...shiftEndDateTimeByStaff, [candidate.userId]: e.target.value })
                                                 }
-                                                style={{ padding: "5px 8px", fontSize: "0.82rem", borderRadius: "6px", border: "1px solid #f472b6", flex: 1, background: "#ffffff", color: "#0f172a" }}
+                                                style={{ padding: "5px 8px", fontSize: "0.82rem", borderRadius: "6px", border: "1px solid var(--tb-pink)", flex: 1, background: "var(--tb-surface)", color: 'var(--text-primary)' }}
                                               />
                                             </div>
                                           </div>
 
                                           {gateCfg?.allowedTicketTypeList && gateCfg.allowedTicketTypeList.length > 0 && (
-                                            <div style={{ fontSize: "0.75rem", color: "#9d174d", fontWeight: 500 }}>
+                                            <div style={{ fontSize: "0.75rem", color: "var(--tb-primary-dark)", fontWeight: 500 }}>
                                               Tickets: {gateCfg.allowedTicketTypeList.join(", ")}
                                             </div>
                                           )}
 
                                           {currentEv?.startsAt && (
-                                            <small style={{ color: "#64748b", fontSize: "0.72rem" }}>
+                                            <small style={{ color: 'var(--text-muted)', fontSize: "0.72rem" }}>
                                               Concert schedule: {formatEventDateTime(currentEv.startsAt)}
                                               {currentEv.endsAt ? ` – ${formatEventDateTime(currentEv.endsAt)}` : ""}
                                             </small>
@@ -1288,10 +1288,10 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
                                                 style={{
                                                   marginTop: "4px",
                                                   padding: "8px 10px",
-                                                  background: "#fffbeb",
-                                                  border: "1px solid #f59e0b",
+                                                  background: "var(--tb-warning-soft)",
+                                                  border: "1px solid var(--tb-warning)",
                                                   borderRadius: "6px",
-                                                  color: "#92400e",
+                                                  color: "var(--tb-warning)",
                                                   fontSize: "0.76rem",
                                                   lineHeight: "1.4",
                                                   fontWeight: 600,
@@ -1303,7 +1303,7 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
                                           })()}
                                         </div>
                                       ) : (
-                                        <div style={{ fontSize: "0.78rem", color: "#64748b", fontStyle: "italic", background: "#f8fafc", padding: "8px 10px", borderRadius: "6px", border: "1px dashed #cbd5e1", width: "100%" }}>
+                                        <div style={{ fontSize: "0.78rem", color: 'var(--text-muted)', fontStyle: "italic", background: "var(--tb-surface-2)", padding: "8px 10px", borderRadius: "6px", border: "1px dashed var(--tb-border-strong)", width: "100%" }}>
                                           Non-checkin staff. No gate or scanning schedule required.
                                         </div>
                                       )}
@@ -1315,8 +1315,8 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
                                           padding: "7px 16px",
                                           borderRadius: "6px",
                                           fontWeight: 600,
-                                          background: "linear-gradient(135deg, #d61f6e, #be185d)",
-                                          color: "#ffffff",
+                                          background: "var(--tb-gradient)",
+                                          color: "var(--text-on-dark)",
                                           border: "none",
                                           cursor: "pointer",
                                           alignSelf: "flex-end",
@@ -1343,13 +1343,13 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
 
             {/* ================= TAB 2: ENTRY GATES & TICKET RULES ================= */}
             {activeTab === "GATES" && (
-              <div className="rp-section" style={{ background: "#ffffff", padding: "24px", borderRadius: "12px", border: "1px solid #e5e7eb" }}>
+              <div className="rp-section" style={{ background: "var(--tb-surface)", padding: "24px", borderRadius: "12px", border: "1px solid var(--tb-border)" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
                   <div>
-                    <h2 style={{ margin: "0 0 4px 0", fontSize: "1.3rem", fontWeight: 700, color: "#0f172a" }}>
+                    <h2 style={{ margin: "0 0 4px 0", fontSize: "1.3rem", fontWeight: 700, color: 'var(--text-primary)' }}>
                       Event Gates & Ticket Type Routing Policies ({gatesList.length})
                     </h2>
-                    <p style={{ margin: 0, color: "#475569", fontSize: "0.9rem" }}>
+                    <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: "0.9rem" }}>
                       Designate specific physical gates and enforce admission ticket types (e.g. VIP Gate only accepts VIP Diamond, General Gate accepts GA/Standard).
                     </p>
                   </div>
@@ -1361,11 +1361,11 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
                       borderRadius: "8px",
                       fontWeight: 600,
                       fontSize: "0.9rem",
-                      background: "linear-gradient(135deg, #d61f6e, #be185d)",
-                      color: "#ffffff",
+                      background: "var(--tb-gradient)",
+                      color: "var(--text-on-dark)",
                       border: "none",
                       cursor: "pointer",
-                      boxShadow: "0 2px 6px rgba(190, 24, 93, 0.35)",
+                      boxShadow: "0 2px 6px var(--tb-shadow)",
                       whiteSpace: "nowrap"
                     }}
                   >
@@ -1374,7 +1374,7 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
                 </div>
 
                 {gatesList.length === 0 ? (
-                  <div style={{ padding: "32px", textAlign: "center", background: "#f8fafc", border: "1px dashed #cbd5e1", borderRadius: "8px", color: "#475569" }}>
+                  <div style={{ padding: "32px", textAlign: "center", background: "var(--tb-surface-2)", border: "1px dashed var(--tb-border-strong)", borderRadius: "8px", color: 'var(--text-secondary)' }}>
                     No designated gates configured yet. Click <strong>+ Add New Gate</strong> to establish VIP and Standard admission channels!
                   </div>
                 ) : (
@@ -1392,7 +1392,7 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
                         {gatesList.map((gate) => (
                           <tr key={gate.gateId}>
                             <td>
-                              <strong style={{ color: "#111827", fontSize: "1rem" }}>{gate.gateName}</strong>
+                              <strong style={{ color: 'var(--text-primary)', fontSize: "1rem" }}>{gate.gateName}</strong>
                             </td>
                             <td>
                               <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
@@ -1403,9 +1403,9 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
                                       <span
                                         key={type}
                                         style={{
-                                          background: isVip ? "#fef3c7" : "#e0f2fe",
-                                          color: isVip ? "#92400e" : "#0369a1",
-                                          border: `1px solid ${isVip ? "#fde68a" : "#bae6fd"}`,
+                                          background: isVip ? "var(--tb-warning-soft)" : "var(--tb-info-soft)",
+                                          color: isVip ? "var(--tb-warning)" : "var(--tb-info)",
+                                          border: `1px solid ${isVip ? "var(--tb-warning-soft)" : "var(--tb-info-soft)"}`,
                                           padding: "3px 8px",
                                           borderRadius: "6px",
                                           fontSize: "0.82rem",
@@ -1417,13 +1417,13 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
                                     );
                                   })
                                 ) : (
-                                  <span style={{ background: "#f3f4f6", color: "#4b5563", padding: "2px 8px", borderRadius: "6px", fontSize: "0.82rem" }}>
+                                  <span style={{ background: "var(--tb-surface-2)", color: 'var(--text-secondary)', padding: "2px 8px", borderRadius: "6px", fontSize: "0.82rem" }}>
                                     All Ticket Types (Mixed Entry)
                                   </span>
                                 )}
                               </div>
                             </td>
-                            <td style={{ color: "#4b5563" }}>{gate.description || "—"}</td>
+                            <td style={{ color: 'var(--text-secondary)' }}>{gate.description || "—"}</td>
                             <td style={{ textAlign: "right" }}>
                               <button
                                 type="button"
@@ -1444,13 +1444,13 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
 
 {/* ================= TAB 3: ADMISSION ATTENDANCE REPORT ================= */}
             {activeTab === "REPORT" && (
-              <div style={{ background: "#ffffff", padding: "28px", borderRadius: "14px", border: "1px solid #e2e8f0", boxShadow: "0 1px 3px rgba(0,0,0,0.05)" }}>
+              <div style={{ background: "var(--tb-surface)", padding: "28px", borderRadius: "14px", border: "1px solid var(--tb-border)", boxShadow: "0 1px 3px rgba(0,0,0,0.05)" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "16px", flexWrap: "wrap", marginBottom: "20px" }}>
                   <div>
-                    <h2 style={{ margin: "0 0 4px 0", fontSize: "1.35rem", fontWeight: 700, color: "#111827" }}>
+                    <h2 style={{ margin: "0 0 4px 0", fontSize: "1.35rem", fontWeight: 700, color: 'var(--text-primary)' }}>
                       Attendance & Admission Summary
                     </h2>
-                    <p style={{ margin: 0, color: "#64748b", fontSize: "0.9rem" }}>
+                    <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: "0.9rem" }}>
                       Live snapshot of check-in throughput and venue gate attendance.
                     </p>
                   </div>
@@ -1461,9 +1461,9 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
                     style={{
                       padding: "10px 18px",
                       borderRadius: "10px",
-                      border: "1px solid #be185d",
-                      background: busy || !effectiveId ? "#f9d4e4" : "#be185d",
-                      color: busy || !effectiveId ? "#9d174d" : "#ffffff",
+                      border: "1px solid var(--tb-primary-dark)",
+                      background: busy || !effectiveId ? "var(--tb-pink-soft)" : "var(--tb-primary-dark)",
+                      color: busy || !effectiveId ? "var(--tb-primary-dark)" : "var(--tb-surface)",
                       fontWeight: 600,
                       fontSize: "0.9rem",
                       cursor: busy || !effectiveId ? "not-allowed" : "pointer",
@@ -1475,50 +1475,50 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
                 </div>
 
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "16px", marginTop: "16px" }}>
-                  <div style={{ background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: "12px", padding: "20px", boxShadow: "0 1px 3px rgba(0,0,0,0.03)" }}>
-                    <div style={{ fontSize: "0.82rem", fontWeight: 600, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.04em", marginBottom: "8px" }}>
+                  <div style={{ background: "var(--tb-surface)", border: "1px solid var(--tb-border)", borderRadius: "12px", padding: "20px", boxShadow: "0 1px 3px rgba(0,0,0,0.03)" }}>
+                    <div style={{ fontSize: "0.82rem", fontWeight: 600, color: 'var(--text-muted)', textTransform: "uppercase", letterSpacing: "0.04em", marginBottom: "8px" }}>
                       Total Issued Tickets
                     </div>
-                    <div style={{ fontSize: "2rem", fontWeight: 800, color: "#0f172a" }}>
+                    <div style={{ fontSize: "2rem", fontWeight: 800, color: 'var(--text-primary)' }}>
                       {summary?.totalTickets ?? 0}
                     </div>
                   </div>
-                  <div style={{ background: "#ffffff", border: "1px solid #fbcfe8", borderRadius: "12px", padding: "20px", boxShadow: "0 2px 6px rgba(190, 24, 93, 0.08)" }}>
-                    <div style={{ fontSize: "0.82rem", fontWeight: 600, color: "#be185d", textTransform: "uppercase", letterSpacing: "0.04em", marginBottom: "8px" }}>
+                  <div style={{ background: "var(--tb-surface)", border: "1px solid var(--tb-pink-soft)", borderRadius: "12px", padding: "20px", boxShadow: "0 2px 6px rgba(190, 24, 93, 0.08)" }}>
+                    <div style={{ fontSize: "0.82rem", fontWeight: 600, color: "var(--tb-primary-dark)", textTransform: "uppercase", letterSpacing: "0.04em", marginBottom: "8px" }}>
                       Checked-in Attendance
                     </div>
-                    <div style={{ fontSize: "2rem", fontWeight: 800, color: "#be185d" }}>
+                    <div style={{ fontSize: "2rem", fontWeight: 800, color: "var(--tb-primary-dark)" }}>
                       {summary?.checkedIn ?? 0}
                     </div>
                   </div>
-                  <div style={{ background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: "12px", padding: "20px", boxShadow: "0 1px 3px rgba(0,0,0,0.03)" }}>
-                    <div style={{ fontSize: "0.82rem", fontWeight: 600, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.04em", marginBottom: "8px" }}>
+                  <div style={{ background: "var(--tb-surface)", border: "1px solid var(--tb-border)", borderRadius: "12px", padding: "20px", boxShadow: "0 1px 3px rgba(0,0,0,0.03)" }}>
+                    <div style={{ fontSize: "0.82rem", fontWeight: 600, color: 'var(--text-muted)', textTransform: "uppercase", letterSpacing: "0.04em", marginBottom: "8px" }}>
                       Not Checked-in
                     </div>
-                    <div style={{ fontSize: "2rem", fontWeight: 800, color: "#0f172a" }}>
+                    <div style={{ fontSize: "2rem", fontWeight: 800, color: 'var(--text-primary)' }}>
                       {summary?.notCheckedIn ?? 0}
                     </div>
                   </div>
-                  <div style={{ background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: "12px", padding: "20px", boxShadow: "0 1px 3px rgba(0,0,0,0.03)" }}>
-                    <div style={{ fontSize: "0.82rem", fontWeight: 600, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.04em", marginBottom: "8px" }}>
+                  <div style={{ background: "var(--tb-surface)", border: "1px solid var(--tb-border)", borderRadius: "12px", padding: "20px", boxShadow: "0 1px 3px rgba(0,0,0,0.03)" }}>
+                    <div style={{ fontSize: "0.82rem", fontWeight: 600, color: 'var(--text-muted)', textTransform: "uppercase", letterSpacing: "0.04em", marginBottom: "8px" }}>
                       Refunded / Returned
                     </div>
-                    <div style={{ fontSize: "2rem", fontWeight: 800, color: "#0f172a" }}>
+                    <div style={{ fontSize: "2rem", fontWeight: 800, color: 'var(--text-primary)' }}>
                       {summary?.returned ?? 0}
                     </div>
                   </div>
                 </div>
 
-                <div style={{ background: "#f1f5f9", height: "10px", borderRadius: "8px", overflow: "hidden", marginTop: "28px" }}>
-                  <div style={{ width: `${summary?.checkInRatePercent ?? 0}%`, height: "100%", background: "linear-gradient(90deg, #d61f6e, #be185d)", borderRadius: "8px", transition: "width 0.4s ease" }}></div>
+                <div style={{ background: "var(--tb-surface-2)", height: "10px", borderRadius: "8px", overflow: "hidden", marginTop: "28px" }}>
+                  <div style={{ width: `${summary?.checkInRatePercent ?? 0}%`, height: "100%", background: "linear-gradient(90deg, var(--tb-pink), var(--tb-primary-dark))", borderRadius: "8px", transition: "width 0.4s ease" }}></div>
                 </div>
-                <p style={{ marginTop: "10px", color: "#475569", fontSize: "0.92rem", fontWeight: 500 }}>
+                <p style={{ marginTop: "10px", color: 'var(--text-secondary)', fontSize: "0.92rem", fontWeight: 500 }}>
                   <strong>{summary?.checkInRatePercent ?? 0}%</strong> of valid ticket holders have arrived and scanned at venue gates.
                 </p>
 
                 {Array.isArray(checkin?.byTicketType) && checkin.byTicketType.length > 0 && (
                   <div style={{ marginTop: "24px" }}>
-                    <h3 style={{ margin: "0 0 12px 0", fontSize: "1.05rem", fontWeight: 700, color: "#0f172a" }}>
+                    <h3 style={{ margin: "0 0 12px 0", fontSize: "1.05rem", fontWeight: 700, color: 'var(--text-primary)' }}>
                       Check-in Breakdown by Ticket Type
                     </h3>
                     <div className="od-table-wrap">
@@ -1539,7 +1539,7 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
                                 <strong>{row.ticketTypeName}</strong>
                               </td>
                               <td>{row.totalTickets}</td>
-                              <td style={{ color: "#059669", fontWeight: 700 }}>{row.checkedIn}</td>
+                              <td style={{ color: "var(--tb-success)", fontWeight: 700 }}>{row.checkedIn}</td>
                               <td>{row.notCheckedIn}</td>
                               <td>
                                 <strong>{row.checkInRatePercent}%</strong>
@@ -1599,7 +1599,7 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
                       <button
                         type="button"
                         onClick={handleSelectAllTicketTypes}
-                        style={{ background: "none", border: "none", color: "#2563eb", cursor: "pointer", fontSize: "0.82rem", fontWeight: 600 }}
+                        style={{ background: "none", border: "none", color: "var(--tb-info)", cursor: "pointer", fontSize: "0.82rem", fontWeight: 600 }}
                       >
                         {gateFormData.selectedTicketTypes.length === ticketTypes.length ? "Deselect All" : "Select All"}
                       </button>
@@ -1607,11 +1607,11 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
                   </div>
 
                   {ticketTypes.length === 0 ? (
-                    <p style={{ fontSize: "0.85rem", color: "#6b7280" }}>
+                    <p style={{ fontSize: "0.85rem", color: 'var(--text-muted)' }}>
                       No ticket types created for this event yet. Gate will default to accepting all tickets.
                     </p>
                   ) : (
-                    <div style={{ display: "flex", flexDirection: "column", gap: "8px", maxHeight: "180px", overflowY: "auto", padding: "10px", background: "#f9fafb", borderRadius: "8px", border: "1px solid #e5e7eb" }}>
+                    <div style={{ display: "flex", flexDirection: "column", gap: "8px", maxHeight: "180px", overflowY: "auto", padding: "10px", background: "var(--tb-surface-2)", borderRadius: "8px", border: "1px solid var(--tb-border)" }}>
                       {ticketTypes.map((tt) => {
                         const isChecked = gateFormData.selectedTicketTypes.includes(tt.typeName);
                         return (
@@ -1623,8 +1623,8 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
                               justifyContent: "space-between",
                               gap: "12px",
                               padding: "8px 12px",
-                              background: isChecked ? "#fdf2f8" : "#ffffff",
-                              border: `1px solid ${isChecked ? "#f472b6" : "#e2e8f0"}`,
+                              background: isChecked ? "var(--tb-pink-light)" : "var(--tb-surface)",
+                              border: `1px solid ${isChecked ? "var(--tb-pink)" : "var(--tb-border)"}`,
                               borderRadius: "6px",
                               cursor: "pointer",
                               fontSize: "0.9rem",
@@ -1636,12 +1636,12 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
                                 type="checkbox"
                                 checked={isChecked}
                                 onChange={() => toggleTicketTypeSelection(tt.typeName)}
-                                style={{ width: "16px", minWidth: "16px", height: "16px", margin: 0, padding: 0, cursor: "pointer", accentColor: "#d61f6e" }}
+                                style={{ width: "16px", minWidth: "16px", height: "16px", margin: 0, padding: 0, cursor: "pointer", accentColor: "var(--tb-pink)" }}
                               />
-                              <span style={{ fontWeight: 600, color: "#1e293b" }}>{tt.typeName}</span>
+                              <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{tt.typeName}</span>
                             </div>
                             {tt.price != null && (
-                              <span style={{ color: "#64748b", fontSize: "0.82rem", fontWeight: 500 }}>
+                              <span style={{ color: 'var(--text-muted)', fontSize: "0.82rem", fontWeight: 500 }}>
                                 ({Number(tt.price).toLocaleString()} VND)
                               </span>
                             )}
@@ -1650,7 +1650,7 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
                       })}
                     </div>
                   )}
-                  <small style={{ color: "#6b7280", display: "block", marginTop: "6px" }}>
+                  <small style={{ color: 'var(--text-muted)', display: "block", marginTop: "6px" }}>
                     If no ticket types are checked, this gate will function as a mixed gate accepting all tickets.
                   </small>
                 </div>
@@ -1672,11 +1672,11 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
                     borderRadius: "8px",
                     fontWeight: 600,
                     fontSize: "0.9rem",
-                    background: "linear-gradient(135deg, #d61f6e, #be185d)",
-                    color: "#ffffff",
+                    background: "var(--tb-gradient)",
+                    color: "var(--text-on-dark)",
                     border: "none",
                     cursor: "pointer",
-                    boxShadow: "0 2px 6px rgba(190, 24, 93, 0.35)"
+                    boxShadow: "0 2px 6px var(--tb-shadow)"
                   }}
                 >
                   {savingGate ? "Saving..." : "Save Gate"}
@@ -1701,7 +1701,7 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
               <div className="osp-modal-body">
                 <div className="osp-form-group">
                   <label>Staff Email</label>
-                  <input type="text" disabled value={editingStaffShift.email} style={{ background: "#f3f4f6" }} />
+                  <input type="text" disabled value={editingStaffShift.email} style={{ background: "var(--tb-surface-2)" }} />
                 </div>
 
                 <div className="osp-form-group">
@@ -1743,7 +1743,7 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
                     />
                   </div>
                 </div>
-                <small style={{ color: "#6b7280", display: "block", marginTop: "4px" }}>
+                <small style={{ color: 'var(--text-muted)', display: "block", marginTop: "4px" }}>
                   Staff will only be allowed to scan tickets during this shift window.
                 </small>
 
@@ -1756,10 +1756,10 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
                       style={{
                         marginTop: "12px",
                         padding: "10px 12px",
-                        background: "#fffbeb",
-                        border: "1px solid #f59e0b",
+                        background: "var(--tb-warning-soft)",
+                        border: "1px solid var(--tb-warning)",
                         borderRadius: "8px",
-                        color: "#92400e",
+                        color: "var(--tb-warning)",
                         fontSize: "0.82rem",
                         lineHeight: "1.45",
                         fontWeight: 600,
@@ -1787,11 +1787,11 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
                     borderRadius: "8px",
                     fontWeight: 600,
                     fontSize: "0.9rem",
-                    background: "linear-gradient(135deg, #d61f6e, #be185d)",
-                    color: "#ffffff",
+                    background: "var(--tb-gradient)",
+                    color: "var(--text-on-dark)",
                     border: "none",
                     cursor: "pointer",
-                    boxShadow: "0 2px 6px rgba(190, 24, 93, 0.35)"
+                    boxShadow: "0 2px 6px var(--tb-shadow)"
                   }}
                 >
                   {savingShift ? "Saving..." : "Update Shift"}
@@ -1807,7 +1807,7 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
         <div className="osp-modal-overlay" onClick={() => setConfirmModal(null)} style={{ zIndex: 9999 }}>
           <div className="osp-modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: "460px" }}>
             <div className="osp-modal-header">
-              <h2 style={{ fontSize: "1.2rem", fontWeight: 700, color: "#111827", margin: 0 }}>
+              <h2 style={{ fontSize: "1.2rem", fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>
                 {confirmModal.title}
               </h2>
               <button type="button" className="osp-modal-close" onClick={() => setConfirmModal(null)}>
@@ -1815,7 +1815,7 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
               </button>
             </div>
             <div className="osp-modal-body" style={{ padding: "18px 20px" }}>
-              <p style={{ margin: 0, color: "#4b5563", fontSize: "0.95rem", lineHeight: "1.55" }}>
+              <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: "0.95rem", lineHeight: "1.55" }}>
                 {confirmModal.message}
               </p>
             </div>
@@ -1824,7 +1824,7 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
                 type="button"
                 className="tb-btn tb-btn-outline"
                 onClick={() => setConfirmModal(null)}
-                style={{ padding: "8px 18px", borderRadius: "8px", border: "1px solid #d1d5db", background: "#fff", color: "#374151", cursor: "pointer", fontWeight: 600 }}
+                style={{ padding: "8px 18px", borderRadius: "8px", border: "1px solid var(--tb-border-strong)", background: "var(--tb-surface)", color: 'var(--text-secondary)', cursor: "pointer", fontWeight: 600 }}
               >
                 Cancel
               </button>
@@ -1839,7 +1839,7 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
                   border: "none",
                   cursor: "pointer",
                   boxShadow: "0 2px 4px rgba(0,0,0,0.15)",
-                  ...(confirmModal.confirmBtnStyle || { background: "linear-gradient(135deg, #d61f6e, #be185d)", color: "#ffffff" })
+                  ...(confirmModal.confirmBtnStyle || { background: "var(--tb-gradient)", color: "var(--text-on-dark)" })
                 }}
               >
                 {confirmModal.confirmText || "Confirm"}
@@ -1856,8 +1856,8 @@ const getShiftScheduleWarning = (ev, shiftStartDtStr, shiftEndDtStr) => {
             position: "fixed",
             bottom: "24px",
             right: "24px",
-            background: toast.type === "error" ? "#dc2626" : "#059669",
-            color: "#fff",
+            background: toast.type === "error" ? "var(--tb-danger)" : "var(--tb-success)",
+            color: "var(--text-on-dark)",
             padding: "12px 20px",
             borderRadius: "8px",
             boxShadow: "0 10px 15px -3px rgba(0,0,0,0.1)",

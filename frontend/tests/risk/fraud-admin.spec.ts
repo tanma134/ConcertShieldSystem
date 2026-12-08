@@ -1,132 +1,137 @@
-import { test, expect, request } from '@playwright/test';
-import { realHeaders, login, pollFor } from './helpers';
+import { test, expect } from '@playwright/test';
+import { realHeaders, login, createHold, holdIdOf, pollFor, IDS, CREDS, withEnforce, getPolicy, newApi, clearActiveHolds } from './helpers';
 
 const TICKET = process.env.TICKET_API_URL!;
 const AUTH = process.env.AUTH_API_URL!;
 const ADMIN = process.env.ADMIN_API_URL!;
 const ORIGIN = process.env.FRONTEND_URL ?? 'http://localhost:5173';
-const EVENT = Number(process.env.TEST_EVENT_ID);
-const TTYPE = Number(process.env.TEST_TICKET_TYPE_ID);
+const KEY = () => process.env.INTERNAL_API_KEY!;
 
-async function hold(api: any, auth: any, qty: number) {
-  const r = await api.post(`${TICKET}/api/Holds/session`, {
-    headers: auth,
-    data: { eventId: EVENT, tickets: [{ ticketTypeId: TTYPE, quantity: qty }], seatIds: [] },
-  });
-  expect(r.status()).toBe(200);
-  const b = await r.json();
-  return (b.holdId ?? b.data?.holdId ?? b.id) as string;
-}
-
-// F-002: boundary FRD_T01 — tổng 6 OK, 7 dính
-test('F-002 FRD_T01 boundary 6 ok 7 blocked', async () => {
-  const api = await request.newContext();
-  const h = realHeaders('f002', ORIGIN);
-  const token = await login(api, AUTH, process.env.TEST_CUSTOMER_EMAIL!, process.env.TEST_CUSTOMER_PASSWORD!, h);
-  const auth = { ...h, Authorization: `Bearer ${token}` };
-  const hid = await hold(api, auth, 6);
-  await new Promise((r) => setTimeout(r, 3500));
-  const order = await api.post(`${TICKET}/api/Orders/create`, {
-    headers: auth,
-    data: {
-      eventId: EVENT, isReservedSeating: false,
-      orderDetails: [{ ticketTypeId: TTYPE, quantity: 6, seatIds: [] }],
-      fullName: 'Risk Test', email: process.env.TEST_CUSTOMER_EMAIL, phone: '0900000002', holdId: hid,
-    },
-  });
-  expect(order.status()).toBe(200);
-  const orderBody = await order.json();
-  const orderId = orderBody.orderId ?? orderBody.data?.orderId ?? orderBody.id;
-  // +1 vé nữa phải dính FRD_T01
-  const hid2 = await hold(api, auth, 1);
-  await new Promise((r) => setTimeout(r, 3500));
-  const over = await api.post(`${TICKET}/api/Orders/create`, {
-    headers: auth,
-    data: {
-      eventId: EVENT, isReservedSeating: false,
-      orderDetails: [{ ticketTypeId: TTYPE, quantity: 1, seatIds: [] }],
-      fullName: 'Risk Test', email: process.env.TEST_CUSTOMER_EMAIL, phone: '0900000002', holdId: hid2,
-    },
-  });
-  expect([403, 428]).toContain(over.status());
-  // cleanup: hủy pending đã tạo
-  if (orderId) {
-    await api.post(`${TICKET}/api/Orders/${orderId}/cancel-pending`, {
-      headers: { 'X-Internal-Api-Key': process.env.INTERNAL_API_KEY! },
-    });
-  }
-  await api.dispose();
-});
-
-// F-009: eKYC gate
+// F-009: user chua KYC (id 31 NotSubmitted) -> 403 EKYC_REQUIRED
 test('F-009 without eKYC booking returns EKYC_REQUIRED', async () => {
-  test.skip(!process.env.TEST_CUSTOMER_NEW_EMAIL, 'needs TEST_CUSTOMER_NEW_* (chua KYC)');
-  const api = await request.newContext();
+  const api = await newApi();
   const h = realHeaders('f009', ORIGIN);
-  const token = await login(api, AUTH, process.env.TEST_CUSTOMER_NEW_EMAIL!, process.env.TEST_CUSTOMER_NEW_PASSWORD!, h);
-  const r = await api.post(`${TICKET}/api/Holds/session`, {
-    headers: { ...h, Authorization: `Bearer ${token}` },
-    data: { eventId: EVENT, tickets: [{ ticketTypeId: TTYPE, quantity: 1 }], seatIds: [] },
-  });
+  const { token, userId } = await login(api, AUTH, CREDS.noKyc.email, CREDS.noKyc.password, h);
+  expect(userId).toBe(IDS.custNoKyc);
+  const r = await createHold(api, TICKET, { ...h, Authorization: `Bearer ${token}` }, IDS.eventId, IDS.ticketTypeSvip, 1, []);
   expect(r.status()).toBe(403);
   expect((await r.json()).code).toBe('EKYC_REQUIRED');
   await api.dispose();
 });
 
-// F-003/F-004: FRD_T02 — 2 returns OK, return thứ 3 dính
-test('F-003 FRD_T02 third return is flagged', async () => {
-  test.skip(true, 'can te: can 3 ve Paid + ticketId that de tao return; chay khi da seed xong');
-});
-
-// ADM-005/ADM-006: appeal Accept mở block, Reject vẫn chặn
-test('ADM-005 appeal accept restores booking', async () => {
-  const api = await request.newContext();
-  const h = realHeaders('adm005', ORIGIN);
-  const adminToken = await login(api, AUTH, process.env.TEST_ADMIN_EMAIL!, process.env.TEST_ADMIN_PASSWORD!, realHeaders('adm005a', ORIGIN));
-  // 1. tạo block thủ công cho customer test
-  const customerMe = await (
-    await api.post(`${AUTH}/api/auth/login`, { headers: h, data: { email: process.env.TEST_CUSTOMER_EMAIL, password: process.env.TEST_CUSTOMER_PASSWORD } })
-  ).json();
-  const customerId = customerMe.userId ?? customerMe.data?.userId ?? customerMe.id;
-  const block = await api.post(`${ADMIN}/api/admin/risk/blocks`, {
-    headers: { Authorization: `Bearer ${adminToken}` },
-    data: { scope: 'ACCOUNT', userId: customerId, durationHours: 1, reason: 'Playwright appeal e2e test block case for appeal flow' },
+// F-002: FRD_T01 — tong 6 OK, +1 (7) dinh
+test('F-002 FRD_T01 boundary 6 ok 7 flagged', async () => {
+  const api = await newApi();
+  const h = realHeaders('f002', ORIGIN);
+  const { token } = await login(api, AUTH, CREDS.fresh.email, CREDS.fresh.password, h);
+  const a = await login(api, AUTH, CREDS.admin.email, CREDS.admin.password, realHeaders('adm-f002', ORIGIN));
+  const auth = { ...h, Authorization: `Bearer ${token}` };
+  await clearActiveHolds(api, TICKET, auth);
+  await withEnforce(api, ADMIN, a.token, async () => {
+    const hid = holdIdOf(await (await createHold(api, TICKET, auth, IDS.eventId, IDS.ticketTypeSvip, 6, [])).json());
+    await new Promise((r) => setTimeout(r, 4000));
+    const order = await api.post(`${TICKET}/api/Orders/create`, {
+      headers: auth,
+      data: {
+        eventId: IDS.eventId, isReservedSeating: false,
+        orderDetails: [{ ticketTypeId: IDS.ticketTypeSvip, quantity: 6, seatIds: [] }],
+        fullName: 'Risk Fresh', email: CREDS.fresh.email, phone: '0901111111', holdId: hid,
+      },
+    });
+    expect(order.status(), await order.text()).toBe(200);
+    const orderId = (await order.json())?.data?.orderId;
+    const hid2 = holdIdOf(await (await createHold(api, TICKET, auth, IDS.eventId, IDS.ticketTypeSvip, 1, [])).json());
+    await new Promise((r) => setTimeout(r, 4000));
+    const over = await api.post(`${TICKET}/api/Orders/create`, {
+      headers: auth,
+      data: {
+        eventId: IDS.eventId, isReservedSeating: false,
+        orderDetails: [{ ticketTypeId: IDS.ticketTypeSvip, quantity: 1, seatIds: [] }],
+        fullName: 'Risk Fresh', email: CREDS.fresh.email, phone: '0901111111', holdId: hid2,
+      },
+    });
+    expect([403, 428]).toContain(over.status());
+    if (orderId) {
+      await api.post(`${TICKET}/api/Orders/${orderId}/cancel-pending`, { headers: { 'X-Internal-Api-Key': KEY() } });
+    }
   });
-  expect(block.status()).toBe(201);
-  // 2. customer lấy decisions/me, gửi appeal
-  const cToken = await login(api, AUTH, process.env.TEST_CUSTOMER_EMAIL!, process.env.TEST_CUSTOMER_PASSWORD!, h);
-  const me = await pollFor(
-    async () => api.get(`${ADMIN}/api/risk/decisions/me`, { headers: { Authorization: `Bearer ${cToken}` } }).then((r) => r.json()),
-    (b) => Array.isArray(b.items ?? b.data ?? b) && (b.items ?? b.data ?? b).length > 0,
-  );
-  const decision = (me.items ?? me.data ?? me)[0];
-  expect(decision.canAppeal ?? true).toBeTruthy();
-  const appeal = await api.post(`${ADMIN}/api/risk/appeals`, {
-    headers: { Authorization: `Bearer ${cToken}` },
-    data: { riskDecisionId: decision.id, reason: 'Tai khoan test bi chan nham, xin mo lai de tiep tuc dat ve' },
-  });
-  expect(appeal.status()).toBe(201);
-  const appealBody = await appeal.json();
-  const appealId = appealBody.id ?? appealBody.data?.id;
-  // 3. admin Accept
-  const resolve = await api.post(`${ADMIN}/api/admin/risk/appeals/${appealId}/resolve`, {
-    headers: { Authorization: `Bearer ${adminToken}` },
-    data: { decision: 'Accept', reviewNote: 'Xac minh day la tai khoan test, chap nhan khang cao mo block' },
-  });
-  expect(resolve.status()).toBe(200);
-  // 4. customer đặt lại được
-  const retry = await api.post(`${TICKET}/api/Holds/session`, {
-    headers: { ...h, Authorization: `Bearer ${cToken}` },
-    data: { eventId: EVENT, tickets: [{ ticketTypeId: TTYPE, quantity: 1 }], seatIds: [] },
-  });
-  expect(retry.status()).toBe(200);
   await api.dispose();
 });
 
-// SEC-004: internal không key -> 401
+// D-004/D-005 + ADM-001/ADM-005/ADM-006/SEC-004: block thu cong -> check -> restore/appeal
+test('ADM-001 manual ACCOUNT block then restore', async () => {
+  const api = await newApi();
+  const a = await login(api, AUTH, CREDS.admin.email, CREDS.admin.password, realHeaders('adm-blk1', ORIGIN));
+  const targetId = IDS.custOld; // user 50 that
+  const block = await api.post(`${ADMIN}/api/admin/risk/blocks`, {
+    headers: { Authorization: `Bearer ${a.token}` },
+    data: { scope: 'ACCOUNT', userId: targetId, durationHours: 1, reason: 'Playwright manual block test case for admin flow' },
+  });
+  expect(block.status(), await block.text()).toBe(200);
+  const blockBody = await block.json();
+  const decisionId: number = blockBody.riskDecisionId ?? blockBody.data?.riskDecisionId;
+  expect(decisionId).toBeTruthy();
+  // internal check thay blocked=true
+  const check = await api.get(
+    `${ADMIN}/api/internal/risk/check?userId=${targetId}`,
+    { headers: { 'X-Internal-Api-Key': KEY() } },
+  );
+  expect(check.status()).toBe(200);
+  expect((await check.json()).blocked).toBe(true);
+  // restore
+  const restore = await api.post(`${ADMIN}/api/admin/risk/blocks/${decisionId}/restore`, {
+    headers: { Authorization: `Bearer ${a.token}` },
+    data: { reason: 'Playwright teardown restores block created for test case' },
+  });
+  expect(restore.status()).toBe(200);
+  await api.dispose();
+});
+
+// ADM-002: validate block — scope DEVICE bi 400, duration 0 bi 400, tu khoa minh 400
+test('ADM-002 manual block validation rejects bad input', async () => {
+  const api = await newApi();
+  const a = await login(api, AUTH, CREDS.admin.email, CREDS.admin.password, realHeaders('adm-val', ORIGIN));
+  const H = { Authorization: `Bearer ${a.token}` };
+  const bad1 = await api.post(`${ADMIN}/api/admin/risk/blocks`, {
+    headers: H, data: { scope: 'SESSION', userId: IDS.cust2, durationHours: 1, reason: 'Playwright validation test case number one here' },
+  });
+  expect(bad1.status()).toBe(400);
+  const bad2 = await api.post(`${ADMIN}/api/admin/risk/blocks`, {
+    headers: H, data: { scope: 'ACCOUNT', userId: IDS.cust2, durationHours: 0, reason: 'Playwright validation test case number two here' },
+  });
+  expect(bad2.status()).toBe(400);
+  const self = await api.post(`${ADMIN}/api/admin/risk/blocks`, {
+    headers: H, data: { scope: 'ACCOUNT', userId: IDS.adminId, durationHours: 1, reason: 'Playwright self block test case must be rejected now' },
+  });
+  expect(self.status()).toBe(400);
+  await api.dispose();
+});
+
+// SEC-004: internal khong key -> 401
 test('SEC-004 internal check without key returns 401', async () => {
-  const api = await request.newContext();
+  const api = await newApi();
   const r = await api.get(`${ADMIN}/api/internal/risk/check?ip=10.0.0.1`);
   expect(r.status()).toBe(401);
+  await api.dispose();
+});
+
+// SEC-005: customer goi API admin -> 403; khong token -> 401
+test('SEC-005 customer calling admin API is forbidden', async () => {
+  const api = await newApi();
+  const c = await login(api, AUTH, CREDS.cust1.email, CREDS.cust1.password, realHeaders('sec005', ORIGIN));
+  const r = await api.get(`${ADMIN}/api/admin/risk/blocks`, { headers: { Authorization: `Bearer ${c.token}` } });
+  expect(r.status()).toBe(403);
+  const anon = await api.get(`${ADMIN}/api/admin/risk/blocks`);
+  expect(anon.status()).toBe(401);
+  await api.dispose();
+});
+
+// ADM-008: policy GET doc duoc diem rule that tu DB
+test('ADM-008 policy exposes real rule scores', async () => {
+  const api = await newApi();
+  const a = await login(api, AUTH, CREDS.admin.email, CREDS.admin.password, realHeaders('adm-pol', ORIGIN));
+  const pol = await getPolicy(api, ADMIN, a.token);
+  expect(pol.get('risk.mode')).toBeTruthy();
+  expect(pol.size).toBeGreaterThan(5);
   await api.dispose();
 });

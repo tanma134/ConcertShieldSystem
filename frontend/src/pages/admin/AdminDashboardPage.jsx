@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import useAdminPending from "../../hooks/useAdminPending";
 import adminApi from "../../api/adminApi";
 import voucherApi from "../../api/voucherApi";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/authContextValue";
 import "./AdminDashboardPage.css";
 
 const normalizeRoles = (user) => {
@@ -85,11 +85,11 @@ export default function AdminDashboardPage() {
   }, [loadSummary]);
 
   const stats = [
-    { label: "Total Users", value: totalUsers, color: "#3b82f6" },
-    { label: "Active Users", value: activeUsers, color: "#0e9e78" },
-    { label: "Total Roles", value: totalRoles, color: "#8b5cf6" },
-    { label: "System Vouchers", value: totalVouchers, color: "#ec4899" },
-    { label: "Admins", value: adminCount, color: "#d98f14" },
+    { label: "Total Users", value: totalUsers, color: "var(--tb-info)" },
+    { label: "Active Users", value: activeUsers, color: "var(--tb-success)" },
+    { label: "Total Roles", value: totalRoles, color: "var(--tb-primary)" },
+    { label: "System Vouchers", value: totalVouchers, color: "var(--tb-pink)" },
+    { label: "Admins", value: adminCount, color: "var(--tb-warning)" },
   ];
 
   return (

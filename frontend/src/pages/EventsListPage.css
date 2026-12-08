@@ -28,7 +28,7 @@
   gap: 8px;
   font-size: 13px;
   font-weight: 500;
-  color: #7b7194;
+  color: var(--text-muted);
   margin-bottom: 12px;
 }
 
@@ -49,7 +49,7 @@
   font-size: 30px;
   font-weight: 800;
   letter-spacing: -0.6px;
-  color: #16112a;
+  color: var(--text-primary);
   margin: 0 0 8px;
 }
 
@@ -61,7 +61,7 @@
 
 .tb-events-desc {
   font-size: 14.5px;
-  color: #5c5277;
+  color: var(--text-secondary);
   max-width: 680px;
   line-height: 1.55;
   margin: 0;
@@ -96,7 +96,7 @@
 .tb-results-heading h2 {
   font-size: 20px;
   font-weight: 800;
-  color: #16112a;
+  color: var(--text-primary);
   margin: 0;
   letter-spacing: -0.3px;
 }
@@ -108,7 +108,7 @@
 .tb-results-count {
   font-size: 13.5px;
   font-weight: 600;
-  color: #7b7194;
+  color: var(--text-muted);
 }
 
 .tb-filter-controls {
@@ -130,13 +130,13 @@
 .tb-status-tabs button {
   border: none;
   background: transparent;
-  color: #6b6284;
+  color: var(--text-muted);
   font-size: 13px;
   font-weight: 600;
   padding: 6px 14px;
   border-radius: 999px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all var(--state-transition);
 }
 
 .tb-status-tabs button:hover {
@@ -159,13 +159,13 @@
 .tb-city-pills button {
   border: 1px solid var(--tb-border, #ece0f8);
   background: #fff;
-  color: #6b6284;
+  color: var(--text-muted);
   font-size: 13px;
   font-weight: 600;
   padding: 6px 14px;
   border-radius: 999px;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--state-transition);
 }
 
 .tb-city-pills button:hover {
@@ -187,14 +187,9 @@
   background: #fff;
   font-size: 13px;
   font-weight: 600;
-  color: #3b3252;
-  outline: none;
+  color: var(--text-secondary);
   cursor: pointer;
-  transition: border-color 0.2s ease;
-}
-
-.tb-sort-group select:focus {
-  border-color: #a855f7;
+  transition: border-color var(--state-transition);
 }
 
 /* Pagination */
@@ -215,22 +210,22 @@
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all var(--state-transition);
 }
 
 .tb-page-btn:hover:not(:disabled) {
-  background: #7e22ce;
+  background: var(--tb-primary-dark, #7e22ce);
   color: #fff;
-  border-color: #7e22ce;
+  border-color: var(--tb-primary-dark, #7e22ce);
 }
 
 .tb-page-btn:disabled {
-  opacity: 0.4;
+  opacity: var(--disabled-opacity);
   cursor: not-allowed;
 }
 
 .tb-page-info {
   font-size: 14px;
   font-weight: 600;
-  color: #6b6284;
+  color: var(--text-muted);
 }

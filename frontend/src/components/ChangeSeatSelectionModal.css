@@ -18,7 +18,7 @@
   border: 1px solid #e8dff2;
   border-radius: 20px;
   background: #faf5ff;
-  color: #2a2438;
+  color: var(--text-primary);
   box-shadow: 0 28px 90px rgb(45 24 70 / 32%);
 }
 
@@ -38,14 +38,14 @@
 
 .cssm-header h2 {
   margin: 0 40px 7px 0;
-  color: #3c3552;
+  color: var(--text-secondary);
   font-size: 23px;
 }
 
 .cssm-intro {
   max-width: 680px;
   margin: 0;
-  color: #6b6480;
+  color: var(--text-secondary);
   font-size: 13px;
   line-height: 1.5;
 }
@@ -59,19 +59,19 @@
   border: 1px solid #e6d9f0;
   border-radius: 9px;
   background: #f2eafa;
-  color: #514a62;
+  color: var(--text-secondary);
   font-size: 24px;
   cursor: pointer;
 }
 
-.cssm-close:disabled { opacity: .55; cursor: wait; }
+.cssm-close:disabled { opacity: var(--disabled-opacity); cursor: not-allowed; }
 
 .cssm-legend {
   display: flex;
   flex-wrap: wrap;
   gap: 16px;
   padding: 2px 2px 10px;
-  color: #6b6480;
+  color: var(--text-secondary);
   font-size: 11px;
 }
 
@@ -143,14 +143,14 @@
   border: 1px solid #e2d9e9;
   border-radius: 7px;
   background: #fff;
-  color: #514a62;
+  color: var(--text-secondary);
   font-size: 18px;
   font-weight: 700;
   cursor: pointer;
 }
 
 .cssm-map-controls button:hover:not(:disabled) { border-color: #9333ea; color: #7e22ce; }
-.cssm-map-controls button:disabled { opacity: .45; cursor: not-allowed; }
+.cssm-map-controls button:disabled { opacity: var(--disabled-opacity); cursor: not-allowed; }
 .cssm-map-controls .cssm-map-zoom-level { width: 52px; font-size: 11px; }
 
 .cssm-map-viewport { height: 100%; min-height: 0; box-sizing: border-box; overflow: hidden; padding: 0; }
@@ -170,7 +170,7 @@
   border: 1px solid #cfc4de;
   border-radius: 10px;
   background: linear-gradient(#cfc4de, #f1ecfa);
-  color: #4a4458;
+  color: var(--text-secondary);
   font-size: 9px;
   font-weight: 850;
   letter-spacing: .25em;
@@ -241,7 +241,7 @@
   background: #d9cce8;
   cursor: pointer;
   pointer-events: auto;
-  transition: box-shadow 120ms ease, transform 120ms ease;
+  transition: box-shadow var(--state-transition), transform var(--state-transition);
 }
 
 .cssm-seat-dot:hover:not(:disabled) { z-index: 4; transform: translate(-50%, -50%) scale(1.25); box-shadow: 0 0 0 2px #fff; }
@@ -268,7 +268,7 @@
   background: #fff;
 }
 
-.cssm-attendees-title { margin: 0 0 2px; color: #3c3552; font-size: 14px; font-weight: 800; }
+.cssm-attendees-title { margin: 0 0 2px; color: var(--text-secondary); font-size: 14px; font-weight: 800; }
 
 .cssm-attendee-row {
   display: grid;
@@ -282,11 +282,8 @@
   background: #fcfaff;
 }
 
-.cssm-attendee-row > span { min-width: 0; color: #514a62; font-size: 12px; font-weight: 650; }
-.cssm-attendee-row select { width: 100%; min-width: 0; padding: 9px 11px; border: 1px solid #ddd4e9; border-radius: 8px; outline: none; background: #fff; color: #2a2438; font: inherit; font-size: 12px; }
-.cssm-attendee-row select:focus { border-color: #a78bfa; box-shadow: 0 0 0 2px rgb(167 139 250 / 18%); }
-.cssm-attendee-row select option { background: #fff; color: #2a2438; }
-
+.cssm-attendee-row > span { min-width: 0; color: var(--text-secondary); font-size: 12px; font-weight: 650; }
+.cssm-attendee-row select { width: 100%; min-width: 0; padding: 9px 11px; border: 1px solid #ddd4e9; border-radius: 8px; background: #fff; color: var(--text-primary); font: inherit; font-size: 12px; }
 .cssm-error { max-width: 400px; margin: 5px 0 0; color: #b91c1c; font-size: 11px; line-height: 1.45; font-weight: 600; }
 .cssm-attendees .cssm-error { max-width: none; margin-top: 2px; }
 
@@ -300,12 +297,12 @@
   background: #faf5ff;
 }
 
-.cssm-footer > div:first-child > strong { color: #4a4458; font-size: 12px; }
+.cssm-footer > div:first-child > strong { color: var(--text-secondary); font-size: 12px; }
 .cssm-actions { display: flex; flex: 0 0 auto; gap: 8px; }
 .cssm-actions button { min-height: 40px; padding: 9px 14px; border-radius: 9px; font: inherit; font-size: 12px; font-weight: 750; cursor: pointer; }
-.cssm-cancel { border: 1px solid #d8b4fe; background: #fff; color: #6b4b83; }
+.cssm-cancel { border: 1px solid #d8b4fe; background: #fff; color: var(--text-secondary); }
 .cssm-save { border: 1px solid #9333ea; background: linear-gradient(120deg, #8b3cf0, #c026d3 65%, #d946a8); color: #fff; box-shadow: 0 4px 12px rgb(147 51 234 / 20%); }
-.cssm-save:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+.cssm-save:disabled { opacity: var(--disabled-opacity); cursor: not-allowed; box-shadow: none; }
 
 @media (max-width: 640px) {
   .cssm-backdrop { padding: 8px; }

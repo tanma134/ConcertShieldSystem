@@ -591,9 +591,9 @@ export default function TicketDetailsPage() {
                         key={idx}
                         style={{
                           display: "inline-block",
-                          background: "rgba(236, 72, 153, 0.12)",
-                          color: "#ff2d75",
-                          border: "1px solid rgba(236, 72, 153, 0.3)",
+                          background: "var(--tb-pink-light)",
+                          color: "var(--tb-pink)",
+                          border: "1px solid var(--tb-pink-soft)",
                           padding: "3px 10px",
                           borderRadius: "6px",
                           fontSize: "0.88rem",
@@ -614,7 +614,7 @@ export default function TicketDetailsPage() {
               {ticket.checkedInGate && (
                 <div className="ticket-detail-field">
                   <span>Admitted Gate</span>
-                  <strong style={{ color: "#10b981" }}>{ticket.checkedInGate}</strong>
+                  <strong style={{ color: "var(--tb-success)" }}>{ticket.checkedInGate}</strong>
                 </div>
               )}
 
@@ -893,7 +893,7 @@ export default function TicketDetailsPage() {
                 </label>
                 <textarea
                   className="ticket-modal-textarea"
-                  style={getFieldError("returnReason") ? { borderColor: "#e11d48", boxShadow: "0 0 0 2px rgba(225, 29, 72, 0.15)" } : {}}
+                  style={getFieldError("returnReason") ? { borderColor: "var(--tb-danger)", boxShadow: "0 0 0 2px var(--tb-danger-soft)" } : {}}
                   maxLength={450}
                   rows={2}
                   placeholder="Please describe your reason clearly to help staff review your request..."
@@ -905,7 +905,7 @@ export default function TicketDetailsPage() {
                   }}
                 />
                 {getFieldError("returnReason") && (
-                  <span style={{ display: "block", color: "#e11d48", fontSize: "11.5px", marginTop: "4px", fontWeight: 500 }}>
+                  <span style={{ display: "block", color: "var(--tb-danger)", fontSize: "11.5px", marginTop: "4px", fontWeight: 500 }}>
                     {getFieldError("returnReason")}
                   </span>
                 )}
@@ -933,7 +933,7 @@ export default function TicketDetailsPage() {
                     <input
                       list="ticket-bank-list"
                       className="ticket-form-input"
-                      style={getFieldError("bankName") ? { borderColor: "#e11d48", boxShadow: "0 0 0 2px rgba(225, 29, 72, 0.15)" } : {}}
+                      style={getFieldError("bankName") ? { borderColor: "var(--tb-danger)", boxShadow: "0 0 0 2px var(--tb-danger-soft)" } : {}}
                       placeholder="Select or enter bank name..."
                       value={bankName}
                       onBlur={() => setTouched((prev) => ({ ...prev, bankName: true }))}
@@ -949,7 +949,7 @@ export default function TicketDetailsPage() {
                       ))}
                     </datalist>
                     {getFieldError("bankName") && (
-                      <span style={{ color: "#e11d48", fontSize: "11px", fontWeight: 500, marginTop: "2px", display: "block" }}>
+                      <span style={{ color: "var(--tb-danger)", fontSize: "11px", fontWeight: 500, marginTop: "2px", display: "block" }}>
                         {getFieldError("bankName")}
                       </span>
                     )}
@@ -961,7 +961,7 @@ export default function TicketDetailsPage() {
                       type="password"
                       autoComplete="off"
                       className="ticket-form-input"
-                      style={getFieldError("bankAccountNumber") ? { borderColor: "#e11d48", boxShadow: "0 0 0 2px rgba(225, 29, 72, 0.15)" } : {}}
+                      style={getFieldError("bankAccountNumber") ? { borderColor: "var(--tb-danger)", boxShadow: "0 0 0 2px var(--tb-danger-soft)" } : {}}
                       placeholder="e.g. 1029384756..."
                       value={bankAccountNumber}
                       onBlur={() => setTouched((prev) => ({ ...prev, bankAccountNumber: true }))}
@@ -972,7 +972,7 @@ export default function TicketDetailsPage() {
                       maxLength={20}
                     />
                     {getFieldError("bankAccountNumber") && (
-                      <span style={{ color: "#e11d48", fontSize: "11px", fontWeight: 500, marginTop: "2px", display: "block" }}>
+                      <span style={{ color: "var(--tb-danger)", fontSize: "11px", fontWeight: 500, marginTop: "2px", display: "block" }}>
                         {getFieldError("bankAccountNumber")}
                       </span>
                     )}
@@ -982,7 +982,7 @@ export default function TicketDetailsPage() {
                     <label>Account Holder Name (Uppercase) *</label>
                     <input
                       className="ticket-form-input"
-                      style={getFieldError("bankAccountName") ? { borderColor: "#e11d48", boxShadow: "0 0 0 2px rgba(225, 29, 72, 0.15)" } : {}}
+                      style={getFieldError("bankAccountName") ? { borderColor: "var(--tb-danger)", boxShadow: "0 0 0 2px var(--tb-danger-soft)" } : {}}
                       placeholder="e.g. NGUYEN VAN A"
                       maxLength={100} value={bankAccountName}
                       onBlur={() => setTouched((prev) => ({ ...prev, bankAccountName: true }))}
@@ -993,7 +993,7 @@ export default function TicketDetailsPage() {
                       maxLength={100}
                     />
                     {getFieldError("bankAccountName") && (
-                      <span style={{ color: "#e11d48", fontSize: "11px", fontWeight: 500, marginTop: "2px", display: "block" }}>
+                      <span style={{ color: "var(--tb-danger)", fontSize: "11px", fontWeight: 500, marginTop: "2px", display: "block" }}>
                         {getFieldError("bankAccountName")}
                       </span>
                     )}

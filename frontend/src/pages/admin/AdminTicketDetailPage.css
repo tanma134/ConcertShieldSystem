@@ -2,7 +2,7 @@
   max-width: 1100px;
   margin: 0 auto;
   padding: 28px;
-  color: #2a2438;
+  color: var(--text-primary);
 }
 
 .admin-ticket-back {
@@ -13,7 +13,7 @@
 }
 
 .admin-ticket-back:hover {
-  color: #4f4762;
+  color: var(--text-secondary);
 }
 
 .admin-ticket-detail-heading {
@@ -34,7 +34,9 @@
 
 .admin-ticket-detail-heading h1 {
   margin: 0 0 12px;
-  font-size: 28px;
+  font-size: var(--heading-page);
+  font-weight: 700;
+  line-height: 1.2;
 }
 
 .admin-ticket-detail-status {
@@ -55,15 +57,17 @@
 }
 
 .admin-ticket-detail-button {
-  padding: 10px 14px;
+  min-height: 32px;
+  padding: 7px 14px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
   color: #ffffff; font-weight: 700; cursor: pointer;
 }
 
 .admin-ticket-detail-button:disabled {
   cursor: not-allowed;
-  opacity: 0.45;
+  opacity: var(--disabled-opacity);
 }
 
 .admin-ticket-detail-button.revoke {
@@ -105,7 +109,7 @@
 }
 
 .admin-ticket-detail-card dt {
-  color: #7a7390;
+  color: var(--text-muted);
 }
 
 .admin-ticket-detail-card dd {
@@ -138,7 +142,7 @@
 
 .admin-ticket-detail-state {
   padding: 50px 20px;
-  color: #7a7390;
+  color: var(--text-muted);
   text-align: center;
 }
 

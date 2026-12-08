@@ -13,7 +13,7 @@ const ORGANIZER_LINKS = [
   ["/", "← Back to site", true],
 ];
 
-export default function OrganizerShell({ children, title = "Organizer Panel", theme = "default" }) {
+export default function OrganizerShell({ children, title = "Organizer Panel" }) {
   return (
     <PanelShell
       title={title}
@@ -21,7 +21,6 @@ export default function OrganizerShell({ children, title = "Organizer Panel", th
       roleLabel="Organizer"
       logoutPath="/login"
       navLabel="Organizer navigation"
-      theme={theme}
     >
       {children}
     </PanelShell>

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/authContextValue";
 import eventApi from "../../api/eventApi";
 import queueApi from "../../api/queueApi";
 import ticketApi from "../../api/ticketApi";
@@ -877,7 +877,7 @@ export default function SelectTicketPage() {
                         } ${soldOut ? "tb-zone-sold-out" : ""} ${notOnSale ? "tb-zone-locked" : ""}`}
                         style={{
                           ...getZonePosition(zone.shapeJson, index, zones.length),
-                          "--zone-color": soldOut || notOnSale ? "#94a3b8" : color,
+                          "--zone-color": soldOut || notOnSale ? "var(--tb-border-strong)" : color,
                         }}
                         disabled={soldOut || notOnSale}
                         title={notOnSale ? `${zone.zoneName} (${salesStatus.fullLabel})` : undefined}
@@ -1089,7 +1089,7 @@ export default function SelectTicketPage() {
                     <div className="tb-ticket-info">
                       <div className="tb-ticket-name">{ticket.typeName}</div>
                       {notOnSale ? (
-                        <div className="tb-ticket-avail" style={{ color: salesStatus.isUpcoming ? "#d97706" : "#dc2626", fontWeight: 600 }}>
+                        <div className="tb-ticket-avail" style={{ color: salesStatus.isUpcoming ? "var(--tb-warning)" : "var(--tb-danger)", fontWeight: 600 }}>
                           {salesStatus.label}
                         </div>
                       ) : (
@@ -1164,9 +1164,9 @@ export default function SelectTicketPage() {
                   marginTop: "12px",
                   padding: "10px 12px",
                   borderRadius: "8px",
-                  background: "#fffbeb",
-                  border: "1px solid #fef3c7",
-                  color: "#92400e",
+                  background: "var(--tb-warning-soft)",
+                  border: "1px solid var(--tb-warning)",
+                  color: "var(--tb-warning)",
                   fontSize: "12px",
                   lineHeight: 1.4,
                 }}

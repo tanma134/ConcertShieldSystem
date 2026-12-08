@@ -2,7 +2,7 @@
   display: grid;
   gap: 20px;
   padding: 28px;
-  color: #2a2438;
+  color: var(--text-primary);
 }
 
 .tsh-heading {
@@ -23,14 +23,16 @@
 
 .tsh-heading h1 {
   margin: 0;
-  color: #1e1b2e;
-  font-size: clamp(25px, 3vw, 34px);
+  color: var(--text-primary);
+  font-size: var(--heading-page);
+  font-weight: 700;
+  line-height: 1.2;
 }
 
 .tsh-heading > div:first-child > p:last-child {
   max-width: 680px;
   margin: 9px 0 0;
-  color: #6b6480;
+  color: var(--text-secondary);
   font-size: 14px;
   line-height: 1.6;
 }
@@ -46,12 +48,12 @@
 }
 
 .tsh-total strong {
-  color: #544862;
+  color: var(--text-secondary);
   font-size: 20px;
 }
 
 .tsh-total span {
-  color: #6b6480;
+  color: var(--text-secondary);
   font-size: 12px;
 }
 
@@ -74,7 +76,7 @@
 }
 
 .tsh-filter-field > span {
-  color: #5c5473;
+  color: var(--text-secondary);
   font-size: 12px;
   font-weight: 700;
 }
@@ -86,26 +88,10 @@
   padding: 9px 11px;
   border: 1px solid #d9d4df;
   border-radius: 8px;
-  outline: none;
-  color: #2a2438;
+  color: var(--text-primary);
   background: #faf5ff;
   font: inherit;
   font-size: 13px;
-}
-
-.tsh-filter-field input:focus,
-.tsh-filter-field select:focus {
-  border-color: #a855f7;
-  box-shadow: 0 0 0 3px rgba(192, 132, 252, 0.14);
-}
-
-.tsh-filter-field input::placeholder {
-  color: #868489;
-}
-
-.tsh-filter-field select option {
-  color: #2a2438;
-  background: #faf5ff;
 }
 
 .tsh-filter-actions {
@@ -115,26 +101,25 @@
 
 .tsh-button {
   display: inline-flex;
-  min-height: 40px;
+  min-height: 32px;
   align-items: center;
   justify-content: center;
-  padding: 9px 13px;
+  padding: 7px 14px;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   font: inherit;
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
-  transition:
-    background 0.15s ease,
-    border-color 0.15s ease,
-    opacity 0.15s ease;
+  transition: background var(--state-transition),
+    border-color var(--state-transition),
+    opacity var(--state-transition);
 }
 
 .tsh-button:disabled {
   cursor: not-allowed;
-  opacity: 0.45;
+  opacity: var(--disabled-opacity);
 }
 
 .tsh-button-primary {
@@ -148,20 +133,20 @@
 
 .tsh-button-secondary {
   border-color: #d9d4df;
-  color: #4a4458;
+  color: var(--text-secondary);
   background: #faf5ff;
 }
 
 .tsh-button-secondary:hover:not(:disabled) {
   border-color: #b5abc2;
-  background: #faf5ff;
+  background: var(--state-hover-bg);
 }
 
 .tsh-error {
   padding: 12px 14px;
   border: 1px solid rgba(248, 113, 113, 0.3);
   border-radius: 10px;
-  color: #a77373;
+  color: var(--text-muted);
   background: rgba(127, 29, 29, 0.2);
   font-size: 13px;
 }
@@ -184,18 +169,18 @@
 
 .tsh-table-heading h2 {
   margin: 0;
-  color: #2a2438;
+  color: var(--text-primary);
   font-size: 17px;
 }
 
 .tsh-table-heading p {
   margin: 5px 0 0;
-  color: #87848a;
+  color: var(--text-muted);
   font-size: 12px;
 }
 
 .tsh-page-indicator {
-  color: #88848f;
+  color: var(--text-muted);
   font-size: 12px;
 }
 
@@ -212,7 +197,7 @@
 .tsh-table th {
   padding: 12px 15px;
   border-bottom: 1px solid #d7d2dd;
-  color: #87848c;
+  color: var(--text-muted);
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -223,7 +208,7 @@
 .tsh-table td {
   padding: 14px 15px;
   border-bottom: 1px solid rgba(57, 52, 67, 0.65);
-  color: #4e4b5c;
+  color: var(--text-secondary);
   font-size: 12px;
   vertical-align: middle;
 }
@@ -238,7 +223,7 @@
 
 .tsh-time {
   min-width: 160px;
-  color: #87848c !important;
+  color: var(--text-muted) !important;
   white-space: nowrap;
 }
 
@@ -247,7 +232,7 @@
   padding: 5px 8px;
   border: 1px solid #d9d4df;
   border-radius: 7px;
-  color: #514a62;
+  color: var(--text-secondary);
   background: rgba(126, 34, 206, 0.12);
   font-size: 11px;
   font-weight: 700;
@@ -256,7 +241,7 @@
 
 .tsh-target-seat {
   border-color: rgba(96, 165, 250, 0.25);
-  color: #464b62;
+  color: var(--text-secondary);
   background: rgba(30, 64, 175, 0.14);
 }
 
@@ -267,7 +252,7 @@
 }
 
 .tsh-status-change {
-  color: #5a5470;
+  color: var(--text-secondary);
   white-space: nowrap;
 }
 
@@ -278,13 +263,13 @@
 .tsh-details span {
   display: block;
   margin: 2px 0;
-  color: #6e6788;
+  color: var(--text-muted);
   font-size: 11px;
 }
 
 .tsh-state {
   padding: 48px 20px;
-  color: #6b6480;
+  color: var(--text-secondary);
   text-align: center;
   font-size: 13px;
 }
@@ -296,7 +281,7 @@
   gap: 15px;
   padding: 14px 18px;
   border-top: 1px solid #d7d2dd;
-  color: #6b6480;
+  color: var(--text-secondary);
   font-size: 12px;
 }
 

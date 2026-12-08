@@ -1,7 +1,10 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { GoogleOAuthProvider } from '@react-oauth/google'
+import './styles/tokens.css'
 import './index.css'
+import './styles/interactive.css'
+import './styles/dropdown.css'
 import App from './App.jsx'
 import { startRiskTracking } from './utils/riskSignals'
 

@@ -3,7 +3,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import voucherApi from "../../api/voucherApi";
 import eventApi from "../../api/eventApi";
 import adminApi from "../../api/adminApi";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/authContextValue";
 import AdminShell from "./AdminShell";
 import OrganizerShell from "../organizer/OrganizerShell";
 import { formatDateTime, formatPrice } from "../../utils/format";
@@ -573,10 +573,10 @@ export default function VoucherManagementPage() {
       <section className={isAdminView ? "admin-panel" : "organizer-voucher-card"}>
         <div className="panel-header" style={{ marginBottom: "20px" }}>
           <div>
-            <h2 style={{ margin: 0, fontSize: "22px", fontWeight: 800, color: isAdminView ? "var(--admin-ink)" : "#f3ecfa" }}>
+            <h2 style={{ margin: 0, fontSize: "22px", fontWeight: 800, color: isAdminView ? "var(--admin-ink)" : "var(--text-primary)" }}>
               {isAdminView ? "System & Event Voucher Management" : "Voucher Management"}
             </h2>
-            <p style={{ margin: "6px 0 0", fontSize: "13.5px", color: isAdminView ? "var(--admin-muted)" : "#574f72" }}>
+            <p style={{ margin: "6px 0 0", fontSize: "13.5px", color: isAdminView ? "var(--admin-muted)" : "var(--text-secondary)" }}>
               {isAdminView
                 ? "Configure and manage platform-wide (SYSTEM), organizer-specific, and event vouchers."
                 : "Create and manage promotional discount vouchers for your events."}
@@ -663,7 +663,7 @@ export default function VoucherManagementPage() {
             <div className="organizer-search-field">
               <span className="organizer-field-label">Search Code</span>
               <div className="organizer-input-box">
-                <svg width="15" height="15" viewBox="0 0 20 20" fill="none" style={{ color: "#6b6480" }}>
+                <svg width="15" height="15" viewBox="0 0 20 20" fill="none" style={{ color: 'var(--text-muted)' }}>
                   <path d="M9 3.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11zM17 17l-3.5-3.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
                 </svg>
                 <input
@@ -742,15 +742,15 @@ export default function VoucherManagementPage() {
                       <td>
                         {v.discountType === "PERCENT" ? (
                           <div>
-                            <strong style={{ color: "#9333ea" }}>{v.discountPercent}% OFF</strong>
+                            <strong style={{ color: "var(--tb-primary-dark)" }}>{v.discountPercent}% OFF</strong>
                             {v.maxDiscountAmount ? (
-                              <div style={{ fontSize: "11px", color: "var(--admin-muted, #655d7e)" }}>
+                              <div style={{ fontSize: "11px", color: "var(--admin-muted, var(--text-secondary))" }}>
                                 Max {formatPrice(v.maxDiscountAmount)}
                               </div>
                             ) : null}
                           </div>
                         ) : (
-                          <strong style={{ color: "#0e9e78" }}>{formatPrice(v.discountAmount)} OFF</strong>
+                          <strong style={{ color: "var(--tb-success)" }}>{formatPrice(v.discountAmount)} OFF</strong>
                         )}
                       </td>
                       <td>{formatPrice(v.minOrderAmount)}</td>
@@ -770,7 +770,7 @@ export default function VoucherManagementPage() {
                       </td>
                       <td style={{ fontSize: "12px", whiteSpace: "nowrap" }}>
                         <div>{formatDateTime(v.startsAt)}</div>
-                        <div style={{ color: "var(--admin-muted, #655d7e)" }}>to {formatDateTime(v.endsAt)}</div>
+                        <div style={{ color: "var(--admin-muted, var(--text-secondary))" }}>to {formatDateTime(v.endsAt)}</div>
                       </td>
                       <td>
                         <span className={`badge-status ${v.status.toLowerCase()}`}>
@@ -881,7 +881,7 @@ export default function VoucherManagementPage() {
                   onChange={(e) => handleFieldChange("code", e.target.value.replace(/\s+/g, "").toUpperCase())}
                 />
                 {modal === "edit" ? (
-                  <span className="form-hint" style={{ color: "#c06a0a" }}>Immutable: Voucher code cannot be edited after creation.</span>
+                  <span className="form-hint" style={{ color: "var(--tb-warning)" }}>Immutable: Voucher code cannot be edited after creation.</span>
                 ) : (
                   <span className="form-hint">Uppercase letters and numbers, no spaces.</span>
                 )}
@@ -896,7 +896,7 @@ export default function VoucherManagementPage() {
                   onChange={(e) => handleFieldChange("scope", e.target.value)}
                   style={{
                     padding: "9px 10px",
-                    border: "1px solid var(--admin-line, #8b83a0)",
+                    border: "1px solid var(--admin-line, var(--tb-border-strong))",
                     borderRadius: "6px",
                     fontSize: "13px",
                   }}
@@ -909,7 +909,7 @@ export default function VoucherManagementPage() {
                     {isAdminView ? "Event-specific (Single event)" : "Specific Event (Valid for one event only)"}
                   </option>
                 </select>
-                {isIssued && <span className="form-hint" style={{ color: "#c06a0a" }}>Scope cannot be changed once voucher has been used.</span>}
+                {isIssued && <span className="form-hint" style={{ color: "var(--tb-warning)" }}>Scope cannot be changed once voucher has been used.</span>}
                 {fieldErrors.scope && <span className="field-error-text">{fieldErrors.scope}</span>}
               </label>
 
@@ -926,7 +926,7 @@ export default function VoucherManagementPage() {
                       onChange={(e) => handleFieldChange("organizer_id", e.target.value)}
                       style={{
                         padding: "9px 10px",
-                        border: "1px solid var(--admin-line, #8b83a0)",
+                        border: "1px solid var(--admin-line, var(--tb-border-strong))",
                         borderRadius: "6px",
                         fontSize: "13px",
                       }}
@@ -942,7 +942,7 @@ export default function VoucherManagementPage() {
                     {fieldErrors.organizer_id && <span className="field-error-text">{fieldErrors.organizer_id}</span>}
                   </label>
                 ) : (
-                  <div className="full-width" style={{ padding: "10px 14px", background: "#f8f1fe", borderRadius: "8px", border: "1px solid #e3d6f0", fontSize: "13px", color: "#574f72" }}>
+                  <div className="full-width" style={{ padding: "10px 14px", background: "var(--tb-surface-2)", borderRadius: "8px", border: "1px solid var(--tb-border)", fontSize: "13px", color: 'var(--text-secondary)' }}>
                     ✓ This voucher will automatically apply to <strong>all events</strong> hosted under your organizer account ({user?.fullName || user?.email || "Your Account"}).
                   </div>
                 )
@@ -960,7 +960,7 @@ export default function VoucherManagementPage() {
                     onChange={(e) => handleFieldChange("event_id", e.target.value)}
                     style={{
                       padding: "9px 10px",
-                      border: "1px solid var(--admin-line, #8b83a0)",
+                      border: "1px solid var(--admin-line, var(--tb-border-strong))",
                       borderRadius: "6px",
                       fontSize: "13px",
                     }}
@@ -985,7 +985,7 @@ export default function VoucherManagementPage() {
                   onChange={(e) => handleFieldChange("discount_type", e.target.value)}
                   style={{
                     padding: "9px 10px",
-                    border: "1px solid var(--admin-line, #8b83a0)",
+                    border: "1px solid var(--admin-line, var(--tb-border-strong))",
                     borderRadius: "6px",
                     fontSize: "13px",
                   }}
@@ -993,7 +993,7 @@ export default function VoucherManagementPage() {
                   <option value="PERCENT">Percentage Discount (%)</option>
                   <option value="FIXED">Fixed Amount Discount (VND)</option>
                 </select>
-                {isIssued && <span className="form-hint" style={{ color: "#c06a0a" }}>Discount type cannot be changed once used.</span>}
+                {isIssued && <span className="form-hint" style={{ color: "var(--tb-warning)" }}>Discount type cannot be changed once used.</span>}
               </label>
 
               {formData.discount_type === "PERCENT" ? (
@@ -1012,7 +1012,7 @@ export default function VoucherManagementPage() {
                       value={formData.discount_percent}
                       onChange={(e) => handleFieldChange("discount_percent", e.target.value)}
                     />
-                    {isIssued && <span className="form-hint" style={{ color: "#c06a0a" }}>Discount percentage cannot be changed once used.</span>}
+                    {isIssued && <span className="form-hint" style={{ color: "var(--tb-warning)" }}>Discount percentage cannot be changed once used.</span>}
                     {fieldErrors.discount_percent && <span className="field-error-text">{fieldErrors.discount_percent}</span>}
                   </label>
                   <label>
@@ -1044,7 +1044,7 @@ export default function VoucherManagementPage() {
                     value={formData.discount_amount}
                     onChange={(e) => handleFieldChange("discount_amount", e.target.value)}
                   />
-                  {isIssued && <span className="form-hint" style={{ color: "#c06a0a" }}>Fixed discount amount cannot be changed once used.</span>}
+                  {isIssued && <span className="form-hint" style={{ color: "var(--tb-warning)" }}>Fixed discount amount cannot be changed once used.</span>}
                   {fieldErrors.discount_amount && <span className="field-error-text">{fieldErrors.discount_amount}</span>}
                 </label>
               )}
@@ -1181,7 +1181,7 @@ export default function VoucherManagementPage() {
                           </td>
                           <td>#{u.userId ?? u.user_id}</td>
                           <td>
-                            <span style={{ color: "#16a34a", fontWeight: 600 }}>
+                            <span style={{ color: "var(--tb-success)", fontWeight: 600 }}>
                               -{formatPrice(u.discountAmount ?? u.discount_amount)}
                             </span>
                           </td>
@@ -1216,7 +1216,7 @@ export default function VoucherManagementPage() {
               <p>
                 Are you sure you want to delete voucher <strong>{selectedVoucher.code}</strong>?
               </p>
-              <p style={{ fontSize: "12px", color: "var(--admin-muted, #655d7e)", margin: "8px 0 0" }}>
+              <p style={{ fontSize: "12px", color: "var(--admin-muted, var(--text-secondary))", margin: "8px 0 0" }}>
                 This action will deactivate the voucher. Customers will no longer be able to apply this code at checkout.
               </p>
             </div>
@@ -1242,11 +1242,11 @@ export default function VoucherManagementPage() {
         <div className="modal-overlay" style={{ zIndex: 10000 }} onClick={closePopup}>
           <div
             className="modal-card small"
-            style={{ maxWidth: "440px", borderTop: `4px solid ${popupNotice.type === "error" ? "#dc2626" : "#16a34a"}` }}
+            style={{ maxWidth: "440px", borderTop: `4px solid ${popupNotice.type === "error" ? "var(--tb-danger)" : "var(--tb-success)"}` }}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="modal-header">
-              <h3 style={{ color: popupNotice.type === "error" ? "#dc2626" : "#16a34a", margin: 0 }}>
+              <h3 style={{ color: popupNotice.type === "error" ? "var(--tb-danger)" : "var(--tb-success)", margin: 0 }}>
                 {popupNotice.title || (popupNotice.type === "error" ? "Action Failed" : "Notification")}
               </h3>
               <button type="button" className="icon-button" onClick={closePopup}>
@@ -1254,7 +1254,7 @@ export default function VoucherManagementPage() {
               </button>
             </div>
             <div className="modal-body">
-              <p style={{ margin: 0, fontSize: "14px", color: "#1e1b2e", lineHeight: 1.6 }}>
+              <p style={{ margin: 0, fontSize: "14px", color: 'var(--text-primary)', lineHeight: 1.6 }}>
                 {popupNotice.message}
               </p>
             </div>

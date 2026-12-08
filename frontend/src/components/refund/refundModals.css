@@ -26,7 +26,7 @@
   display: flex;
   flex-direction: column;
   box-shadow: 0 20px 45px rgba(15, 23, 42, 0.16), 0 4px 12px rgba(15, 23, 42, 0.08);
-  color: #0f172a;
+  color: var(--text-primary);
   overflow: hidden;
 }
 
@@ -54,31 +54,31 @@
   margin: 0;
   font-size: 19px;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--text-primary);
   letter-spacing: -0.01em;
 }
 
 .rf-header p {
   margin: 4px 0 0;
   font-size: 13px;
-  color: #64748b;
+  color: var(--text-muted);
   font-weight: 500;
 }
 
 .rf-close {
   background: none;
   border: none;
-  color: #64748b;
+  color: var(--text-muted);
   font-size: 18px;
   cursor: pointer;
   padding: 4px 8px;
   border-radius: 6px;
-  transition: all 0.15s;
+  transition: all var(--state-transition);
 }
 
 .rf-close:hover {
-  color: #0f172a;
-  background: #f1f5f9;
+  color: var(--text-primary);
+  background: var(--state-hover-bg);
 }
 
 .rf-form {
@@ -94,7 +94,7 @@
 .rf-loading {
   padding: 40px;
   text-align: center;
-  color: #64748b;
+  color: var(--text-muted);
   font-size: 14px;
 }
 
@@ -136,14 +136,14 @@
 }
 
 .rf-label {
-  color: #64748b;
+  color: var(--text-muted);
   font-weight: 500;
   min-width: 140px;
   flex-shrink: 0;
 }
 
 .rf-value {
-  color: #0f172a;
+  color: var(--text-primary);
   font-weight: 600;
   text-align: right;
   word-break: break-word;
@@ -151,7 +151,7 @@
 
 .rf-value.highlight {
   font-weight: 700;
-  color: #0f172a;
+  color: var(--text-primary);
   font-size: 14.5px;
 }
 
@@ -189,7 +189,7 @@
 
 .rf-error-message {
   font-size: 12.5px;
-  color: #4a4458;
+  color: var(--text-secondary);
   line-height: 1.45;
   font-style: italic;
 }
@@ -204,7 +204,7 @@
 .rf-group label {
   font-size: 13px;
   font-weight: 600;
-  color: #4a4458;
+  color: var(--text-secondary);
 }
 
 .rf-tab-group,
@@ -218,27 +218,27 @@
 .rf-strategy-btn {
   background: #f0e9f6;
   border: 1px solid rgba(148,110,200,0.14);
-  color: #6a637c;
+  color: var(--text-secondary);
   padding: 12px 14px;
   border-radius: 10px;
   font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--state-transition);
   text-align: center;
 }
 
 .rf-tab-btn:hover,
 .rf-strategy-btn:hover {
-  background: #faf5ff;
-  color: #4a4458;
+  background: var(--state-hover-bg);
+  color: var(--text-secondary);
 }
 
 .rf-tab-btn.active,
 .rf-strategy-btn.active {
   background: #faf5ff;
   border-color: #d946ef;
-  color: #3c3552;
+  color: var(--text-secondary);
   box-shadow: 0 0 12px rgba(217, 70, 239, 0.25);
 }
 
@@ -248,22 +248,22 @@
   border: 1px solid rgba(148,110,200,0.14);
   border-radius: 10px;
   padding: 12px 14px;
-  color: #3c3552;
+  color: var(--text-secondary);
   font-size: 14px;
-  outline: none;
-  transition: border-color 0.15s;
+  transition: border-color var(--state-transition);
   width: 100%;
   box-sizing: border-box;
 }
 
-.rf-input:focus,
-.rf-select:focus {
-  border-color: #d946ef;
+.rf-input:focus-visible,
+.rf-select:focus-visible {
+  border-color: var(--state-hover-border);
+  outline: none;
 }
 
 .rf-input.locked {
   background: #f5eefb;
-  color: #6f6882;
+  color: var(--text-muted);
   cursor: not-allowed;
   border-color: rgba(148,110,200,0.11);
 }
@@ -271,7 +271,7 @@
 .rf-hint {
   margin: 2px 0 0;
   font-size: 12px;
-  color: #6b6480;
+  color: var(--text-secondary);
 }
 
 .rf-error {
@@ -297,18 +297,18 @@
 .rf-btn-cancel {
   background: #f1f5f9;
   border: 1px solid #cbd5e1;
-  color: #334155;
+  color: var(--text-secondary);
   padding: 10px 24px;
   border-radius: 8px;
   font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: all var(--state-transition);
 }
 
 .rf-btn-cancel:hover {
   background: #e2e8f0;
-  color: #0f172a;
+  color: var(--text-primary);
 }
 
 .rf-btn-submit {
@@ -321,7 +321,7 @@
   font-weight: 700;
   cursor: pointer;
   box-shadow: 0 4px 14px rgba(236, 72, 153, 0.35);
-  transition: all 0.15s;
+  transition: all var(--state-transition);
 }
 
 .rf-btn-submit:hover:not(:disabled) {
@@ -331,6 +331,6 @@
 }
 
 .rf-btn-submit:disabled {
-  opacity: 0.5;
+  opacity: var(--disabled-opacity);
   cursor: not-allowed;
 }

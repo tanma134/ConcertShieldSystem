@@ -29,14 +29,14 @@ const overlay = {
   display: "flex", alignItems: "center", justifyContent: "center",
 };
 const card = {
-  background: "#fff", color: "#111", borderRadius: 12, padding: 24,
+  background: "var(--tb-surface)", color: "var(--text-primary)", borderRadius: 12, padding: 24,
   width: "min(92vw, 400px)", boxShadow: "0 10px 40px rgba(0,0,0,.3)",
 };
 const btn = {
-  padding: "8px 16px", borderRadius: 8, border: "1px solid #d1d5db",
-  background: "#fff", cursor: "pointer",
+  padding: "8px 16px", borderRadius: 8, border: "1px solid var(--tb-border-strong)",
+  background: "var(--tb-surface)", cursor: "pointer",
 };
-const btnPrimary = { ...btn, background: "#4F46E5", color: "#fff", border: "none" };
+const btnPrimary = { ...btn, background: "var(--tb-primary-dark)", color: "var(--text-on-dark)", border: "none" };
 
 function CaptchaStep({ onToken, onError }) {
   const ref = useRef(null);
@@ -111,17 +111,17 @@ function OtpStep({ onToken, onError }) {
             onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
             inputMode="numeric"
             placeholder="123456"
-            style={{ flex: 1, padding: 8, borderRadius: 8, border: "1px solid #d1d5db", letterSpacing: 4 }}
+            style={{ flex: 1, padding: 8, borderRadius: 8, border: "1px solid var(--tb-border-strong)", letterSpacing: 4 }}
           />
           <button style={btnPrimary} disabled={busy || code.length !== 6} onClick={verify}>Verify</button>
         </div>
       )}
       {sent && (
-        <button style={{ ...btn, marginTop: 8, border: "none", color: "#4F46E5" }} disabled={busy} onClick={send}>
+        <button style={{ ...btn, marginTop: 8, border: "none", color: "var(--tb-primary-dark)" }} disabled={busy} onClick={send}>
           Resend code
         </button>
       )}
-      {msg && <p style={{ fontSize: 13, color: "#6B7280", marginTop: 8 }}>{msg}</p>}
+      {msg && <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 8 }}>{msg}</p>}
     </div>
   );
 }
@@ -144,7 +144,7 @@ export default function ChallengeModal() {
     <div style={overlay} role="dialog" aria-modal="true">
       <div style={card}>
         <h3 style={{ marginTop: 0 }}>Security check</h3>
-        <p style={{ fontSize: 14, color: "#4B5563" }}>
+        <p style={{ fontSize: 14, color: 'var(--text-secondary)' }}>
           {isOtp
             ? "We detected unusual activity. Confirm it is you with a one-time code."
             : "Please confirm you are not a robot to continue."}
@@ -167,7 +167,7 @@ export default function ChallengeModal() {
             }}
           />
         )}
-        {error && <p style={{ color: "#B91C1C", fontSize: 13 }}>{error}</p>}
+        {error && <p style={{ color: "var(--tb-danger)", fontSize: 13 }}>{error}</p>}
         <div style={{ textAlign: "right", marginTop: 16 }}>
           <button style={btn} onClick={cancel}>Cancel</button>
         </div>

@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import authApi from "../api/authApi";
 import policyApi from "../api/policyApi";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/authContextValue";
 import PlatformPolicyModal from "../components/PlatformPolicyModal";
 import "../styles/auth.css";
 
@@ -154,18 +154,18 @@ export default function AdminLoginPage() {
             margin: "12px 0 16px 0",
             textAlign: "left",
             fontSize: "0.83rem",
-            color: "#111827",
-            background: "#f9fafb",
-            border: "1px solid #e5e7eb",
+            color: 'var(--text-primary)',
+            background: "var(--tb-surface-2)",
+            border: "1px solid var(--tb-border)",
             padding: "10px 12px",
             borderRadius: "8px"
           }}>
-            <label style={{ display: "flex", alignItems: "flex-start", gap: "8px", cursor: "pointer", color: "#111827", fontWeight: 500 }}>
+            <label style={{ display: "flex", alignItems: "flex-start", gap: "8px", cursor: "pointer", color: 'var(--text-primary)', fontWeight: 500 }}>
               <input
                 type="checkbox"
                 checked={agreeTerms}
                 onChange={(e) => setAgreeTerms(e.target.checked)}
-                style={{ marginTop: "2px", width: "16px", height: "16px", accentColor: "#6366f1", cursor: "pointer" }}
+                style={{ marginTop: "2px", width: "16px", height: "16px", accentColor: "var(--tb-primary)", cursor: "pointer" }}
               />
               <span>
                 I agree to the{" "}
@@ -178,7 +178,7 @@ export default function AdminLoginPage() {
                   style={{
                     background: "none",
                     border: "none",
-                    color: "#4f46e5",
+                    color: "var(--tb-primary-dark)",
                     textDecoration: "underline",
                     padding: 0,
                     cursor: "pointer",

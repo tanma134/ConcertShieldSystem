@@ -1,7 +1,7 @@
 .mt-page {
   min-height: 68vh;
   padding: 44px 24px 72px;
-  color: #2a2438;
+  color: var(--text-primary);
   background: #faf5ff;
 }
 
@@ -29,20 +29,20 @@
 
 .mt-heading h1 {
   margin: 0;
-  color: #1e1b2e;
+  color: var(--text-primary);
   font-size: clamp(32px, 4vw, 42px);
 }
 
 .mt-heading p:last-child {
   margin: 9px 0 0;
-  color: #6b6480;
+  color: var(--text-secondary);
 }
 
 .mt-total {
   padding: 9px 14px;
   border: 1px solid #ddd4e9;
   border-radius: 999px;
-  color: #5a5470;
+  color: var(--text-secondary);
   white-space: nowrap;
 }
 
@@ -70,7 +70,7 @@
   padding: 13px 14px;
   border: 0;
   border-bottom: 2px solid transparent;
-  color: #6b6480;
+  color: var(--text-secondary);
   background: transparent;
   font: inherit;
   cursor: pointer;
@@ -78,19 +78,19 @@
 }
 
 .mt-tabs button:hover {
-  color: #2a2438;
+  color: var(--text-primary);
 }
 
 .mt-tabs button.is-active {
   border-bottom-color: #d946ef;
-  color: #1e1b2e;
+  color: var(--text-primary);
 }
 
 .mt-tabs button span {
   min-width: 22px;
   padding: 2px 6px;
   border-radius: 999px;
-  color: #5a5470;
+  color: var(--text-secondary);
   background: #f1ecfa;
   font-size: 12px;
   text-align: center;
@@ -109,7 +109,7 @@
 .mt-date-filter label {
   display: grid;
   gap: 6px;
-  color: #6b6480;
+  color: var(--text-secondary);
   font-size: 12px;
   font-weight: 600;
 }
@@ -120,7 +120,7 @@
   padding: 7px 10px;
   border: 1px solid #ddd4e9;
   border-radius: 8px;
-  color: #2a2438;
+  color: var(--text-primary);
   background: #fff;
   font: inherit;
 }
@@ -186,7 +186,7 @@
 
 .mt-order-label {
   margin: 0 0 5px;
-  color: #6b6480;
+  color: var(--text-secondary);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -195,7 +195,7 @@
 
 .mt-order-header h2 {
   margin: 0;
-  color: #1e1b2e;
+  color: var(--text-primary);
   font-size: 18px;
 }
 
@@ -204,13 +204,13 @@
   flex-wrap: wrap;
   gap: 7px;
   margin: 7px 0 0;
-  color: #6b6480;
+  color: var(--text-secondary);
   font-size: 13px;
 }
 
 .mt-order-count {
   flex: 0 0 auto;
-  color: #5a5470;
+  color: var(--text-secondary);
   font-size: 13px;
 }
 
@@ -263,14 +263,14 @@
 
 .mt-ticket-content h3 {
   margin: 0;
-  color: #2a2438;
+  color: var(--text-primary);
   font-size: 16px;
 }
 
 .mt-ticket-event {
   overflow: hidden;
   margin: 5px 0 0;
-  color: #6b6480;
+  color: var(--text-secondary);
   font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -282,12 +282,12 @@
   align-items: center;
   gap: 8px 16px;
   margin-top: 14px;
-  color: #6b6480;
+  color: var(--text-secondary);
   font-size: 12px;
 }
 
 .mt-ticket-info strong {
-  color: #2a2438;
+  color: var(--text-primary);
   white-space: nowrap;
 }
 
@@ -332,7 +332,7 @@
 }
 
 .mt-status.other {
-  color: #374151;
+  color: var(--text-secondary);
   background: #f3f4f6;
   border: 1px solid #d1d5db;
   font-weight: 700;
@@ -415,7 +415,7 @@
 
 .mt-return-label {
   font-weight: 600;
-  color: #504b5e;
+  color: var(--text-secondary);
 }
 
 .mt-return-badge {
@@ -450,12 +450,12 @@
 
 .mt-return-amount {
   font-weight: 700;
-  color: #2a2438;
+  color: var(--text-primary);
 }
 
 .mt-return-ref,
 .mt-return-note {
-  color: #6b6478;
+  color: var(--text-secondary);
   font-size: 12px;
 }
 
@@ -476,8 +476,8 @@
 }
 
 .mt-return-cancel:disabled {
-  opacity: 0.6;
-  cursor: default;
+  opacity: var(--disabled-opacity);
+  cursor: not-allowed;
 }
 
 .mt-details-link:focus-visible,
@@ -490,13 +490,13 @@
   padding: 56px 20px;
   border: 1px dashed #ddd4e9;
   border-radius: 14px;
-  color: #6b6480;
+  color: var(--text-secondary);
   text-align: center;
 }
 
 .mt-state strong {
   display: block;
-  color: #4a4458;
+  color: var(--text-secondary);
   font-size: 18px;
 }
 
@@ -609,11 +609,11 @@
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all var(--state-transition);
 }
 
 .mt-batch-refund-btn:hover {
-  background: #7e22ce;
+  background: var(--tb-primary-dark, #7e22ce);
   color: #ffffff;
 }
 
@@ -682,7 +682,7 @@
   background: #ffffff;
   border: 1px solid #e2e8f0;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--state-transition);
 }
 
 .bm-ticket-row.is-selected {

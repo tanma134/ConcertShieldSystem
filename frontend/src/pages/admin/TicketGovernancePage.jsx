@@ -474,16 +474,16 @@ export default function TicketGovernancePage() {
                       <div className="gov-warning-box-prominent" style={{
                         marginTop: "14px",
                         padding: "18px",
-                        backgroundColor: "#fef2f2",
-                        border: "1.5px solid #fecaca",
+                        backgroundColor: "var(--tb-danger-soft)",
+                        border: "1.5px solid var(--tb-danger-soft)",
                         borderRadius: "10px"
                       }}>
                         <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "6px" }}>
-                          <strong style={{ fontSize: "15px", color: "#991b1b" }}>
+                          <strong style={{ fontSize: "15px", color: "var(--tb-danger)" }}>
                             WARNING: EVENT TICKETS PENDING BULK REVOCATION ({selectedEventObj.status.toUpperCase()})
                           </strong>
                         </div>
-                        <p style={{ margin: "6px 0 12px 0", fontSize: "13.5px", color: "#7f1d1d", lineHeight: 1.5 }}>
+                        <p style={{ margin: "6px 0 12px 0", fontSize: "13.5px", color: "var(--tb-danger)", lineHeight: 1.5 }}>
                           Event <strong>"{selectedEventObj.title}"</strong> is undergoing event disruption / reschedule processing. Executing bulk revocation will immediately invalidate all active tickets, flush gate validation cache (Redis), and trigger refund / reconciliation procedures.
                         </p>
                         <div style={{
@@ -491,10 +491,10 @@ export default function TicketGovernancePage() {
                           alignItems: "center",
                           gap: "8px",
                           padding: "8px 16px",
-                          backgroundColor: "#ffffff",
-                          border: "1.5px solid #f87171",
+                          backgroundColor: "var(--tb-surface)",
+                          border: "1.5px solid var(--tb-danger)",
                           borderRadius: "8px",
-                          color: "#dc2626",
+                          color: "var(--tb-danger)",
                           fontWeight: "800",
                           fontSize: "14px"
                         }}>
@@ -518,7 +518,7 @@ export default function TicketGovernancePage() {
                     disabled={submittingBulk}
                   />
                   {!reasonNote.trim() && (
-                    <small style={{ color: "#dc2626", display: "block", marginTop: "6px", fontWeight: "600" }}>
+                    <small style={{ color: "var(--tb-danger)", display: "block", marginTop: "6px", fontWeight: "600" }}>
                       * Revocation reason (Audit Justification) is required before confirming.
                     </small>
                   )}

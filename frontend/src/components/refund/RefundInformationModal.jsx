@@ -50,7 +50,7 @@ export default function RefundInformationModal({ request, onClose, onSaved }) {
         <div
           style={{
             marginBottom: "14px",
-            borderBottom: "1px solid #e2e8f0",
+            borderBottom: "1px solid var(--tb-border)",
             paddingBottom: "10px",
           }}
         >
@@ -59,12 +59,12 @@ export default function RefundInformationModal({ request, onClose, onSaved }) {
               margin: "0 0 4px",
               fontSize: "17px",
               fontWeight: 700,
-              color: "#0f172a",
+              color: 'var(--text-primary)',
             }}
           >
             Update Bank Account for Refund
           </h3>
-          <span style={{ fontSize: "12px", color: "#64748b" }}>
+          <span style={{ fontSize: "12px", color: 'var(--text-muted)' }}>
             Return Request #{request.ticketReturnRequestId}
           </span>
         </div>
@@ -74,11 +74,11 @@ export default function RefundInformationModal({ request, onClose, onSaved }) {
             style={{
               marginBottom: "16px",
               padding: "10px 12px",
-              background: "#fef3c7",
-              border: "1px solid #fde68a",
+              background: "var(--tb-warning-soft)",
+              border: "1px solid var(--tb-warning)",
               borderRadius: "8px",
               fontSize: "13px",
-              color: "#92400e",
+              color: "var(--tb-warning)",
               lineHeight: 1.5,
             }}
           >

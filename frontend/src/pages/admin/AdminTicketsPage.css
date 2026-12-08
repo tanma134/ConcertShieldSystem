@@ -1,6 +1,6 @@
 .admin-tickets-page {
   padding: 28px;
-  color: #2a2438;
+  color: var(--text-primary);
 }
 
 .admin-tickets-heading,
@@ -26,12 +26,14 @@
 
 .admin-tickets-heading h1 {
   margin: 0 0 8px;
-  font-size: 28px;
+  font-size: var(--heading-page);
+  font-weight: 700;
+  line-height: 1.2;
 }
 
 .admin-tickets-heading p:last-child,
 .admin-tickets-table-heading span {
-  color: #7a7390;
+  color: var(--text-muted);
 }
 
 .admin-tickets-count {
@@ -49,7 +51,7 @@
 }
 
 .admin-tickets-count span {
-  color: #7a7390;
+  color: var(--text-muted);
   font-size: 13px;
 }
 
@@ -67,7 +69,7 @@
 .admin-tickets-filters label {
   display: grid;
   gap: 8px;
-  color: #4d485c;
+  color: var(--text-secondary);
   font-size: 13px;
   font-weight: 600;
 }
@@ -78,14 +80,14 @@
   padding: 10px 12px;
   border: 1px solid #a79db3;
   border-radius: 8px;
-  outline: none;
   background: #faf5ff;
-  color: #2a2438;
+  color: var(--text-primary);
 }
 
-.admin-tickets-filters input:focus,
-.admin-tickets-filters select:focus {
-  border-color: #a855f7;
+.admin-tickets-filters input:focus-visible,
+.admin-tickets-filters select:focus-visible {
+  border-color: var(--state-hover-border);
+  outline: none;
 }
 
 .admin-tickets-search {
@@ -133,14 +135,14 @@
 }
 
 .admin-tickets-table th {
-  color: #7a7390;
+  color: var(--text-muted);
   font-size: 12px;
   text-transform: uppercase;
   white-space: nowrap;
 }
 
 .admin-tickets-table td {
-  color: #524e60;
+  color: var(--text-secondary);
   font-size: 13px;
 }
 
@@ -149,7 +151,7 @@
   max-width: 140px;
   overflow: hidden;
   margin-top: 4px;
-  color: #524b68;
+  color: var(--text-secondary);
   text-overflow: ellipsis;
 }
 
@@ -171,11 +173,12 @@
 }
 
 .admin-ticket-button {
-  padding: 8px 11px;
+  min-height: 32px;
+  padding: 7px 14px;
   border: 0;
-  border-radius: 7px;
-  color: #3c3552;
-  font-size: 12px;
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
@@ -183,7 +186,7 @@
 
 .admin-ticket-button:disabled {
   cursor: not-allowed;
-  opacity: 0.4;
+  opacity: var(--disabled-opacity);
 }
 
 .admin-ticket-button.primary {
@@ -212,13 +215,13 @@
 
 .admin-tickets-state {
   padding: 40px 20px;
-  color: #7a7390;
+  color: var(--text-muted);
   text-align: center;
 }
 
 .admin-tickets-pagination {
   padding: 16px 20px;
-  color: #7a7390;
+  color: var(--text-muted);
   font-size: 13px;
 }
 
@@ -237,7 +240,7 @@
 .admin-tickets-notice {
   border: 1px solid #286548;
   background: #faf5ff;
-  color: #3d4d50;
+  color: var(--text-secondary);
 }
 
 .admin-tickets-error { border: 1px solid #fecaca; background: #fef2f2; color: #b91c1c; }

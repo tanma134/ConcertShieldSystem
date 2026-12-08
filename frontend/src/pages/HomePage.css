@@ -40,7 +40,7 @@ body {
   border-radius: 999px;
   background: #fff;
   border: 1px solid var(--tb-border, #ece0f8);
-  color: #6b6284;
+  color: var(--text-muted);
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.05em;
@@ -63,7 +63,7 @@ body {
   font-size: clamp(38px, 4.6vw, 58px);
   line-height: 1.1;
   font-weight: 900;
-  color: #16112a;
+  color: var(--text-primary);
   margin: 0 0 20px;
   letter-spacing: -1.4px;
 }
@@ -78,7 +78,7 @@ body {
 .tb-hero-sub {
   font-size: 16.5px;
   line-height: 1.65;
-  color: #5c5473;
+  color: var(--text-secondary);
   margin: 0 0 32px;
 }
 
@@ -194,7 +194,7 @@ body {
   gap: 12px;
   padding: 14px 6px 4px;
   font-size: 13px;
-  color: #6b6284;
+  color: var(--text-muted);
 }
 
 .tb-spotlight-meta-item {
@@ -226,7 +226,7 @@ body {
   gap: 7px;
   font-size: 12px;
   font-weight: 600;
-  color: #5c5473;
+  color: var(--text-secondary);
 }
 
 .tb-spotlight-price {
@@ -240,7 +240,7 @@ body {
   font-weight: 700;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: #8d84a6;
+  color: var(--text-muted);
 }
 
 .tb-spotlight-price strong {
@@ -308,13 +308,13 @@ body {
 .tb-status-filter button {
   border: none;
   background: transparent;
-  color: #6b6284;
+  color: var(--text-muted);
   font-size: 13px;
   font-weight: 600;
   padding: 6px 14px;
   border-radius: 999px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all var(--state-transition);
 }
 
 .tb-status-filter button:hover {
@@ -336,7 +336,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  transition: color 0.2s ease, transform 0.2s ease;
+  transition: color var(--state-transition), transform var(--state-transition);
   white-space: nowrap;
 }
 
@@ -378,7 +378,7 @@ body {
 }
 
 .tb-view-more-btn svg {
-  transition: transform 0.2s ease;
+  transition: transform var(--state-transition);
 }
 
 .tb-view-more-btn:hover svg {
@@ -388,7 +388,7 @@ body {
 .tb-list-header h2 {
   font-size: 22px;
   margin: 0;
-  color: #16112a;
+  color: var(--text-primary);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -404,12 +404,12 @@ body {
 .tb-city-filter button {
   border: 1px solid var(--tb-border, #ece0f8);
   background: #fff;
-  color: #6b6284;
+  color: var(--text-muted);
   font-size: 13px;
   font-weight: 600;
   padding: 8px 16px;
   border-radius: 999px;
-  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  transition: border-color var(--state-transition), color var(--state-transition), background var(--state-transition);
 }
 
 .tb-city-filter button:hover {
@@ -513,7 +513,7 @@ body {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: #3c3552;
+  color: var(--text-secondary);
 }
 
 .tb-home-notice-body strong {
@@ -523,7 +523,7 @@ body {
 
 .tb-home-notice-counter {
   font-size: 11px;
-  color: #8d84a6;
+  color: var(--text-muted);
   flex-shrink: 0;
 }
 
@@ -533,7 +533,7 @@ body {
   text-decoration: none;
   font-size: 12.5px;
   flex-shrink: 0;
-  transition: color 0.15s ease;
+  transition: color var(--state-transition);
 }
 
 .tb-home-notice-link:hover {
@@ -576,7 +576,7 @@ body {
 .home-notif-title {
   font-size: 1.05rem;
   font-weight: 700;
-  color: #1d1730;
+  color: var(--text-primary);
   margin: 0;
   display: flex;
   align-items: center;
@@ -603,13 +603,13 @@ body {
 .btn-notif-filter {
   background: #fff;
   border: 1px solid #e6d9f4;
-  color: #6b6284;
+  color: var(--text-muted);
   padding: 6px 13px;
   border-radius: 999px;
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
-  transition: 0.2s;
+  transition: var(--state-transition);
 }
 
 .btn-notif-filter:hover {
@@ -626,13 +626,13 @@ body {
 .btn-notif-action-sm {
   background: transparent;
   border: 1px solid #e6d9f4;
-  color: #5c5473;
+  color: var(--text-secondary);
   padding: 6px 13px;
   border-radius: 999px;
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
-  transition: 0.2s;
+  transition: var(--state-transition);
   text-decoration: none;
   display: inline-flex;
   align-items: center;
@@ -640,7 +640,7 @@ body {
 }
 
 .btn-notif-action-sm:hover {
-  background: #fbf7ff;
+  background: var(--state-hover-bg);
   color: #d91a63;
   border-color: #f0a5cc;
 }
@@ -656,7 +656,7 @@ body {
   justify-content: space-between;
   padding: 12px 20px;
   border-bottom: 1px solid #f4ecfb;
-  transition: background 0.15s ease;
+  transition: background var(--state-transition);
   cursor: pointer;
   gap: 16px;
 }
@@ -666,7 +666,7 @@ body {
 }
 
 .home-notif-row:hover {
-  background: #fdfaff;
+  background: var(--state-hover-bg);
 }
 
 .home-notif-row.unread {
@@ -719,20 +719,20 @@ body {
 .notif-row-title {
   font-size: 0.88rem;
   font-weight: 600;
-  color: #3c3552;
+  color: var(--text-secondary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .home-notif-row.unread .notif-row-title {
-  color: #1d1730;
+  color: var(--text-primary);
   font-weight: 700;
 }
 
 .notif-row-msg {
   font-size: 0.8rem;
-  color: #6b6284;
+  color: var(--text-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -747,7 +747,7 @@ body {
 
 .notif-row-time {
   font-size: 0.75rem;
-  color: #8d84a6;
+  color: var(--text-muted);
   white-space: nowrap;
 }
 
@@ -760,7 +760,7 @@ body {
   padding: 4px 10px;
   border-radius: 999px;
   cursor: pointer;
-  transition: 0.15s;
+  transition: var(--state-transition);
 }
 
 .btn-notif-read-inline:hover {
@@ -772,12 +772,12 @@ body {
 .btn-notif-delete-inline {
   background: transparent;
   border: none;
-  color: #8d84a6;
+  color: var(--text-muted);
   font-size: 0.95rem;
   padding: 4px 6px;
   border-radius: 6px;
   cursor: pointer;
-  transition: 0.15s;
+  transition: var(--state-transition);
 }
 
 .btn-notif-delete-inline:hover {
@@ -788,7 +788,7 @@ body {
 .home-notif-empty {
   text-align: center;
   padding: 30px;
-  color: #8d84a6;
+  color: var(--text-muted);
   font-size: 0.88rem;
 }
 
@@ -824,12 +824,12 @@ body {
 
 .notif-read-modal-header h3 {
   margin: 0;
-  color: #1d1730;
+  color: var(--text-primary);
   font-size: 1.1rem;
 }
 
 .notif-read-modal-body {
-  color: #4a4458;
+  color: var(--text-secondary);
   font-size: 0.9rem;
   line-height: 1.6;
   margin-bottom: 20px;

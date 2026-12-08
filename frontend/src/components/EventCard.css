@@ -6,7 +6,7 @@
   border-radius: 20px;
   overflow: hidden;
   box-shadow: 0 4px 16px -12px rgba(76, 45, 120, 0.35);
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: transform var(--state-transition), border-color var(--state-transition), box-shadow var(--state-transition);
 }
 
 .tb-card:hover {
@@ -85,7 +85,7 @@
   font-size: 15px;
   line-height: 1.35;
   font-weight: 700;
-  color: #1d1730;
+  color: var(--text-primary);
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -106,7 +106,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  color: #6b6284;
+  color: var(--text-muted);
   font-size: 12.5px;
 }
 

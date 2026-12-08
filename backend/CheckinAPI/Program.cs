@@ -82,6 +82,22 @@ builder.Services.AddAuthentication(options =>
         ValidAudience = jwtAudience,
         ClockSkew = TimeSpan.FromMinutes(5)
     };
+
+    // SignalR (CheckinHub) cannot send an Authorization header from the browser,
+    // so accept the token from the query string on hub connections only.
+    options.Events = new JwtBearerEvents
+    {
+        OnMessageReceived = context =>
+        {
+            var accessToken = context.Request.Query["access_token"];
+            var path = context.HttpContext.Request.Path;
+            if (!string.IsNullOrEmpty(accessToken) && path.StartsWithSegments("/hubs"))
+            {
+                context.Token = accessToken;
+            }
+            return Task.CompletedTask;
+        }
+    };
 });
 
 builder.Services.AddHttpClient<IAuditLogClient, AuditLogClient>(client =>

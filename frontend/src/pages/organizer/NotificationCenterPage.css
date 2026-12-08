@@ -12,8 +12,9 @@
 }
 
 .nc-title {
-  font-size: 28px;
-  font-weight: 800;
+  font-size: var(--heading-page);
+  font-weight: 700;
+  line-height: 1.2;
   color: var(--tb-text);
   display: flex;
   align-items: center;
@@ -49,7 +50,7 @@
   padding: 6px 12px;
   border-radius: 8px;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--state-transition);
 }
 
 .nc-tab.active {
@@ -74,7 +75,7 @@
   border-radius: 12px;
   padding: 16px 20px;
   cursor: pointer;
-  transition: transform 0.15s ease, border-color 0.15s ease;
+  transition: transform var(--state-transition), border-color var(--state-transition);
 }
 
 .nc-card:hover {
@@ -143,7 +144,7 @@
   padding: 4px;
   cursor: pointer;
   opacity: 0.6;
-  transition: color 0.15s ease, opacity 0.15s ease;
+  transition: color var(--state-transition), opacity var(--state-transition);
 }
 
 .nc-card-delete:hover {

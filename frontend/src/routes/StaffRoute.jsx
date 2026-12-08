@@ -1,5 +1,5 @@
 import { Navigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/authContextValue";
 
 // Allows Admin and Staff. Staff only has access to the fraud-case review pages;
 // the API enforces that they cannot block, restore, change policy or resolve appeals.

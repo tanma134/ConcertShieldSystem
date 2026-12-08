@@ -191,7 +191,7 @@ export default function StepReview({ eventId, event, onRefresh, onSaved, onBack,
     <div className="ow-step-body">
       <h2>{isCancelled ? "4. Event Overview (Cancelled)" : "4. Review & Submit"}</h2>
       {isCancelled ? (
-        <div className="ow-banner ow-banner-rejected" style={{ background: "#fee2e2", borderColor: "#fca5a5", color: "#991b1b", marginBottom: "16px" }}>
+        <div className="ow-banner ow-banner-rejected" style={{ background: "var(--tb-danger-soft)", borderColor: "var(--tb-danger)", color: "var(--tb-danger)", marginBottom: "16px" }}>
           <strong>This event has been officially cancelled.</strong>
           <p style={{ margin: "4px 0 0 0" }}>
             {event.rejectedReason
@@ -250,8 +250,8 @@ export default function StepReview({ eventId, event, onRefresh, onSaved, onBack,
       <div
         className="ow-compliance-section"
         style={{
-          background: "#ffffff",
-          border: "1px solid #e2e8f0",
+          background: "var(--tb-surface)",
+          border: "1px solid var(--tb-border)",
           borderRadius: "14px",
           padding: "24px",
           marginBottom: "24px",
@@ -269,10 +269,10 @@ export default function StepReview({ eventId, event, onRefresh, onSaved, onBack,
           }}
         >
           <div>
-            <h3 style={{ margin: "0 0 6px", fontSize: "16px", fontWeight: 700, color: "#1e293b" }}>
+            <h3 style={{ margin: "0 0 6px", fontSize: "16px", fontWeight: 700, color: 'var(--text-primary)' }}>
               Compliance Documents
             </h3>
-            <p className="ow-hint" style={{ margin: 0, fontSize: "13px", color: "#64748b" }}>
+            <p className="ow-hint" style={{ margin: 0, fontSize: "13px", color: 'var(--text-muted)' }}>
               Official event permits and fire safety documents required for platform admin approval. PDF, PNG, JPG (max {Math.round((compliance?.maxBytes || 20971520) / 1048576)} MB).
             </p>
           </div>
@@ -283,9 +283,9 @@ export default function StepReview({ eventId, event, onRefresh, onSaved, onBack,
                 fontWeight: 600,
                 padding: "6px 12px",
                 borderRadius: "20px",
-                border: allRequiredUploaded ? "1px solid #bbf7d0" : "1px solid #fed7aa",
-                background: allRequiredUploaded ? "#f0fdf4" : "#fffbeb",
-                color: allRequiredUploaded ? "#15803d" : "#b45309",
+                border: allRequiredUploaded ? "1px solid var(--tb-success)" : "1px solid var(--tb-warning)",
+                background: allRequiredUploaded ? "var(--tb-success-soft)" : "var(--tb-warning-soft)",
+                color: allRequiredUploaded ? "var(--tb-success)" : "var(--tb-warning)",
               }}
             >
               {allRequiredUploaded ? "Documents Complete" : "Documents Incomplete"}
@@ -299,17 +299,17 @@ export default function StepReview({ eventId, event, onRefresh, onSaved, onBack,
           <p className="ow-hint"><span className="app-loading-spinner" role="status" aria-label="Loading" /></p>
         ) : (
           <>
-            <div style={{ overflowX: "auto", border: "1px solid #f1f5f9", borderRadius: "10px", marginBottom: "18px" }}>
+            <div style={{ overflowX: "auto", border: "1px solid var(--tb-border)", borderRadius: "10px", marginBottom: "18px" }}>
               <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "13px", textAlign: "left" }}>
                 <thead>
-                  <tr style={{ background: "#f8fafc", borderBottom: "1px solid #e2e8f0" }}>
-                    <th style={{ padding: "12px 16px", fontWeight: 700, color: "#475569", fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.04em", width: "40%" }}>
+                  <tr style={{ background: "var(--tb-surface-2)", borderBottom: "1px solid var(--tb-border)" }}>
+                    <th style={{ padding: "12px 16px", fontWeight: 700, color: 'var(--text-secondary)', fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.04em", width: "40%" }}>
                       Required Document
                     </th>
-                    <th style={{ padding: "12px 16px", fontWeight: 700, color: "#475569", fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.04em", width: "45%" }}>
+                    <th style={{ padding: "12px 16px", fontWeight: 700, color: 'var(--text-secondary)', fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.04em", width: "45%" }}>
                       Submitted File
                     </th>
-                    <th style={{ padding: "12px 16px", fontWeight: 700, color: "#475569", fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.04em", width: "15%", textAlign: "right" }}>
+                    <th style={{ padding: "12px 16px", fontWeight: 700, color: 'var(--text-secondary)', fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.04em", width: "15%", textAlign: "right" }}>
                       Action
                     </th>
                   </tr>
@@ -321,22 +321,22 @@ export default function StepReview({ eventId, event, onRefresh, onSaved, onBack,
                       <tr
                         key={type}
                         style={{
-                          borderBottom: idx === requiredTypes.length - 1 ? "none" : "1px solid #f1f5f9",
-                          background: "#ffffff",
+                          borderBottom: idx === requiredTypes.length - 1 ? "none" : "1px solid var(--tb-border)",
+                          background: "var(--tb-surface)",
                         }}
                       >
                         <td style={{ padding: "14px 16px", verticalAlign: "middle" }}>
-                          <span style={{ fontWeight: 600, color: "#1e293b", display: "block" }}>
+                          <span style={{ fontWeight: 600, color: 'var(--text-primary)', display: "block" }}>
                             {formatDocType(type)}
                           </span>
                         </td>
                         <td style={{ padding: "14px 16px", verticalAlign: "middle" }}>
                           {doc ? (
                             <div>
-                              <span style={{ color: "#166534", fontWeight: 600, display: "block" }}>
+                              <span style={{ color: "var(--tb-success)", fontWeight: 600, display: "block" }}>
                                 {doc.fileName}
                               </span>
-                              <span style={{ fontSize: "11.5px", color: "#64748b" }}>
+                              <span style={{ fontSize: "11.5px", color: 'var(--text-muted)' }}>
                                 Uploaded on {new Date(doc.submittedAt).toLocaleDateString("en-US")}
                               </span>
                             </div>
@@ -346,8 +346,8 @@ export default function StepReview({ eventId, event, onRefresh, onSaved, onBack,
                                 display: "inline-block",
                                 padding: "3px 8px",
                                 borderRadius: "4px",
-                                background: "#fef2f2",
-                                color: "#b91c1c",
+                                background: "var(--tb-danger-soft)",
+                                color: "var(--tb-danger)",
                                 fontSize: "12px",
                                 fontWeight: 600,
                               }}
@@ -379,8 +379,8 @@ export default function StepReview({ eventId, event, onRefresh, onSaved, onBack,
               <form
                 onSubmit={handleUploadDoc}
                 style={{
-                  background: "#f8fafc",
-                  border: "1px dashed #cbd5e1",
+                  background: "var(--tb-surface-2)",
+                  border: "1px dashed var(--tb-border-strong)",
                   borderRadius: "10px",
                   padding: "16px 20px",
                   display: "flex",
@@ -390,11 +390,11 @@ export default function StepReview({ eventId, event, onRefresh, onSaved, onBack,
                 }}
               >
                 <label className="ow-field" style={{ flex: "1 1 240px", margin: 0 }}>
-                  <span style={{ fontSize: "12.5px", fontWeight: 600, color: "#334155" }}>Document type</span>
+                  <span style={{ fontSize: "12.5px", fontWeight: 600, color: 'var(--text-secondary)' }}>Document type</span>
                   <select
                     value={selectedDocType}
                     onChange={(e) => setSelectedDocType(e.target.value)}
-                    style={{ fontSize: "13px", height: "40px", background: "#ffffff", borderColor: "#cbd5e1" }}
+                    style={{ fontSize: "13px", height: "40px", background: "var(--tb-surface)", borderColor: "var(--tb-border-strong)" }}
                   >
                     {requiredTypes.map((t) => (
                       <option key={t} value={t}>
@@ -405,7 +405,7 @@ export default function StepReview({ eventId, event, onRefresh, onSaved, onBack,
                 </label>
 
                 <div style={{ flex: "2 1 280px", margin: 0 }}>
-                  <span style={{ display: "block", fontSize: "12.5px", fontWeight: 600, color: "#334155", marginBottom: "6px" }}>
+                  <span style={{ display: "block", fontSize: "12.5px", fontWeight: 600, color: 'var(--text-secondary)', marginBottom: "6px" }}>
                     Choose file (.pdf, .png, .jpg)
                   </span>
                   <div
@@ -413,8 +413,8 @@ export default function StepReview({ eventId, event, onRefresh, onSaved, onBack,
                       display: "flex",
                       alignItems: "center",
                       gap: "10px",
-                      background: "#ffffff",
-                      border: "1px solid #cbd5e1",
+                      background: "var(--tb-surface)",
+                      border: "1px solid var(--tb-border-strong)",
                       borderRadius: "8px",
                       padding: "4px 10px",
                       minHeight: "40px",
@@ -428,9 +428,9 @@ export default function StepReview({ eventId, event, onRefresh, onSaved, onBack,
                         justifyContent: "center",
                         padding: "6px 14px",
                         borderRadius: "6px",
-                        background: "#f1f5f9",
-                        border: "1px solid #cbd5e1",
-                        color: "#1e293b",
+                        background: "var(--tb-surface-2)",
+                        border: "1px solid var(--tb-border-strong)",
+                        color: 'var(--text-primary)',
                         fontSize: "12.5px",
                         fontWeight: 600,
                         cursor: "pointer",
@@ -443,7 +443,7 @@ export default function StepReview({ eventId, event, onRefresh, onSaved, onBack,
                     <span
                       style={{
                         fontSize: "13px",
-                        color: docFile ? "#0f172a" : "#64748b",
+                        color: docFile ? "var(--text-primary)" : "var(--text-secondary)",
                         fontWeight: docFile ? 600 : 400,
                         overflow: "hidden",
                         textOverflow: "ellipsis",

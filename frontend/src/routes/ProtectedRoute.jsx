@@ -1,5 +1,5 @@
 import { Navigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/authContextValue";
 
 // Each panel is scoped to exactly one role, and a role never inherits another panel:
 //   /admin/*      -> Admin only

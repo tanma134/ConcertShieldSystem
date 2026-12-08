@@ -67,7 +67,7 @@
   font-weight: 700;
   text-decoration: none;
   box-shadow: var(--tb-shadow);
-  transition: transform 160ms ease, filter 160ms ease;
+  transition: transform var(--state-transition), filter var(--state-transition);
 }
 
 .not-found-home:hover {

@@ -4,7 +4,7 @@
 .gate-assignment-page-wrapper {
   min-height: 100vh;
   background-color: #f3e8ff;
-  color: #1e1b2e;
+  color: var(--text-primary);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   padding: 2.5rem 1.5rem;
   box-sizing: border-box;
@@ -27,15 +27,16 @@
 
 .gate-main-title {
   margin: 0 0 0.4rem 0;
-  font-size: 2.2rem;
+  font-size: var(--heading-page);
   font-weight: 700;
-  color: #3c3552;
-  letter-spacing: -0.5px;
+  line-height: 1.2;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
 }
 
 .gate-subtitle {
   margin: 0;
-  color: #6e6788;
+  color: var(--text-muted);
   font-size: 0.95rem;
 }
 
@@ -51,23 +52,17 @@
 
 .picker-label {
   font-size: 0.85rem;
-  color: #6e6788;
+  color: var(--text-muted);
   font-weight: 600;
 }
 
 .event-select-dropdown {
   background: transparent;
-  color: #1e1b2e;
+  color: var(--text-primary);
   border: none;
-  outline: none;
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
-}
-
-.event-select-dropdown option {
-  background: #faf5ff;
-  color: #1e1b2e;
 }
 
 /* Top Event Banner Card (Figure 113) */
@@ -92,7 +87,7 @@
 }
 
 .event-date-sub {
-  color: #6e6788;
+  color: var(--text-muted);
   font-size: 0.95rem;
   font-weight: 500;
 }
@@ -119,7 +114,7 @@
   padding: 1.35rem 1.6rem;
   display: flex;
   flex-direction: column;
-  transition: transform 0.2s ease, border-color 0.2s ease;
+  transition: transform var(--state-transition), border-color var(--state-transition);
 }
 
 .detail-dark-card:hover {
@@ -127,7 +122,7 @@
 }
 
 .card-label-gray {
-  color: #524b68;
+  color: var(--text-secondary);
   font-size: 0.8rem;
   font-weight: 600;
   text-transform: capitalize;
@@ -135,7 +130,7 @@
 }
 
 .card-value-white {
-  color: #3c3552;
+  color: var(--text-secondary);
   font-size: 1.25rem;
   font-weight: 700;
   margin-bottom: 0.45rem;
@@ -156,14 +151,14 @@
 }
 
 .card-meta-line {
-  color: #6e6788;
+  color: var(--text-muted);
   font-size: 0.9rem;
   line-height: 1.45;
 }
 
 .card-meta-line.desc-text {
   font-size: 0.88rem;
-  color: #524b68;
+  color: var(--text-secondary);
 }
 
 /* Bottom Button (Figure 113) */
@@ -183,7 +178,7 @@
   border-radius: 8px;
   cursor: pointer;
   box-shadow: 0 4px 18px rgba(255, 45, 117, 0.4);
-  transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  transition: transform var(--state-transition), background var(--state-transition), box-shadow var(--state-transition);
 }
 
 .btn-open-terminal-pink:hover {

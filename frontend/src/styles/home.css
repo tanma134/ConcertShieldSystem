@@ -4,9 +4,9 @@
   --home-line: #e3d6f0;
   --home-primary: #e051a0;
   --home-primary-dark: #c2185b;
-  --home-text: #565462;
-  --home-text-muted: #5a5470;
-  --home-text-faint: #b8aed0;
+  --home-text: var(--text-primary);
+  --home-text-muted: var(--text-secondary);
+  --home-text-faint: var(--text-muted);
   --home-radius: 16px;
 }
 
@@ -106,14 +106,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.2s ease, transform 0.1s ease, border-color 0.2s ease;
+  transition: background var(--state-transition), transform 0.1s ease, border-color var(--state-transition);
   width: 100%;
   box-sizing: border-box;
 }
 
 .home-button--primary {
   background: var(--home-primary);
-  color: #3c3552;
+  color: var(--text-on-dark);
 }
 
 .home-button--primary:hover {

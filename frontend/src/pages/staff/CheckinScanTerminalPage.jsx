@@ -77,10 +77,10 @@ export default function CheckinScanTerminalPage() {
     <StaffShell title="Check-in & Gate Scan Terminal">
       <div className="tb-container" style={{ maxWidth: "900px", margin: "0 auto", padding: "20px 0" }}>
         <div style={{ marginBottom: "24px" }}>
-          <h1 style={{ fontSize: "1.75rem", fontWeight: "700", marginBottom: "8px" }}>
+          <h1 style={{ fontSize: "var(--heading-page)", fontWeight: 700, lineHeight: 1.2, marginBottom: "8px" }}>
             Gate Check-in Terminal
           </h1>
-          <p style={{ color: "#655d7e" }}>
+          <p style={{ color: 'var(--text-secondary)' }}>
             Scan QR codes or enter ticket identifiers to validate entry and exit according to event policy.
           </p>
         </div>
@@ -88,11 +88,11 @@ export default function CheckinScanTerminalPage() {
         {/* Control Box */}
         <div
           style={{
-            background: "#ffffff",
+            background: "var(--tb-surface)",
             borderRadius: "12px",
-            border: "1px solid #4a4458",
+            border: "1px solid var(--tb-border-strong)",
             padding: "24px",
-            boxShadow: "0 1px 3px rgba(0,0,0,0.05)",
+            boxShadow: "var(--shadow-xs)",
             marginBottom: "24px",
           }}
         >
@@ -108,7 +108,7 @@ export default function CheckinScanTerminalPage() {
                   width: "100%",
                   padding: "10px 12px",
                   borderRadius: "8px",
-                  border: "1px solid #8b83a0",
+                  border: "1px solid var(--tb-border-strong)",
                   fontSize: "1rem",
                 }}
               >
@@ -131,9 +131,9 @@ export default function CheckinScanTerminalPage() {
                     flex: 1,
                     padding: "10px",
                     borderRadius: "8px",
-                    border: scanType === "Entry" ? "2px solid #0e9e78" : "1px solid #8b83a0",
-                    background: scanType === "Entry" ? "#e8faf1" : "#ffffff",
-                    color: scanType === "Entry" ? "#17856a" : "#d8d0e6",
+                    border: scanType === "Entry" ? "2px solid var(--tb-success)" : "1px solid var(--tb-border-strong)",
+                    background: scanType === "Entry" ? "var(--tb-success-soft)" : "var(--tb-surface)",
+                    color: scanType === "Entry" ? "var(--tb-success)" : "var(--text-secondary)",
                     fontWeight: "600",
                     cursor: "pointer",
                   }}
@@ -147,9 +147,9 @@ export default function CheckinScanTerminalPage() {
                     flex: 1,
                     padding: "10px",
                     borderRadius: "8px",
-                    border: scanType === "Exit" ? "2px solid #d98f14" : "1px solid #8b83a0",
-                    background: scanType === "Exit" ? "#fffbeb" : "#ffffff",
-                    color: scanType === "Exit" ? "#96500c" : "#d8d0e6",
+                    border: scanType === "Exit" ? "2px solid var(--tb-warning)" : "1px solid var(--tb-border-strong)",
+                    background: scanType === "Exit" ? "var(--tb-warning-soft)" : "var(--tb-surface)",
+                    color: scanType === "Exit" ? "var(--tb-warning)" : "var(--text-secondary)",
                     fontWeight: "600",
                     cursor: "pointer",
                   }}
@@ -172,7 +172,7 @@ export default function CheckinScanTerminalPage() {
                 padding: "12px 16px",
                 fontSize: "1.1rem",
                 borderRadius: "8px",
-                border: "2px solid #6366f1",
+                border: "2px solid var(--tb-primary)",
                 outline: "none",
               }}
             />
@@ -181,8 +181,8 @@ export default function CheckinScanTerminalPage() {
               disabled={loading || !ticketInput.trim()}
               style={{
                 padding: "12px 24px",
-                background: scanType === "Entry" ? "#0e9e78" : "#d98f14",
-                color: "#ffffff",
+                background: scanType === "Entry" ? "var(--tb-success)" : "var(--tb-warning)",
+                color: "var(--text-on-dark)",
                 border: "none",
                 borderRadius: "8px",
                 fontSize: "1rem",
@@ -202,24 +202,24 @@ export default function CheckinScanTerminalPage() {
               padding: "24px",
               borderRadius: "12px",
               marginBottom: "24px",
-              background: lastResult.success ? "#f0fdf4" : "#fdeaea",
-              border: `2px solid ${lastResult.success ? "#1eaa55" : "#d63a3a"}`,
+              background: lastResult.success ? "var(--tb-success-soft)" : "var(--tb-danger-soft)",
+              border: `2px solid ${lastResult.success ? "var(--tb-success)" : "var(--tb-danger)"}`,
             }}
           >
             <div style={{ display: "flex", alignItems: "center", gap: "16px", marginBottom: "12px" }}>
-              <span style={{ fontSize: "1.1rem", fontWeight: "800", color: lastResult.success ? "#1e9a55" : "#a82424" }}>{lastResult.success ? "SUCCESS" : "REJECTED"}</span>
+              <span style={{ fontSize: "1.1rem", fontWeight: "800", color: lastResult.success ? "var(--tb-success)" : "var(--tb-danger)" }}>{lastResult.success ? "SUCCESS" : "REJECTED"}</span>
               <div>
                 <h2
                   style={{
                     fontSize: "1.35rem",
                     fontWeight: "800",
-                    color: lastResult.success ? "#1e9a55" : "#a82424",
+                    color: lastResult.success ? "var(--tb-success)" : "var(--tb-danger)",
                     margin: 0,
                   }}
                 >
                   {lastResult.success ? "SCAN SUCCESSFUL" : "SCAN REJECTED"} ({lastResult.resultCode})
                 </h2>
-                <p style={{ margin: "4px 0 0", fontSize: "1.05rem", fontWeight: "600", color: "#d8d0e6" }}>
+                <p style={{ margin: "4px 0 0", fontSize: "1.05rem", fontWeight: "600", color: "var(--text-secondary)" }}>
                   {lastResult.message}
                 </p>
               </div>
@@ -233,18 +233,18 @@ export default function CheckinScanTerminalPage() {
                   gap: "12px",
                   marginTop: "16px",
                   paddingTop: "16px",
-                  borderTop: "1px dashed #8b83a0",
+                  borderTop: "1px dashed var(--tb-border-strong)",
                   fontSize: "0.95rem",
                 }}
               >
                 <div>
-                  <span style={{ color: "#655d7e" }}>Attendee:</span> <strong>{lastResult.ownerName}</strong>
+                  <span style={{ color: 'var(--text-secondary)' }}>Attendee:</span> <strong>{lastResult.ownerName}</strong>
                 </div>
                 <div>
-                  <span style={{ color: "#655d7e" }}>Ticket Type:</span> <strong>{lastResult.ticketTypeName}</strong>
+                  <span style={{ color: 'var(--text-secondary)' }}>Ticket Type:</span> <strong>{lastResult.ticketTypeName}</strong>
                 </div>
                 <div>
-                  <span style={{ color: "#655d7e" }}>Seat:</span> <strong>{lastResult.seatId ? `Seat #${lastResult.seatId}` : "General Admission"}</strong>
+                  <span style={{ color: 'var(--text-secondary)' }}>Seat:</span> <strong>{lastResult.seatId ? `Seat #${lastResult.seatId}` : "General Admission"}</strong>
                 </div>
               </div>
             )}
@@ -254,9 +254,9 @@ export default function CheckinScanTerminalPage() {
         {/* Recent Scans Table */}
         <div
           style={{
-            background: "#ffffff",
+            background: "var(--tb-surface)",
             borderRadius: "12px",
-            border: "1px solid #4a4458",
+            border: "1px solid var(--tb-border-strong)",
             padding: "20px",
           }}
         >
@@ -264,12 +264,12 @@ export default function CheckinScanTerminalPage() {
             Recent Scan History
           </h3>
           {recentScans.length === 0 ? (
-            <p style={{ color: "#7e7694", fontStyle: "italic", margin: 0 }}>No scans recorded in this session yet.</p>
+            <p style={{ color: 'var(--text-muted)', fontStyle: "italic", margin: 0 }}>No scans recorded in this session yet.</p>
           ) : (
             <div style={{ overflowX: "auto" }}>
               <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.9rem" }}>
                 <thead>
-                  <tr style={{ borderBottom: "2px solid #4a4458", textAlign: "left", color: "#655d7e" }}>
+                  <tr style={{ borderBottom: "2px solid var(--tb-border-strong)", textAlign: "left", color: 'var(--text-secondary)' }}>
                     <th style={{ padding: "8px 12px" }}>Time</th>
                     <th style={{ padding: "8px 12px" }}>Gate</th>
                     <th style={{ padding: "8px 12px" }}>Type</th>
@@ -279,7 +279,7 @@ export default function CheckinScanTerminalPage() {
                 </thead>
                 <tbody>
                   {recentScans.map((s, idx) => (
-                    <tr key={idx} style={{ borderBottom: "1px solid #eee9f5" }}>
+                    <tr key={idx} style={{ borderBottom: "1px solid var(--tb-border)" }}>
                       <td style={{ padding: "8px 12px" }}>{s.time}</td>
                       <td style={{ padding: "8px 12px" }}>{s.gate}</td>
                       <td style={{ padding: "8px 12px" }}>
@@ -289,8 +289,8 @@ export default function CheckinScanTerminalPage() {
                             borderRadius: "4px",
                             fontSize: "0.8rem",
                             fontWeight: "600",
-                            background: s.type === "Entry" ? "#d1fae5" : "#fef3c7",
-                            color: s.type === "Entry" ? "#17856a" : "#96500c",
+                            background: s.type === "Entry" ? "var(--tb-success-soft)" : "var(--tb-warning-soft)",
+                            color: s.type === "Entry" ? "var(--tb-success)" : "var(--tb-warning)",
                           }}
                         >
                           {s.type}
@@ -303,14 +303,14 @@ export default function CheckinScanTerminalPage() {
                             borderRadius: "4px",
                             fontSize: "0.8rem",
                             fontWeight: "700",
-                            background: s.success ? "#dcfce7" : "#fee2e2",
-                            color: s.success ? "#1f8a50" : "#962020",
+                            background: s.success ? "var(--tb-success-soft)" : "var(--tb-danger-soft)",
+                            color: s.success ? "var(--tb-success)" : "var(--tb-danger)",
                           }}
                         >
                           {s.resultCode}
                         </span>
                       </td>
-                      <td style={{ padding: "8px 12px", color: "#574f72" }}>{s.message}</td>
+                      <td style={{ padding: "8px 12px", color: 'var(--text-secondary)' }}>{s.message}</td>
                     </tr>
                   ))}
                 </tbody>

@@ -11,7 +11,7 @@
 }
 
 .ow-head h1 {
-  font-size: 24px;
+  font-size: var(--heading-page);
   margin: 0 0 6px;
   /* index.css set mau h1/h2 mac dinh gan den cho theme sang; can override
      o day (dung o ca cac trang admin va organizer wizard). */
@@ -74,7 +74,7 @@
   border: 1px solid var(--tb-border);
   background: var(--tb-surface);
   cursor: pointer;
-  transition: border-color 0.15s ease;
+  transition: border-color var(--state-transition);
 }
 
 .ow-step.disabled {
@@ -171,7 +171,7 @@
 }
 
 .ow-fieldset:disabled {
-  opacity: 0.6;
+  opacity: var(--disabled-opacity);
 }
 
 /* ---- Form grid ---- */
@@ -211,9 +211,9 @@
   font-family: inherit;
 }
 
-.ow-field input:focus,
-.ow-field select:focus,
-.ow-field textarea:focus {
+.ow-field input:focus-visible,
+.ow-field select:focus-visible,
+.ow-field textarea:focus-visible {
   outline: none;
   border-color: var(--tb-primary-2);
 }
@@ -276,8 +276,9 @@
 }
 
 .ow-btn-sm {
-  padding: 8px 14px;
-  font-size: 13px;
+  min-height: 32px;
+  padding: 7px 14px;
+  font-size: var(--text-sm);
 }
 
 /* ---- Images step ---- */
@@ -360,16 +361,16 @@
   background: #fdfcff;
   color: #7e22ce;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--state-transition);
   line-height: 1.4;
   text-decoration: none;
 }
 
 .ow-link:hover,
 .ow-table-btn:hover {
-  background: #7e22ce;
+  background: var(--tb-primary-dark, #7e22ce);
   color: #ffffff;
-  border-color: #7e22ce;
+  border-color: var(--tb-primary-dark, #7e22ce);
   box-shadow: 0 2px 8px rgba(126, 34, 206, 0.2);
 }
 
@@ -385,7 +386,7 @@
   background: #fff5f5;
   color: #e11d48;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--state-transition);
   line-height: 1.4;
   text-decoration: none;
 }
@@ -447,7 +448,7 @@
 .ow-gallery-item-actions button {
   background: none;
   border: none;
-  color: #3c3552;
+  color: var(--text-secondary);
   font-size: 10.5px;
   padding: 0;
 }
@@ -608,7 +609,7 @@
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.05em;
-  color: #5a5470;
+  color: var(--text-secondary);
   pointer-events: none;
 }
 
@@ -622,7 +623,7 @@
   justify-content: center;
   text-align: center;
   padding: 4px;
-  color: #3c3552;
+  color: var(--text-secondary);
   font-weight: 700;
   box-shadow: 0 2px 6px rgba(80, 50, 120, 0.15);
 }
@@ -875,7 +876,7 @@
   border-radius: 10px;
   padding: 12px;
   cursor: pointer;
-  transition: border-color 0.15s ease, transform 0.15s ease;
+  transition: border-color var(--state-transition), transform var(--state-transition);
 }
 
 .ow-template-card:hover {
@@ -939,7 +940,7 @@
 }
 
 .ow-template-mapping .ow-table tbody tr:hover td {
-  background: rgba(168, 85, 247, 0.04);
+  background: var(--state-hover-bg);
 }
 
 .ow-template-input,
@@ -954,14 +955,14 @@
   border: 1px solid var(--tb-border);
   border-radius: 8px;
   box-sizing: border-box;
-  outline: none;
-  transition: all 0.15s ease-in-out;
+  transition: all var(--state-transition);
 }
 
-.ow-template-input:focus,
-.ow-template-select:focus {
+.ow-template-input:focus-visible,
+.ow-template-select:focus-visible {
   border-color: var(--tb-primary-2);
   box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.15);
+  outline: none;
 }
 
 .ow-template-type-select {
@@ -1001,13 +1002,7 @@
   border: 1px solid var(--tb-border);
   border-radius: 8px;
   box-sizing: border-box;
-  outline: none;
-  transition: all 0.15s ease-in-out;
-}
-
-.ow-template-dim-input:focus {
-  border-color: var(--tb-primary-2);
-  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.15);
+  transition: all var(--state-transition);
 }
 
 .ow-template-capacity-input {
@@ -1104,25 +1099,24 @@
   border: 1px solid var(--tb-border, #cbd5e1);
   border-radius: 6px;
   cursor: pointer;
-  transition: all 0.15s ease-in-out;
-  outline: none;
+  transition: all var(--state-transition);
 }
 
 .ow-shape-pill:hover:not(:disabled) {
   border-color: var(--tb-primary-2, #7e22ce);
   color: var(--tb-primary-2, #7e22ce);
-  background: rgba(168, 85, 247, 0.08);
+  background: var(--state-hover-bg);
 }
 
 .ow-shape-pill.active {
-  background: #7e22ce;
+  background: var(--tb-primary-dark, #7e22ce);
   color: #ffffff;
-  border-color: #7e22ce;
+  border-color: var(--tb-primary-dark, #7e22ce);
   box-shadow: 0 2px 6px rgba(126, 34, 206, 0.25);
 }
 
 .ow-shape-pill:disabled {
-  opacity: 0.5;
+  opacity: var(--disabled-opacity);
   cursor: not-allowed;
 }
 
@@ -1189,56 +1183,12 @@ a[class*="-btn"] {
   text-decoration: none !important;
 }
 
-/* Modern Select Styling across Wizard */
-.ow-field select,
-select.modern-select {
-  appearance: none;
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  background-color: #ffffff;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237e22ce' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 14px center;
-  background-size: 14px 14px;
-  border: 1.5px solid #d8b4fe;
-  border-radius: 10px;
-  padding: 8px 38px 8px 14px;
-  font-family: inherit;
-  font-size: 13.5px;
-  font-weight: 600;
-  color: #1e1b2e;
-  box-shadow: 0 2px 6px -2px rgba(126, 34, 206, 0.12);
-  transition: all 0.2s ease;
-  cursor: pointer;
-  outline: none;
-}
-
-.ow-field select:hover,
-select.modern-select:hover {
-  border-color: #9333ea;
-  box-shadow: 0 4px 12px -2px rgba(126, 34, 206, 0.22);
-}
-
-.ow-field select:focus,
-select.modern-select:focus {
-  border-color: #7e22ce;
-  box-shadow: 0 0 0 3px rgba(147, 51, 234, 0.18);
-}
-
-.ow-field select option,
-select.modern-select option {
-  background-color: #ffffff;
-  color: #1e1b2e;
-  padding: 10px;
-  font-weight: 500;
-}
-
 /* Safeguard for white-background buttons: NEVER have white text */
 .tb-btn-outline,
 button.tb-btn-outline,
 a.tb-btn-outline,
 .ow-step-label {
-  color: #1e1b2e !important;
+  color: var(--text-primary) !important;
 }
 
 .tb-btn-outline:hover,

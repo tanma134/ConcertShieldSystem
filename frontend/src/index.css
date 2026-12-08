@@ -1,6 +1,6 @@
 :root {
-  --text: #4a4260;
-  --text-h: #1d1730;
+  --text: var(--text-primary);
+  --text-h: var(--text-primary);
   --bg: #faf5ff;
   --border: #ece0f8;
 
@@ -159,7 +159,7 @@ button .app-loading-spinner {
 
 .reservation-expired-dialog p {
   margin: 0 0 22px;
-  color: var(--tb-text-muted, #6b6284);
+  color: var(--text-secondary);
   line-height: 1.6;
 }
 
@@ -183,7 +183,7 @@ button .app-loading-spinner {
   border-radius: 20px;
   background: #fffaff;
   box-shadow: 0 24px 80px rgba(28, 13, 48, 0.28);
-  color: #4a4260;
+  color: var(--text-secondary);
 }
 
 .active-hold-kicker {
@@ -235,10 +235,10 @@ button .app-loading-spinner {
 .active-hold-cancel {
   border: 1px solid #d8c7e9;
   background: white;
-  color: #5b426f;
+  color: var(--text-secondary);
 }
 
 .active-hold-actions button:disabled {
-  cursor: wait;
-  opacity: 0.65;
+  cursor: not-allowed;
+  opacity: var(--disabled-opacity);
 }

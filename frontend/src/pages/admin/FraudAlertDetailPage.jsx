@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import riskApi from "../../api/riskApi";
 import AdminShell from "./AdminShell";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/authContextValue";
 import "./fraudRisk.css";
 
 const Shell = ({ title, children }) => (
@@ -97,7 +97,7 @@ function RuleList({ value, label }) {
   if (rules.length === 0) return null;
   return (
     <details open style={{ marginTop: 6 }}>
-      <summary style={{ cursor: "pointer", color: "var(--kyc-accent, #c026d3)" }}>
+      <summary style={{ cursor: "pointer", color: "var(--tb-primary-dark)" }}>
         {label} ({rules.length})
       </summary>
       <ul style={{ listStyle: "none", margin: "8px 0 0", padding: 0 }}>

@@ -6,9 +6,9 @@
   --auth-primary: #a855f7;
   --auth-primary-dark: #7e22ce;
   --auth-primary-light: rgba(168, 85, 247, 0.14);
-  --auth-text: #1d1730;
-  --auth-text-muted: #6b6284;
-  --auth-text-faint: #9a91b0;
+  --auth-text: var(--text-primary);
+  --auth-text-muted: var(--text-secondary);
+  --auth-text-faint: var(--text-muted);
   --auth-border: #ece0f8;
   --auth-radius: 20px;
   --auth-gradient: linear-gradient(120deg, #a855f7, #c026d3 55%, #ec4899);
@@ -153,18 +153,13 @@
   color: var(--auth-text);
   background: var(--auth-field-bg);
   box-sizing: border-box;
-  outline: none;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  transition: border-color var(--state-transition), box-shadow var(--state-transition), background var(--state-transition);
 }
 
-.auth-field input::placeholder {
-  color: var(--auth-text-faint);
-}
-
-.auth-field input:focus {
-  border-color: var(--auth-primary);
+.auth-field input:focus-visible {
+  border-color: var(--state-focus-ring);
   background: #fff;
-  box-shadow: 0 0 0 4px var(--auth-primary-light);
+  
 }
 
 .auth-button {
@@ -181,7 +176,7 @@
   cursor: pointer;
   margin-top: 4px;
   box-shadow: 0 10px 22px -12px rgba(192, 38, 211, 0.8);
-  transition: filter 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+  transition: filter var(--state-transition), transform 0.1s ease, box-shadow var(--state-transition);
 }
 
 .auth-button:hover:not(:disabled) {
@@ -200,7 +195,7 @@
 
 .auth-button:disabled {
   background: #efe6f8;
-  color: #6c6476;
+  color: var(--text-secondary);
   box-shadow: none;
   cursor: not-allowed;
 }
@@ -288,7 +283,7 @@
 
 .auth-policy-label {
   font-size: 12.5px;
-  color: #6b6284;
+  color: var(--text-muted);
   line-height: 1.45;
   cursor: pointer;
   user-select: none;
@@ -347,7 +342,7 @@
 .policy-modal-header h3 {
   margin: 0;
   font-size: 1.15rem;
-  color: #1d1730;
+  color: var(--text-primary);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -356,7 +351,7 @@
 .policy-modal-close {
   background: transparent;
   border: none;
-  color: #8d84a6;
+  color: var(--text-muted);
   font-size: 1.25rem;
   cursor: pointer;
 }
@@ -368,7 +363,7 @@
 .policy-modal-body {
   padding: 20px 24px;
   overflow-y: auto;
-  color: #4a4458;
+  color: var(--text-secondary);
   font-size: 0.9rem;
   line-height: 1.6;
 }
@@ -390,7 +385,7 @@
 
 .policy-cat-name {
   font-weight: 700;
-  color: #1d1730;
+  color: var(--text-primary);
   font-size: 0.95rem;
 }
 
@@ -405,7 +400,7 @@
 }
 
 .policy-cat-desc {
-  color: #6b6284;
+  color: var(--text-muted);
   font-size: 0.85rem;
   margin: 0 0 6px 0;
 }
@@ -428,7 +423,7 @@
   padding: 10px 20px;
   font-weight: 700;
   cursor: pointer;
-  transition: 0.2s ease;
+  transition: var(--state-transition);
 }
 
 .btn-policy-agree:hover {

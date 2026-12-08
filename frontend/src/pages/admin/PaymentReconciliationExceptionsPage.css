@@ -1,6 +1,6 @@
 .pre-page {
   padding: 28px;
-  color: #2a2438;
+  color: var(--text-primary);
 }
 
 .pre-heading,
@@ -27,13 +27,15 @@
 
 .pre-heading h1 {
   margin: 0;
-  font-size: 28px;
+  font-size: var(--heading-page);
+  font-weight: 700;
+  line-height: 1.2;
 }
 
 .pre-heading p:last-child,
 .pre-card-heading p {
   margin: 8px 0 0;
-  color: #6e6788;
+  color: var(--text-muted);
 }
 
 .pre-total {
@@ -56,7 +58,7 @@
 
 .pre-total span {
   margin-top: 4px;
-  color: #6e6788;
+  color: var(--text-muted);
   font-size: 13px;
 }
 
@@ -75,7 +77,7 @@
 .pre-filters label {
   display: grid;
   gap: 7px;
-  color: #5c5473;
+  color: var(--text-secondary);
   font-size: 13px;
 }
 
@@ -85,7 +87,7 @@
   border: 1px solid #a59cb0;
   border-radius: 8px;
   background: #faf5ff;
-  color: #2a2438;
+  color: var(--text-primary);
 }
 
 .pre-filter-actions,
@@ -95,17 +97,19 @@
 }
 
 .pre-button {
-  padding: 10px 14px;
+  min-height: 32px;
+  padding: 7px 14px;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   color: black;
+  font-size: var(--text-sm);
   cursor: pointer;
   font-weight: 600;
 }
 
 .pre-button:disabled {
   cursor: not-allowed;
-  opacity: 0.45;
+  opacity: var(--disabled-opacity);
 }
 
 .pre-button-primary {
@@ -122,7 +126,7 @@
 }
 
 .pre-button-secondary:hover:not(:disabled) {
-  background: #faf5ff;
+  background: var(--state-hover-bg);
 }
 
 .pre-error {
@@ -131,7 +135,7 @@
   border: 1px solid #793a48;
   border-radius: 10px;
   background: #faf5ff;
-  color: #985f6a;
+  color: var(--text-muted);
 }
 
 .pre-card {
@@ -153,13 +157,13 @@
 }
 
 .pre-card-heading > span {
-  color: #8c8397;
+  color: var(--text-muted);
   font-size: 13px;
 }
 
 .pre-state {
   padding: 48px 20px;
-  color: #6e6788;
+  color: var(--text-muted);
   text-align: center;
 }
 
@@ -182,7 +186,7 @@
 }
 
 .pre-table th {
-  color: #6e6788;
+  color: var(--text-muted);
   font-size: 11px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -197,7 +201,7 @@
   max-width: 180px;
   margin-top: 5px;
   overflow-wrap: anywhere;
-  color: #6e6788;
+  color: var(--text-muted);
 }
 
 .pre-status {
@@ -205,31 +209,31 @@
   padding: 5px 9px;
   border-radius: 20px;
   background: #faf5ff;
-  color: #4f4760;
+  color: var(--text-secondary);
   font-size: 12px;
   font-weight: 700;
 }
 
 .pre-status-success {
   background: #faf5ff;
-  color: #3e5052;
+  color: var(--text-secondary);
 }
 
 .pre-status-failed {
   background: #faf5ff;
-  color: #985f6a;
+  color: var(--text-muted);
 }
 
 .pre-status-pending {
   background: #faf5ff;
-  color: #816c3c;
+  color: var(--text-secondary);
 }
 
 .pre-reasons {
   min-width: 210px;
   margin: 0;
   padding-left: 18px;
-  color: #836357;
+  color: var(--text-secondary);
 }
 
 .pre-reasons li + li {
@@ -238,7 +242,7 @@
 
 .pre-pagination {
   padding: 16px 20px;
-  color: #6e6788;
+  color: var(--text-muted);
   font-size: 13px;
 }
 
@@ -252,7 +256,7 @@
   }
 
   .pre-heading h1 {
-    font-size: 22px;
+    font-size: var(--heading-page);
   }
 
   .pre-filters {
@@ -275,27 +279,27 @@
   border: 1px solid #286a48;
   border-radius: 10px;
   background: #faf5ff;
-  color: #415053;
+  color: var(--text-secondary);
 }
 
 .pre-button-resolve {
   border-color: #68428b;
   background: #faf5ff;
-  color: #7d5e9a;
+  color: var(--text-muted);
 }
 
 .pre-button-resolve:hover {
-  background: #faf5ff;
+  background: var(--state-hover-bg);
 }
 
 .pre-button-review {
   border-color: #aaa2b4;
   background: #faf5ff;
-  color: #5c5473;
+  color: var(--text-secondary);
 }
 
 .pre-button-review:hover {
-  background: #faf5ff;
+  background: var(--state-hover-bg);
 }
 
 .pre-modal-backdrop {
@@ -316,7 +320,7 @@
   border-radius: 16px;
   background: #faf5ff;
   box-shadow: 0 24px 80px rgba(80, 50, 120, 0.35);
-  color: #2a2438;
+  color: var(--text-primary);
 }
 
 .pre-modal-header {
@@ -335,7 +339,7 @@
 
 .pre-modal-header p:last-child {
   margin: 8px 0 0;
-  color: #6e6788;
+  color: var(--text-muted);
   font-size: 13px;
 }
 
@@ -345,7 +349,7 @@
   border: 1px solid #a59cb0;
   border-radius: 9px;
   background: #faf5ff;
-  color: #2a2438;
+  color: var(--text-primary);
   cursor: pointer;
   font-size: 23px;
   line-height: 1;
@@ -353,7 +357,7 @@
 
 .pre-modal-close:disabled {
   cursor: not-allowed;
-  opacity: 0.5;
+  opacity: var(--disabled-opacity);
 }
 
 .pre-modal-body {
@@ -381,7 +385,7 @@
 
 .pre-detail-grid span {
   margin-bottom: 6px;
-  color: #6e6788;
+  color: var(--text-muted);
   font-size: 12px;
 }
 
@@ -423,7 +427,7 @@
 }
 
 .pre-selected-action > span {
-  color: #6e6788;
+  color: var(--text-muted);
   font-size: 12px;
 }
 
@@ -433,14 +437,14 @@
 }
 
 .pre-selected-action > small {
-  color: #a1874b;
+  color: var(--text-muted);
   line-height: 1.5;
 }
 
 .pre-resolution-form label {
   display: grid;
   gap: 8px;
-  color: #5c5473;
+  color: var(--text-secondary);
   font-size: 13px;
 }
 
@@ -450,16 +454,16 @@
   padding: 11px 12px;
   border: 1px solid #a59cb0;
   border-radius: 9px;
-  outline: none;
   background: #faf5ff;
-  color: #2a2438;
+  color: var(--text-primary);
   font: inherit;
 }
 
-.pre-resolution-form select:focus,
-.pre-resolution-form textarea:focus {
-  border-color: #a65cce;
-  box-shadow: 0 0 0 3px rgb(166 92 206 / 16%);
+.pre-resolution-form select:focus-visible,
+.pre-resolution-form textarea:focus-visible {
+  border-color: var(--state-hover-border);
+  box-shadow: 0 0 0 var(--state-focus-ring-width) rgba(166, 92, 206, 0.16);
+  outline: none;
 }
 
 .pre-resolution-form textarea {
@@ -468,7 +472,7 @@
 }
 
 .pre-resolution-form label > small {
-  color: #87838a;
+  color: var(--text-muted);
   text-align: right;
 }
 
@@ -505,7 +509,7 @@
 
 .pre-heading h1,
 .pre-modal-header h2 {
-  color: #2a2438;
+  color: var(--text-primary);
 }
 
 .pre-button-resolve {

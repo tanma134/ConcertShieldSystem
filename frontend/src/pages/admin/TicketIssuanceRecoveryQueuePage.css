@@ -3,7 +3,7 @@
   gap: 20px;
   min-width: 0;
   padding: 28px;
-  color: #2a2438;
+  color: var(--text-primary);
 }
 
 .failed-queue-header {
@@ -24,14 +24,16 @@
 
 .failed-queue-header h1 {
   margin: 0;
-  color: #1e1b2e;
-  font-size: clamp(25px, 3vw, 34px);
+  color: var(--text-primary);
+  font-size: var(--heading-page);
+  font-weight: 700;
+  line-height: 1.2;
 }
 
 .failed-queue-description {
   max-width: 680px;
   margin: 9px 0 0;
-  color: #6b6480;
+  color: var(--text-secondary);
   font-size: 14px;
   line-height: 1.6;
 }
@@ -46,30 +48,29 @@
   padding: 9px 13px;
   border: 1px solid #d9d4df;
   border-radius: 8px;
-  color: #4a4458;
+  color: var(--text-secondary);
   background: #faf5ff;
   font: inherit;
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
-  transition:
-    background 0.15s ease,
-    border-color 0.15s ease,
-    opacity 0.15s ease;
+  transition: background var(--state-transition),
+    border-color var(--state-transition),
+    opacity var(--state-transition);
 }
 
 .failed-queue-refresh:hover,
 .failed-queue-filter-actions button:hover,
 .failed-queue-pagination button:hover:not(:disabled) {
   border-color: #b5abc2;
-  background: #f4eaff;
+  background: var(--state-hover-bg);
 }
 
 .failed-queue-refresh:disabled,
 .failed-queue-pagination button:disabled {
   cursor: not-allowed;
-  opacity: 0.45;
+  opacity: var(--disabled-opacity);
 }
 
 .failed-queue-filters {
@@ -90,7 +91,7 @@
   display: grid;
   min-width: 0;
   gap: 7px;
-  color: #5c5473;
+  color: var(--text-secondary);
   font-size: 12px;
   font-weight: 700;
 }
@@ -102,20 +103,10 @@
   padding: 9px 11px;
   border: 1px solid #d9d4df;
   border-radius: 8px;
-  outline: none;
-  color: #2a2438;
+  color: var(--text-primary);
   background: #faf5ff;
   font: inherit;
   font-size: 13px;
-}
-
-.failed-queue-filters input:focus {
-  border-color: #a855f7;
-  box-shadow: 0 0 0 3px rgb(192 132 252 / 14%);
-}
-
-.failed-queue-filters input::placeholder {
-  color: #868489;
 }
 
 .failed-queue-filter-actions {
@@ -135,7 +126,7 @@
 
 .failed-queue-filter-actions .failed-queue-clear {
   border-color: #d9d4df;
-  color: #4a4458;
+  color: var(--text-secondary);
   background: #faf5ff;
 }
 
@@ -158,13 +149,13 @@
 
 .failed-queue-card-heading h2 {
   margin: 0;
-  color: #2a2438;
+  color: var(--text-primary);
   font-size: 17px;
 }
 
 .failed-queue-card-heading p {
   margin: 5px 0 0;
-  color: #87848a;
+  color: var(--text-muted);
   font-size: 12px;
 }
 
@@ -182,7 +173,7 @@
 .failed-queue-table th {
   padding: 12px 15px;
   border-bottom: 1px solid #d7d2dd;
-  color: #87848c;
+  color: var(--text-muted);
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -194,7 +185,7 @@
 .failed-queue-table td {
   padding: 14px 15px;
   border-bottom: 1px solid rgb(57 52 67 / 65%);
-  color: #4e4b5c;
+  color: var(--text-secondary);
   font-size: 12px;
   text-align: left;
   vertical-align: middle;
@@ -224,7 +215,7 @@
 
 .failed-queue-state {
   padding: 48px 20px;
-  color: #6b6480;
+  color: var(--text-secondary);
   font-size: 13px;
   text-align: center;
 }
@@ -236,7 +227,7 @@
   gap: 15px;
   padding: 14px 18px;
   border-top: 1px solid #d7d2dd;
-  color: #6b6480;
+  color: var(--text-secondary);
   font-size: 12px;
 }
 

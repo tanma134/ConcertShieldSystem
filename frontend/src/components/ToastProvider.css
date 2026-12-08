@@ -14,7 +14,7 @@
   gap: 10px;
   padding: 12px 14px;
   border-radius: 10px;
-  color: #3c3552;
+  color: var(--text-secondary);
   font-size: 14px;
   line-height: 1.4;
   box-shadow: 0 12px 30px -14px rgba(80,50,120,0.45);
@@ -24,7 +24,7 @@
 .app-toast-success { background: #e8faf1; border-left-color: #0e9e78; color: #0b6b52; }
 .app-toast-error { background: #fdeaea; border-left-color: #d63a3a; color: #9c2b2b; }
 .app-toast-warning { background: #fffbeb; border-left-color: #f59e0b; color: #92400e; }
-.app-toast-info { background: #f1e9fb; border-left-color: #a855f7; color: #5c3a86; }
+.app-toast-info { background: #f1e9fb; border-left-color: #a855f7; color: var(--text-secondary); }
 .app-toast-msg { flex: 1; }
 .app-toast-close {
   background: none;

@@ -1,0 +1,104 @@
+/* ==========================================================================
+   ConcertShield — Design tokens (nguồn sự thật duy nhất cho màu chữ & trạng thái)
+   Import ĐẦU TIÊN trong main.jsx, trước index.css và mọi CSS component.
+   Không hard-code màu chữ ở nơi khác: luôn dùng var(--text-*).
+   ========================================================================== */
+
+:root {
+  /* ---------- Surfaces ---------- */
+  /* Nền tối đặc cho letterbox ảnh/video — KHÔNG phải màu chữ. */
+  --surface-letterbox: #000000;
+  /* Lớp phủ sau modal / popup. */
+  --overlay-scrim: rgba(15, 23, 42, 0.65);
+  --overlay-scrim-strong: rgba(15, 23, 42, 0.75);
+  --overlay-blur: blur(4px);
+
+  /* ---------- Text ---------- */
+  /* Mặc định toàn bộ chữ về đen. Phân cấp (nếu cần) chỉ đổi 3 token này. */
+  --text-primary: #000000;   /* tiêu đề, nội dung chính, label */
+  --text-secondary: #000000; /* mô tả phụ, metadata */
+  --text-muted: #000000;     /* gợi ý, chú thích, icon xám */
+
+  /* Placeholder & disabled dùng cùng màu đen nhưng giảm opacity để phân biệt */
+  --text-placeholder: var(--text-primary);
+  --placeholder-opacity: 0.6;
+
+  --text-disabled: var(--text-primary);
+  --disabled-opacity: 0.4;
+
+  /* Chữ trên nền tối / nút màu — KHÔNG dùng cho nền sáng */
+  --text-on-dark: #ffffff;
+
+  /* ---------- Semantic text ---------- */
+  /* Dùng cho badge/trạng thái chữ, không dùng làm nền */
+  --text-success: #0e9e78;   /* đã nộp / đã xác thực */
+  --text-danger: #d63a3a;    /* chưa nộp / lỗi */
+
+  /* ---------- Interactive states ---------- */
+  --state-hover-bg: rgba(124, 58, 237, 0.08);
+  --state-hover-border: #a855f7;
+  --state-hover-ink: var(--text-primary);
+  --state-active-bg: rgba(124, 58, 237, 0.16);
+  --state-focus-ring: #7e22ce;
+  --state-focus-ring-width: 2px;
+  --state-focus-ring-offset: 2px;
+  --state-transition: 150ms ease;
+
+  /* ---------- Dropdown / select ---------- */
+  --dropdown-bg: #ffffff;
+  --dropdown-border: #ddc9f1;
+  --dropdown-radius: 14px;
+  --dropdown-shadow: 0 24px 48px -20px rgba(76, 45, 120, 0.35);
+  --dropdown-item-ink: var(--text-primary);
+  --dropdown-item-hover-bg: var(--state-hover-bg);
+  --dropdown-item-active-bg: var(--state-active-bg);
+  --select-bg: #ffffff;
+  --select-border: #d8b4fe;
+  --select-ink: var(--text-primary);
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237e22ce' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+
+  /* ---------- Radius ---------- */
+  /* 7 bậc dùng chung. Thay cho 40 giá trị rải rác trong các file CSS cũ. */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 20px;
+  --radius-pill: 999px;
+  --radius-circle: 50%;
+
+  /* ---------- Elevation ---------- */
+  --shadow-xs: 0 1px 2px rgba(76, 45, 120, 0.06);
+  --shadow-sm: 0 2px 6px -2px rgba(76, 45, 120, 0.12);
+  --shadow-md: 0 6px 20px -8px rgba(76, 45, 120, 0.18);
+  --shadow-lg: 0 18px 40px -18px rgba(76, 45, 120, 0.28);
+  --shadow-modal: 0 24px 60px -20px rgba(28, 13, 48, 0.35);
+
+  /* ---------- Type scale ---------- */
+  /* 8 bậc thay cho 94 giá trị font-size đang dùng. */
+  --text-2xs: 10px;
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-base: 13px;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+  --text-3xl: 30px;
+  /* Tiêu đề trang: cùng một nhịp trên mọi panel. */
+  --heading-page: clamp(24px, 2.4vw, 30px);
+  --heading-section: 18px;
+  --heading-card: 15px;
+
+  /* ---------- Spacing ---------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+}

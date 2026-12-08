@@ -111,6 +111,11 @@ namespace AuthenticationAPI.Services
 
         public async Task VerifyEmailAsync(VerifyEmailDTO dto)
         {
+            // The pending-registration cache key was built from the normalized email in
+            // RegisterAsync, so the same normalization must happen here or a casing /
+            // whitespace difference makes a valid round look like "no pending registration".
+            dto.Email = (dto.Email ?? string.Empty).Trim().ToLowerInvariant();
+
             string cacheKey = $"pending_register:{dto.Email}";
             if (!_cache.TryGetValue(cacheKey, out PendingRegistration? pending) || pending == null)
             {

@@ -199,8 +199,8 @@ export default function OrganizerStaffPage() {
       message: `Are you sure you want to ${staff.isActive ? "deactivate (lock)" : "activate"} the account of "${staff.fullName}"? ${staff.isActive ? "This staff member will no longer be able to log in or scan admission tickets." : "This staff member will be granted check-in access."}`,
       confirmText: staff.isActive ? "Deactivate Account" : "Activate Account",
       confirmBtnStyle: staff.isActive
-        ? { background: "linear-gradient(135deg, #d97706, #b45309)", color: "#ffffff" }
-        : { background: "linear-gradient(135deg, #059669, #047857)", color: "#ffffff" },
+        ? { background: "var(--tb-warning)", color: "var(--text-on-dark)" }
+        : { background: "var(--tb-success)", color: "var(--text-on-dark)" },
       onConfirm: async () => {
         try {
           await staffApi.updateOrganizerStaff(staff.userId, {
@@ -222,7 +222,7 @@ export default function OrganizerStaffPage() {
       title: "Delete Staff Member",
       message: `Are you sure you want to permanently delete staff member "${staff.fullName}" (${staff.email})? This action cannot be undone.`,
       confirmText: "Delete Staff Member",
-      confirmBtnStyle: { background: "linear-gradient(135deg, #dc2626, #b91c1c)", color: "#ffffff" },
+      confirmBtnStyle: { background: "var(--tb-danger)", color: "var(--text-on-dark)" },
       onConfirm: async () => {
         try {
           await staffApi.deleteOrganizerStaff(staff.userId);
@@ -247,7 +247,7 @@ export default function OrganizerStaffPage() {
   });
 
   return (
-    <OrganizerShell title="Staff Management" theme="light">
+    <OrganizerShell title="Staff Management">
       <div className="tb-container osp-wrap">
         <div className="osp-header">
           <div className="osp-title-group">
@@ -264,11 +264,11 @@ export default function OrganizerStaffPage() {
               borderRadius: "8px",
               fontWeight: 600,
               fontSize: "0.92rem",
-              background: "linear-gradient(135deg, #d61f6e, #be185d)",
-              color: "#ffffff",
+              background: "var(--tb-gradient)",
+              color: "var(--text-on-dark)",
               border: "none",
               cursor: "pointer",
-              boxShadow: "0 2px 6px rgba(190, 24, 93, 0.35)",
+              boxShadow: "var(--tb-shadow)",
               whiteSpace: "nowrap"
             }}
           >
@@ -289,9 +289,9 @@ export default function OrganizerStaffPage() {
                 fontSize: "0.88rem",
                 fontWeight: 600,
                 cursor: "pointer",
-                border: statusFilter === "ALL" ? "1px solid #be185d" : "1px solid #e5e7eb",
-                background: statusFilter === "ALL" ? "#be185d" : "#f3f4f6",
-                color: statusFilter === "ALL" ? "#ffffff" : "#374151",
+                border: statusFilter === "ALL" ? "1px solid var(--tb-primary-dark)" : "1px solid var(--tb-border)",
+                background: statusFilter === "ALL" ? "var(--tb-gradient)" : "var(--tb-surface-2)",
+                color: statusFilter === "ALL" ? "var(--text-on-dark)" : "var(--text-primary)",
                 transition: "all 0.15s ease",
               }}
             >
@@ -306,9 +306,9 @@ export default function OrganizerStaffPage() {
                 fontSize: "0.88rem",
                 fontWeight: 600,
                 cursor: "pointer",
-                border: statusFilter === "ACTIVE" ? "1px solid #be185d" : "1px solid #e5e7eb",
-                background: statusFilter === "ACTIVE" ? "#be185d" : "#f3f4f6",
-                color: statusFilter === "ACTIVE" ? "#ffffff" : "#374151",
+                border: statusFilter === "ACTIVE" ? "1px solid var(--tb-primary-dark)" : "1px solid var(--tb-border)",
+                background: statusFilter === "ACTIVE" ? "var(--tb-gradient)" : "var(--tb-surface-2)",
+                color: statusFilter === "ACTIVE" ? "var(--text-on-dark)" : "var(--text-primary)",
                 transition: "all 0.15s ease",
               }}
             >
@@ -323,9 +323,9 @@ export default function OrganizerStaffPage() {
                 fontSize: "0.88rem",
                 fontWeight: 600,
                 cursor: "pointer",
-                border: statusFilter === "INACTIVE" ? "1px solid #be185d" : "1px solid #e5e7eb",
-                background: statusFilter === "INACTIVE" ? "#be185d" : "#f3f4f6",
-                color: statusFilter === "INACTIVE" ? "#ffffff" : "#374151",
+                border: statusFilter === "INACTIVE" ? "1px solid var(--tb-primary-dark)" : "1px solid var(--tb-border)",
+                background: statusFilter === "INACTIVE" ? "var(--tb-gradient)" : "var(--tb-surface-2)",
+                color: statusFilter === "INACTIVE" ? "var(--text-on-dark)" : "var(--text-primary)",
                 transition: "all 0.15s ease",
               }}
             >
@@ -370,7 +370,7 @@ export default function OrganizerStaffPage() {
               if (statusFilter === "INACTIVE") return !s.isActive;
               return true;
             }).length === 0 ? (
-              <div style={{ padding: "48px 24px", textAlign: "center", color: "#6b7280" }}>
+              <div style={{ padding: "48px 24px", textAlign: "center", color: 'var(--text-muted)' }}>
                 No staff members found matching filter.
               </div>
             ) : (
@@ -535,11 +535,11 @@ export default function OrganizerStaffPage() {
                     borderRadius: "8px",
                     fontWeight: 600,
                     fontSize: "0.9rem",
-                    background: "linear-gradient(135deg, #d61f6e, #be185d)",
-                    color: "#ffffff",
+                    background: "var(--tb-gradient)",
+                    color: "var(--text-on-dark)",
                     border: "none",
                     cursor: "pointer",
-                    boxShadow: "0 2px 6px rgba(190, 24, 93, 0.35)"
+                    boxShadow: "var(--tb-shadow)"
                   }}
                 >
                   {submitting ? "Creating..." : "Create Account"}
@@ -565,7 +565,7 @@ export default function OrganizerStaffPage() {
                 {formError && <div className="tb-error" style={{ marginBottom: "16px" }}>{formError}</div>}
                 <div className="osp-form-group">
                   <label>Email Address (Read-only)</label>
-                  <input type="text" disabled value={editingStaff.email} style={{ background: "#f3f4f6" }} />
+                  <input type="text" disabled value={editingStaff.email} style={{ background: "var(--tb-surface-2)" }} />
                 </div>
                 <div className="osp-form-group">
                   <label>Full Name *</label>
@@ -636,11 +636,11 @@ export default function OrganizerStaffPage() {
                     borderRadius: "8px",
                     fontWeight: 600,
                     fontSize: "0.9rem",
-                    background: "linear-gradient(135deg, #d61f6e, #be185d)",
-                    color: "#ffffff",
+                    background: "var(--tb-gradient)",
+                    color: "var(--text-on-dark)",
                     border: "none",
                     cursor: "pointer",
-                    boxShadow: "0 2px 6px rgba(190, 24, 93, 0.35)"
+                    boxShadow: "var(--tb-shadow)"
                   }}
                 >
                   {submitting ? "Saving..." : "Save Changes"}
@@ -656,7 +656,7 @@ export default function OrganizerStaffPage() {
         <div className="osp-modal-overlay" onClick={() => setConfirmModal(null)} style={{ zIndex: 9999 }}>
           <div className="osp-modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: "460px" }}>
             <div className="osp-modal-header">
-              <h2 style={{ fontSize: "1.2rem", fontWeight: 700, color: "#111827", margin: 0 }}>
+              <h2 style={{ fontSize: "1.2rem", fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>
                 {confirmModal.title}
               </h2>
               <button type="button" className="osp-modal-close" onClick={() => setConfirmModal(null)}>
@@ -664,7 +664,7 @@ export default function OrganizerStaffPage() {
               </button>
             </div>
             <div className="osp-modal-body" style={{ padding: "18px 20px" }}>
-              <p style={{ margin: 0, color: "#4b5563", fontSize: "0.95rem", lineHeight: "1.55" }}>
+              <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: "0.95rem", lineHeight: "1.55" }}>
                 {confirmModal.message}
               </p>
             </div>
@@ -673,7 +673,7 @@ export default function OrganizerStaffPage() {
                 type="button"
                 className="tb-btn tb-btn-outline"
                 onClick={() => setConfirmModal(null)}
-                style={{ padding: "8px 18px", borderRadius: "8px", border: "1px solid #d1d5db", background: "#fff", color: "#374151", cursor: "pointer", fontWeight: 600 }}
+                style={{ padding: "8px 18px", borderRadius: "8px", border: "1px solid var(--tb-border)", background: "var(--tb-surface)", color: 'var(--text-secondary)', cursor: "pointer", fontWeight: 600 }}
               >
                 Cancel
               </button>
@@ -688,7 +688,7 @@ export default function OrganizerStaffPage() {
                   border: "none",
                   cursor: "pointer",
                   boxShadow: "0 2px 4px rgba(0,0,0,0.15)",
-                  ...(confirmModal.confirmBtnStyle || { background: "linear-gradient(135deg, #d61f6e, #be185d)", color: "#ffffff" })
+                  ...(confirmModal.confirmBtnStyle || { background: "var(--tb-gradient)", color: "var(--text-on-dark)" })
                 }}
               >
                 {confirmModal.confirmText || "Confirm"}
@@ -705,8 +705,8 @@ export default function OrganizerStaffPage() {
             position: "fixed",
             bottom: "28px",
             right: "28px",
-            background: toast.type === "error" ? "#dc2626" : "#059669",
-            color: "#ffffff",
+            background: toast.type === "error" ? "var(--tb-danger)" : "var(--tb-success)",
+            color: "var(--text-on-dark)",
             padding: "14px 20px",
             borderRadius: "10px",
             boxShadow: "0 10px 25px -5px rgba(0,0,0,0.25), 0 8px 10px -6px rgba(0,0,0,0.15)",
@@ -723,7 +723,7 @@ export default function OrganizerStaffPage() {
           <button
             type="button"
             onClick={() => setToast(null)}
-            style={{ background: "none", border: "none", color: "#fff", cursor: "pointer", fontSize: "1.2rem", padding: "0 4px", opacity: 0.8 }}
+            style={{ background: "none", border: "none", color: "var(--text-on-dark)", cursor: "pointer", fontSize: "1.2rem", padding: "0 4px", opacity: 0.8 }}
           >
             ×
           </button>

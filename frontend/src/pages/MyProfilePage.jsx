@@ -4,7 +4,7 @@ import authApi from "../api/authApi";
 import wishlistApi from "../api/wishlistApi";
 import kycDeletionApi from "../api/kycDeletionApi";
 import appealApi from "../api/appealApi";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/authContextValue";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import "../styles/theme-dark.css";

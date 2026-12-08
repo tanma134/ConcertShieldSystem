@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import ticketReturnApi from "../../api/ticketReturnApi";
 import { maskAccountNumber } from "../../utils/refundPolicy";
 import { apiErrorMessage } from "../../utils/apiError";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/authContextValue";
 import { useToast } from "../../components/ToastProvider";
 import AdminShell from "./AdminShell";
 import StaffShell from "../staff/StaffShell";
@@ -56,55 +56,55 @@ function getReturnStatusBadge(status) {
     case "Approved":
     case "ApprovedPendingManualRefund":
       return (
-        <span style={{ ...base, background: "#fef3c7", color: "#b45309", border: "1px solid #fde68a" }}>
+        <span style={{ ...base, background: "var(--tb-warning-soft)", color: "var(--tb-warning)", border: "1px solid var(--tb-warning-soft)" }}>
           Accounting review / transfer
         </span>
       );
     case "Refunded":
       return (
-        <span style={{ ...base, background: "#dcfce7", color: "#15803d", border: "1px solid #bbf7d0" }}>
+        <span style={{ ...base, background: "var(--tb-success-soft)", color: "var(--tb-success)", border: "1px solid var(--tb-success-soft)" }}>
           Refunded
         </span>
       );
     case "Pending":
       return (
-        <span style={{ ...base, background: "#eff6ff", color: "#1d4ed8", border: "1px solid #bfdbfe" }}>
+        <span style={{ ...base, background: "var(--tb-info-soft)", color: "var(--tb-info)", border: "1px solid var(--tb-info-soft)" }}>
           Pending Review
         </span>
       );
     case "RefundProcessing":
       return (
-        <span style={{ ...base, background: "#f3e8ff", color: "#7e22ce", border: "1px solid #e9d5ff" }}>
+        <span style={{ ...base, background: "var(--tb-surface-3)", color: "var(--tb-primary-dark)", border: "1px solid var(--tb-primary-2)" }}>
           Processing Transfer
         </span>
       );
     case "RefundFailed":
       return (
-        <span style={{ ...base, background: "#fee2e2", color: "#b91c1c", border: "1px solid #fecaca" }}>
+        <span style={{ ...base, background: "var(--tb-danger-soft)", color: "var(--tb-danger)", border: "1px solid var(--tb-danger-soft)" }}>
           Transfer Failed
         </span>
       );
     case "RefundInfoRequired":
       return (
-        <span style={{ ...base, background: "#fff7ed", color: "#c2410c", border: "1px solid #ffedd5" }}>
+        <span style={{ ...base, background: "var(--tb-warning-soft)", color: "var(--tb-warning)", border: "1px solid var(--tb-warning-soft)" }}>
           Awaiting customer account
         </span>
       );
     case "Rejected":
       return (
-        <span style={{ ...base, background: "#fee2e2", color: "#991b1b", border: "1px solid #fecaca" }}>
+        <span style={{ ...base, background: "var(--tb-danger-soft)", color: "var(--tb-danger)", border: "1px solid var(--tb-danger-soft)" }}>
           Rejected
         </span>
       );
     case "Simulated":
       return (
-        <span style={{ ...base, background: "#f5f3ff", color: "#6d28d9", border: "1px solid #ddd6fe" }}>
+        <span style={{ ...base, background: "var(--tb-surface-3)", color: "var(--tb-primary-dark)", border: "1px solid var(--tb-primary-2)" }}>
           Simulated
         </span>
       );
     case "Cancelled":
       return (
-        <span style={{ ...base, background: "#f1f5f9", color: "#64748b", border: "1px solid #e2e8f0" }}>
+        <span style={{ ...base, background: "var(--tb-surface-2)", color: 'var(--text-muted)', border: "1px solid var(--tb-border)" }}>
           Cancelled
         </span>
       );
@@ -362,18 +362,18 @@ function ReturnQueue({ isAdmin, currentUserId }) {
                     <td style={{ whiteSpace: "nowrap", fontWeight: 600 }}>{formatPrice(r.refundAmount || 0)}</td>
                     <td style={{ whiteSpace: "nowrap" }}>
                       {getReturnStatusBadge((r.isSimulation || r.bankVerification?.isSimulation) && r.status === "Refunded" ? "Simulated" : r.status)}
-                      {r.bankVerification?.isSimulation && <div style={{ color: "#7c3aed", fontWeight: 700 }}>SIMULATION - no money transferred</div>}
+                      {r.bankVerification?.isSimulation && <div style={{ color: "var(--tb-primary-dark)", fontWeight: 700 }}>SIMULATION - no money transferred</div>}
                       {["Approved", "RefundFailed", "RefundProcessing"].includes(r.status) && <div className="ow-hint">{r.executionMode === "Ledger" ? "Automatic cancellation simulation" : r.isBankAccountVerified ? "Account checks recorded" : "Awaiting account verification"}</div>}
-                      {r.status === "RefundFailed" && r.refundError && <div className="ow-hint" style={{ color: "#b91c1c", marginTop: "4px", whiteSpace: "normal", maxWidth: "170px" }}>{r.refundError}</div>}
+                      {r.status === "RefundFailed" && r.refundError && <div className="ow-hint" style={{ color: "var(--tb-danger)", marginTop: "4px", whiteSpace: "normal", maxWidth: "170px" }}>{r.refundError}</div>}
                       {r.status === "Refunded" && (r.refundReference || r.manualRefundReference) && <div className="ow-hint" style={{ marginTop: "4px" }}>Ref {r.refundReference || r.manualRefundReference}</div>}
                     </td>
                     <td style={{ whiteSpace: "nowrap" }}>
                       <div style={{ fontSize: "12px", lineHeight: 1.45 }}>
                         {r.reviewedBy ? (
-                          <div><span style={{ color: "#64748b" }}>Review:</span> <strong>{formatProcessor(r.reviewedBy, { currentUserId, isAdmin })}</strong></div>
+                          <div><span style={{ color: 'var(--text-muted)' }}>Review:</span> <strong>{formatProcessor(r.reviewedBy, { currentUserId, isAdmin })}</strong></div>
                         ) : null}
                         {r.manualRefundProcessedBy ? (
-                          <div style={{ color: "#166534" }}><span style={{ color: "#64748b" }}>Payout:</span> <strong>{formatProcessor(r.manualRefundProcessedBy, { currentUserId, isAdmin, forceAdmin: true })}</strong></div>
+                          <div style={{ color: "var(--tb-success)" }}><span style={{ color: 'var(--text-muted)' }}>Payout:</span> <strong>{formatProcessor(r.manualRefundProcessedBy, { currentUserId, isAdmin, forceAdmin: true })}</strong></div>
                         ) : null}
                         {!r.reviewedBy && !r.manualRefundProcessedBy && <span className="ow-hint">—</span>}
                       </div>
@@ -428,9 +428,9 @@ function ReturnQueue({ isAdmin, currentUserId }) {
                                   padding: "5px 8px",
                                   fontSize: "11.5px",
                                   justifyContent: "center",
-                                  borderColor: "#f59e0b",
-                                  color: "#b45309",
-                                  backgroundColor: "#fffbeb"
+                                  borderColor: "var(--tb-warning)",
+                                  color: "var(--tb-warning)",
+                                  backgroundColor: "var(--tb-warning-soft)"
                                 }}
                                 onClick={() => setInformationRequest({ row: r, note: "", busy: false, error: "" })}
                                 title="Request customer to update invalid or inactive receiving bank account"
@@ -440,7 +440,7 @@ function ReturnQueue({ isAdmin, currentUserId }) {
                             )}
                           </>
                         ) : r.status === "RefundInfoRequired" ? (
-                          <div style={{ textAlign: "center", padding: "4px 0", fontSize: "11px", color: "#b45309", fontWeight: 600 }}>
+                          <div style={{ textAlign: "center", padding: "4px 0", fontSize: "11px", color: "var(--tb-warning)", fontWeight: 600 }}>
                             Awaiting customer update
                           </div>
                         ) : null}
@@ -468,7 +468,7 @@ function ReturnQueue({ isAdmin, currentUserId }) {
       {inspectItem && (
         <div className="rp-modal-backdrop" onClick={() => setInspectItem(null)}>
           <div className="rp-modal" style={{ maxWidth: "580px" }} onClick={(e) => e.stopPropagation()}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "14px", borderBottom: "1px solid #e2e8f0", paddingBottom: "10px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "14px", borderBottom: "1px solid var(--tb-border)", paddingBottom: "10px" }}>
               <h3 style={{ margin: 0, fontSize: "18px", fontWeight: 700 }}>
                 Return Request #{inspectItem.ticketReturnRequestId}
               </h3>
@@ -476,48 +476,48 @@ function ReturnQueue({ isAdmin, currentUserId }) {
             </div>
 
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px", marginBottom: "14px", fontSize: "13px" }}>
-              <div style={{ background: "#f8fafc", padding: "10px 12px", borderRadius: "8px", border: "1px solid #e2e8f0" }}>
-                <span style={{ color: "#64748b", display: "block", fontSize: "11px", fontWeight: 700 }}>EVENT</span>
+              <div style={{ background: "var(--tb-surface-2)", padding: "10px 12px", borderRadius: "8px", border: "1px solid var(--tb-border)" }}>
+                <span style={{ color: 'var(--text-muted)', display: "block", fontSize: "11px", fontWeight: 700 }}>EVENT</span>
                 <strong>{inspectItem.eventName || `Event #${inspectItem.eventId}`}</strong>
-                <div style={{ color: "#64748b", fontSize: "12px" }}>ID: #{inspectItem.eventId}</div>
+                <div style={{ color: 'var(--text-muted)', fontSize: "12px" }}>ID: #{inspectItem.eventId}</div>
               </div>
 
-              <div style={{ background: "#f8fafc", padding: "10px 12px", borderRadius: "8px", border: "1px solid #e2e8f0" }}>
-                <span style={{ color: "#64748b", display: "block", fontSize: "11px", fontWeight: 700 }}>TICKET DETAILS</span>
+              <div style={{ background: "var(--tb-surface-2)", padding: "10px 12px", borderRadius: "8px", border: "1px solid var(--tb-border)" }}>
+                <span style={{ color: 'var(--text-muted)', display: "block", fontSize: "11px", fontWeight: 700 }}>TICKET DETAILS</span>
                 <strong>Ticket #{inspectItem.ticketId}</strong>
-                <div style={{ color: "#64748b", fontSize: "12px" }}>Tier: {inspectItem.ticketTypeName || "Standard"}</div>
+                <div style={{ color: 'var(--text-muted)', fontSize: "12px" }}>Tier: {inspectItem.ticketTypeName || "Standard"}</div>
               </div>
 
-              <div style={{ background: "#f8fafc", padding: "10px 12px", borderRadius: "8px", border: "1px solid #e2e8f0" }}>
-                <span style={{ color: "#64748b", display: "block", fontSize: "11px", fontWeight: 700 }}>ORDER & CUSTOMER</span>
+              <div style={{ background: "var(--tb-surface-2)", padding: "10px 12px", borderRadius: "8px", border: "1px solid var(--tb-border)" }}>
+                <span style={{ color: 'var(--text-muted)', display: "block", fontSize: "11px", fontWeight: 700 }}>ORDER & CUSTOMER</span>
                 <strong>{inspectItem.customerName || `Order #${inspectItem.orderId}`}</strong>
-                <div style={{ color: "#64748b", fontSize: "12px" }}>Order #{inspectItem.orderId} · User #{inspectItem.requesterUserId}</div>
+                <div style={{ color: 'var(--text-muted)', fontSize: "12px" }}>Order #{inspectItem.orderId} · User #{inspectItem.requesterUserId}</div>
               </div>
 
-              <div style={{ background: "#f8fafc", padding: "10px 12px", borderRadius: "8px", border: "1px solid #e2e8f0" }}>
-                <span style={{ color: "#64748b", display: "block", fontSize: "11px", fontWeight: 700 }}>REFUND AMOUNT</span>
-                <strong style={{ color: "#7e22ce", fontSize: "15px" }}>{formatPrice(inspectItem.refundAmount || 0)}</strong>
-                <div style={{ color: "#64748b", fontSize: "12px" }}>Calculated per pro-rata policy</div>
+              <div style={{ background: "var(--tb-surface-2)", padding: "10px 12px", borderRadius: "8px", border: "1px solid var(--tb-border)" }}>
+                <span style={{ color: 'var(--text-muted)', display: "block", fontSize: "11px", fontWeight: 700 }}>REFUND AMOUNT</span>
+                <strong style={{ color: "var(--tb-primary-dark)", fontSize: "15px" }}>{formatPrice(inspectItem.refundAmount || 0)}</strong>
+                <div style={{ color: 'var(--text-muted)', fontSize: "12px" }}>Calculated per pro-rata policy</div>
               </div>
             </div>
 
-            <div style={{ marginBottom: "14px", background: "#f8fafc", padding: "8px 12px", borderRadius: "8px", border: "1px solid #e2e8f0", display: "flex", justifyContent: "space-between", fontSize: "12px" }}>
+            <div style={{ marginBottom: "14px", background: "var(--tb-surface-2)", padding: "8px 12px", borderRadius: "8px", border: "1px solid var(--tb-border)", display: "flex", justifyContent: "space-between", fontSize: "12px" }}>
               <div>
-                <span style={{ color: "#64748b", display: "block", fontSize: "10.5px", fontWeight: 700 }}>STEP 1: STAFF REVIEW</span>
-                <span>{inspectItem.reviewedBy ? <strong>Approved by {formatProcessor(inspectItem.reviewedBy, { currentUserId, isAdmin })}</strong> : <span style={{ color: "#b45309" }}>Pending Staff Review</span>}</span>
+                <span style={{ color: 'var(--text-muted)', display: "block", fontSize: "10.5px", fontWeight: 700 }}>STEP 1: STAFF REVIEW</span>
+                <span>{inspectItem.reviewedBy ? <strong>Approved by {formatProcessor(inspectItem.reviewedBy, { currentUserId, isAdmin })}</strong> : <span style={{ color: "var(--tb-warning)" }}>Pending Staff Review</span>}</span>
               </div>
               <div style={{ textAlign: "right" }}>
-                <span style={{ color: "#64748b", display: "block", fontSize: "10.5px", fontWeight: 700 }}>STEP 2: BANK PAYOUT (ACCOUNTING)</span>
-                <span>{inspectItem.manualRefundProcessedBy ? <strong style={{ color: "#166534" }}>Paid by {formatProcessor(inspectItem.manualRefundProcessedBy, { currentUserId, isAdmin, forceAdmin: true })}</strong> : <span style={{ color: "#64748b" }}>Awaiting Bank Payout</span>}</span>
+                <span style={{ color: 'var(--text-muted)', display: "block", fontSize: "10.5px", fontWeight: 700 }}>STEP 2: BANK PAYOUT (ACCOUNTING)</span>
+                <span>{inspectItem.manualRefundProcessedBy ? <strong style={{ color: "var(--tb-success)" }}>Paid by {formatProcessor(inspectItem.manualRefundProcessedBy, { currentUserId, isAdmin, forceAdmin: true })}</strong> : <span style={{ color: 'var(--text-muted)' }}>Awaiting Bank Payout</span>}</span>
               </div>
             </div>
 
             {inspectItem.manualRefundReference && (
               <p role="alert">The ledger already recorded transfer {inspectItem.manualRefundReference}.</p>
             )}
-            <div style={{ marginBottom: "14px", background: "#f0fdf4", border: "1px solid #bbf7d0", borderRadius: "8px", padding: "10px 14px" }}>
+            <div style={{ marginBottom: "14px", background: "var(--tb-success-soft)", border: "1px solid var(--tb-success-soft)", borderRadius: "8px", padding: "10px 14px" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
-                <span style={{ fontSize: "11px", fontWeight: 700, color: "#166534" }}>CUSTOMER BANK ACCOUNT FOR MANUAL TRANSFER</span>
+                <span style={{ fontSize: "11px", fontWeight: 700, color: "var(--tb-success)" }}>CUSTOMER BANK ACCOUNT FOR MANUAL TRANSFER</span>
                 {isAdmin && fullInspectAccount && (
                   <button
                     type="button"
@@ -529,10 +529,10 @@ function ReturnQueue({ isAdmin, currentUserId }) {
                     style={{
                       fontSize: "11.5px",
                       padding: "3px 10px",
-                      background: "#ffffff",
-                      border: "1px solid #86efac",
+                      background: "var(--tb-surface)",
+                      border: "1px solid var(--tb-success-soft)",
                       borderRadius: "6px",
-                      color: "#166534",
+                      color: "var(--tb-success)",
                       cursor: "pointer",
                       fontWeight: 600
                     }}
@@ -543,30 +543,30 @@ function ReturnQueue({ isAdmin, currentUserId }) {
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "1.2fr 1fr 1fr", gap: "10px", fontSize: "12.5px" }}>
                 <div>
-                  <span style={{ color: "#15803d", fontSize: "11px", display: "block" }}>Bank Name</span>
-                  <strong style={{ color: "#0f172a" }}>{inspectItem.bankName || "—"}</strong>
+                  <span style={{ color: "var(--tb-success)", fontSize: "11px", display: "block" }}>Bank Name</span>
+                  <strong style={{ color: 'var(--text-primary)' }}>{inspectItem.bankName || "—"}</strong>
                 </div>
                 <div>
-                  <span style={{ color: "#15803d", fontSize: "11px", display: "block" }}>Account Number</span>
-                      <strong style={{ fontFamily: "monospace", letterSpacing: "0.5px", color: "#0f172a" }}>{fullInspectAccount || maskAccountNumber(inspectItem.bankAccountNumber) || "—"}</strong>
+                  <span style={{ color: "var(--tb-success)", fontSize: "11px", display: "block" }}>Account Number</span>
+                      <strong style={{ fontFamily: "monospace", letterSpacing: "0.5px", color: 'var(--text-primary)' }}>{fullInspectAccount || maskAccountNumber(inspectItem.bankAccountNumber) || "—"}</strong>
                 </div>
                 <div>
-                  <span style={{ color: "#15803d", fontSize: "11px", display: "block" }}>Account Holder</span>
-                  <strong style={{ color: "#0f172a" }}>{inspectItem.bankAccountName || "—"}</strong>
+                  <span style={{ color: "var(--tb-success)", fontSize: "11px", display: "block" }}>Account Holder</span>
+                  <strong style={{ color: 'var(--text-primary)' }}>{inspectItem.bankAccountName || "—"}</strong>
                 </div>
               </div>
             </div>
 
             <div style={{ marginBottom: "14px" }}>
-              <label style={{ display: "block", fontSize: "11px", fontWeight: 700, color: "#475569", marginBottom: "4px" }}>CUSTOMER REASON / EXPLANATION</label>
-              <div style={{ padding: "10px 12px", background: "#f1f5f9", borderRadius: "8px", fontSize: "13px", lineHeight: 1.5, whiteSpace: "pre-wrap", border: "1px solid #e2e8f0" }}>
+              <label style={{ display: "block", fontSize: "11px", fontWeight: 700, color: 'var(--text-secondary)', marginBottom: "4px" }}>CUSTOMER REASON / EXPLANATION</label>
+              <div style={{ padding: "10px 12px", background: "var(--tb-surface-2)", borderRadius: "8px", fontSize: "13px", lineHeight: 1.5, whiteSpace: "pre-wrap", border: "1px solid var(--tb-border)" }}>
                 {inspectItem.reason}
               </div>
             </div>
 
             <div style={{ marginBottom: "14px" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
-                <label style={{ fontSize: "11px", fontWeight: 700, color: "#475569", margin: 0 }}>SUPPORTING EVIDENCE</label>
+                <label style={{ fontSize: "11px", fontWeight: 700, color: 'var(--text-secondary)', margin: 0 }}>SUPPORTING EVIDENCE</label>
                 {inspectItem.proofUrl && (
                   <button
                     type="button"
@@ -574,7 +574,7 @@ function ReturnQueue({ isAdmin, currentUserId }) {
                     style={{
                       background: "none",
                       border: "none",
-                      color: "#2563eb",
+                      color: "var(--tb-info)",
                       fontSize: "12px",
                       fontWeight: 600,
                       cursor: "pointer",
@@ -587,15 +587,15 @@ function ReturnQueue({ isAdmin, currentUserId }) {
               </div>
 
               {inspectItem.proofUrl ? (
-                <div style={{ background: "#f8fafc", border: "1px solid #cbd5e1", borderRadius: "8px", padding: "10px" }}>
+                <div style={{ background: "var(--tb-surface-2)", border: "1px solid var(--tb-border-strong)", borderRadius: "8px", padding: "10px" }}>
                   <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "8px" }}>
-                    <span style={{ fontSize: "12px", color: "#475569", fontWeight: 500 }}>
+                    <span style={{ fontSize: "12px", color: 'var(--text-secondary)', fontWeight: 500 }}>
                       Attached Document
                     </span>
                     <button
                       type="button"
                       onClick={() => openEvidenceInNewTab(inspectItem.proofUrl)}
-                      style={{ background: "none", border: "none", padding: 0, cursor: "pointer", color: "#2563eb", fontSize: "12px", fontWeight: 600, textDecoration: "underline" }}
+                      style={{ background: "none", border: "none", padding: 0, cursor: "pointer", color: "var(--tb-info)", fontSize: "12px", fontWeight: 600, textDecoration: "underline" }}
                     >
                       Open in new tab
                     </button>
@@ -605,13 +605,13 @@ function ReturnQueue({ isAdmin, currentUserId }) {
                     <div
                       onClick={() => setActiveEvidence(inspectItem.proofUrl)}
                       style={{
-                        border: "1px solid #e2e8f0",
+                        border: "1px solid var(--tb-border)",
                         borderRadius: "6px",
                         overflow: "hidden",
                         maxHeight: "180px",
                         display: "flex",
                         justifyContent: "center",
-                        background: "#ffffff",
+                        background: "var(--tb-surface)",
                         cursor: "zoom-in"
                       }}
                       title="Click to view full image in Lightbox"
@@ -619,8 +619,8 @@ function ReturnQueue({ isAdmin, currentUserId }) {
                       <img src={inspectItem.proofUrl} alt="Evidence preview" style={{ maxWidth: "100%", maxHeight: "180px", objectFit: "contain" }} />
                     </div>
                   ) : inspectItem.proofUrl.startsWith("data:application/pdf") || inspectItem.proofUrl.endsWith(".pdf") ? (
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "#ffffff", padding: "10px 12px", borderRadius: "6px", border: "1px solid #e2e8f0" }}>
-                      <span style={{ fontSize: "12px", fontWeight: 600, color: "#334155" }}>[PDF DOCUMENT ATTACHED]</span>
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "var(--tb-surface)", padding: "10px 12px", borderRadius: "6px", border: "1px solid var(--tb-border)" }}>
+                      <span style={{ fontSize: "12px", fontWeight: 600, color: 'var(--text-secondary)' }}>[PDF DOCUMENT ATTACHED]</span>
                       <button
                         type="button"
                         className="tb-btn tb-btn-outline"
@@ -631,32 +631,32 @@ function ReturnQueue({ isAdmin, currentUserId }) {
                       </button>
                     </div>
                   ) : (
-                    <div style={{ fontSize: "12.5px", color: "#3b82f6", wordBreak: "break-all" }}>
+                    <div style={{ fontSize: "12.5px", color: "var(--tb-info)", wordBreak: "break-all" }}>
                       {inspectItem.proofUrl}
                     </div>
                   )}
                 </div>
               ) : (
-                <div style={{ color: "#94a3b8", fontSize: "13px", fontStyle: "italic", background: "#f8fafc", padding: "10px 12px", borderRadius: "8px", border: "1px dashed #cbd5e1" }}>
+                <div style={{ color: 'var(--text-muted)', fontSize: "13px", fontStyle: "italic", background: "var(--tb-surface-2)", padding: "10px 12px", borderRadius: "8px", border: "1px dashed var(--tb-border-strong)" }}>
                   No supporting documents were attached with this request (Optional submission).
                 </div>
               )}
             </div>
 
-            {inspectItem.bankVerification && <div style={{ margin: "14px 0", padding: 12, background: "#f8fafc", borderRadius: 8 }}>
+            {inspectItem.bankVerification && <div style={{ margin: "14px 0", padding: 12, background: "var(--tb-surface-2)", borderRadius: 8 }}>
               <strong>{inspectItem.bankVerification.isSimulation ? "SIMULATION — sample account checks" : "Accounting account checks"}</strong>
               <p>Identity: {inspectItem.bankVerification.identityName}<br />Bank lookup: {inspectItem.bankVerification.bankReportedName}<br />Checked by user #{inspectItem.bankVerification.verifiedBy} · {new Date(inspectItem.bankVerification.verifiedAt).toLocaleString()}</p>
               <p>{inspectItem.bankVerification.notes}</p>
               {[['Identity evidence', inspectItem.bankVerification.identityEvidence], ['Bank lookup evidence', inspectItem.bankVerification.bankEvidence], ['Customer confirmation', inspectItem.bankVerification.customerConfirmationEvidence], ['Transfer receipt', inspectItem.bankVerification.transferReceipt]].filter(([, url]) => url).map(([label, url]) => <button key={label} type="button" className="tb-btn tb-btn-outline ow-btn-sm" onClick={() => openEvidenceInNewTab(url)}>{label}</button>)}
             </div>}
             {inspectItem.reviewNote && (
-              <div style={{ marginBottom: "14px", padding: "10px 12px", background: "#fef3c7", borderRadius: "8px", border: "1px solid #fde68a" }}>
-                <span style={{ display: "block", fontSize: "11px", fontWeight: 700, color: "#92400e" }}>REVIEW NOTE</span>
-                <span style={{ fontSize: "13px", color: "#78350f" }}>{inspectItem.reviewNote}</span>
+              <div style={{ marginBottom: "14px", padding: "10px 12px", background: "var(--tb-warning-soft)", borderRadius: "8px", border: "1px solid var(--tb-warning-soft)" }}>
+                <span style={{ display: "block", fontSize: "11px", fontWeight: 700, color: "var(--tb-warning)" }}>REVIEW NOTE</span>
+                <span style={{ fontSize: "13px", color: "var(--tb-warning)" }}>{inspectItem.reviewNote}</span>
               </div>
             )}
 
-            <div className="rp-modal-actions" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid #e2e8f0", paddingTop: "12px", marginTop: "16px" }}>
+            <div className="rp-modal-actions" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid var(--tb-border)", paddingTop: "12px", marginTop: "16px" }}>
               <button type="button" className="tb-btn tb-btn-outline" onClick={() => setInspectItem(null)}>
                 Close
               </button>
@@ -738,9 +738,9 @@ function ReturnQueue({ isAdmin, currentUserId }) {
             {payoutModal.existingTransfer && (
               <p role="alert">The ledger already recorded transfer {payoutModal.existingTransfer}. Do not transfer again. Attach its existing receipt to finish synchronizing this request.</p>
             )}
-            <div style={{ marginBottom: "14px", background: "#f0fdf4", border: "1px solid #bbf7d0", borderRadius: "8px", padding: "10px 12px", fontSize: "12.5px" }}>
+            <div style={{ marginBottom: "14px", background: "var(--tb-success-soft)", border: "1px solid var(--tb-success-soft)", borderRadius: "8px", padding: "10px 12px", fontSize: "12.5px" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
-                <span style={{ fontSize: "11px", fontWeight: 700, color: "#166534" }}>DESTINATION BANK ACCOUNT</span>
+                <span style={{ fontSize: "11px", fontWeight: 700, color: "var(--tb-success)" }}>DESTINATION BANK ACCOUNT</span>
                 {payoutModal.row.bankAccountNumber && (
                   <button
                     type="button"
@@ -748,14 +748,14 @@ function ReturnQueue({ isAdmin, currentUserId }) {
                       // The accounting-only endpoint audited access before revealing this account.
                       navigator.clipboard.writeText(payoutModal.destination?.bankAccountNumber || payoutModal.row.bankAccountNumber).then(() => toast.success("Account number copied.")).catch(() => toast.error("Clipboard access failed."));
                     }}
-                    style={{ fontSize: "11px", padding: "2px 8px", background: "#fff", border: "1px solid #86efac", borderRadius: "5px", color: "#166534", cursor: "pointer", fontWeight: 600 }}
+                    style={{ fontSize: "11px", padding: "2px 8px", background: "var(--tb-surface)", border: "1px solid var(--tb-success-soft)", borderRadius: "5px", color: "var(--tb-success)", cursor: "pointer", fontWeight: 600 }}
                   >
                     Copy No.
                   </button>
                 )}
               </div>
               <div><strong>{payoutModal.row.bankName || "—"}</strong> · <span style={{ fontFamily: "monospace", fontWeight: 700 }}>{payoutModal.destination?.bankAccountNumber || maskAccountNumber(payoutModal.row.bankAccountNumber) || "—"}</span></div>
-              <div style={{ color: "#15803d", fontSize: "12px" }}>{payoutModal.row.bankAccountName || "—"}</div>
+              <div style={{ color: "var(--tb-success)", fontSize: "12px" }}>{payoutModal.row.bankAccountName || "—"}</div>
             </div>
 
             <label className="ow-field" style={{ marginBottom: "10px" }}>
@@ -810,11 +810,11 @@ function ReturnQueue({ isAdmin, currentUserId }) {
       {informationRequest && (
         <div className="rp-modal-backdrop" onClick={() => !informationRequest.busy && setInformationRequest(null)}>
           <div className="rp-modal" style={{ maxWidth: "520px" }} onClick={(e) => e.stopPropagation()}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px", borderBottom: "1px solid #e2e8f0", paddingBottom: "10px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px", borderBottom: "1px solid var(--tb-border)", paddingBottom: "10px" }}>
               <h3 style={{ margin: 0, fontSize: "17px", fontWeight: 700 }}>
                 Request Account Correction
               </h3>
-              <span style={{ fontSize: "12px", color: "#64748b" }}>
+              <span style={{ fontSize: "12px", color: 'var(--text-muted)' }}>
                 Request #{informationRequest.row.ticketReturnRequestId}
               </span>
             </div>
@@ -823,24 +823,24 @@ function ReturnQueue({ isAdmin, currentUserId }) {
               Notify the customer that their current receiving bank account is inactive or invalid, and request them to submit corrected account details in My Tickets.
             </p>
 
-            <div style={{ marginBottom: "14px", background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: "8px", padding: "10px 12px", fontSize: "12.5px" }}>
-              <span style={{ fontSize: "11px", fontWeight: 700, color: "#64748b", display: "block", marginBottom: "4px" }}>CURRENT ACCOUNT ON FILE</span>
+            <div style={{ marginBottom: "14px", background: "var(--tb-surface-2)", border: "1px solid var(--tb-border)", borderRadius: "8px", padding: "10px 12px", fontSize: "12.5px" }}>
+              <span style={{ fontSize: "11px", fontWeight: 700, color: 'var(--text-muted)', display: "block", marginBottom: "4px" }}>CURRENT ACCOUNT ON FILE</span>
               <div><strong>{informationRequest.row.bankName || "—"}</strong> · <span style={{ fontFamily: "monospace", fontWeight: 600 }}>{maskAccountNumber(informationRequest.row.bankAccountNumber) || "—"}</span></div>
-              <div style={{ color: "#64748b", fontSize: "12px", marginTop: "2px" }}>Holder: {informationRequest.row.bankAccountName || "—"}</div>
+              <div style={{ color: 'var(--text-muted)', fontSize: "12px", marginTop: "2px" }}>Holder: {informationRequest.row.bankAccountName || "—"}</div>
             </div>
 
             <label className="ow-field" style={{ marginBottom: "12px" }}>
               <span>Reason / Instruction for Customer *</span>
               <textarea
                 rows={4}
-                style={{ width: "100%", padding: "8px 10px", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "13px", resize: "vertical" }}
+                style={{ width: "100%", padding: "8px 10px", borderRadius: "6px", border: "1px solid var(--tb-border-strong)", fontSize: "13px", resize: "vertical" }}
                 placeholder="e.g. Bank reported account number is closed or does not match beneficiary name. Please provide an active bank account under your name."
                 value={informationRequest.note}
                 maxLength={500}
                 onChange={(e) => setInformationRequest(prev => ({ ...prev, note: e.target.value }))}
               />
               <div style={{ display: "flex", justifyContent: "space-between", marginTop: "4px" }}>
-                <span className="ow-hint" style={{ color: informationRequest.note.trim().length < 10 ? "#b45309" : "#64748b" }}>
+                <span className="ow-hint" style={{ color: informationRequest.note.trim().length < 10 ? "var(--tb-warning)" : "var(--text-secondary)" }}>
                   Minimum 10 characters ({informationRequest.note.trim().length}/10)
                 </span>
                 <span className="ow-hint">{informationRequest.note.length}/500</span>
@@ -878,7 +878,7 @@ function ReturnQueue({ isAdmin, currentUserId }) {
       {activeEvidence && (
         <div
           className="rp-modal-backdrop"
-          style={{ zIndex: 9999, background: "rgba(15, 23, 42, 0.75)" }}
+          style={{ zIndex: 9999, background: "var(--overlay-scrim-strong)" }}
           onClick={() => setActiveEvidence(null)}
         >
           <div
@@ -894,8 +894,8 @@ function ReturnQueue({ isAdmin, currentUserId }) {
             }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "14px 20px", borderBottom: "1px solid #e2e8f0", background: "#f8fafc" }}>
-              <strong style={{ fontSize: "15px", color: "#0f172a" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "14px 20px", borderBottom: "1px solid var(--tb-border)", background: "var(--tb-surface-2)" }}>
+              <strong style={{ fontSize: "15px", color: 'var(--text-primary)' }}>
                 Evidence Document Viewer
               </strong>
               <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
@@ -918,18 +918,18 @@ function ReturnQueue({ isAdmin, currentUserId }) {
               </div>
             </div>
 
-            <div style={{ flex: 1, overflowY: "auto", padding: "16px", display: "flex", justifyContent: "center", alignItems: "center", background: "#f1f5f9", minHeight: "400px" }}>
+            <div style={{ flex: 1, overflowY: "auto", padding: "16px", display: "flex", justifyContent: "center", alignItems: "center", background: "var(--tb-surface-2)", minHeight: "400px" }}>
               {activeEvidence.startsWith("data:application/pdf") || activeEvidence.endsWith(".pdf") ? (
                 <iframe
                   src={activeEvidence}
                   title="PDF Evidence Document"
-                  style={{ width: "100%", height: "70vh", border: "none", borderRadius: "8px", background: "#ffffff" }}
+                  style={{ width: "100%", height: "70vh", border: "none", borderRadius: "8px", background: "var(--tb-surface)" }}
                 />
               ) : (
                 <img
                   src={activeEvidence}
                   alt="Full evidence document"
-                  style={{ maxWidth: "100%", maxHeight: "72vh", objectFit: "contain", borderRadius: "8px", boxShadow: "0 4px 12px rgba(0,0,0,0.15)", background: "#ffffff" }}
+                  style={{ maxWidth: "100%", maxHeight: "72vh", objectFit: "contain", borderRadius: "8px", boxShadow: "0 4px 12px rgba(0,0,0,0.15)", background: "var(--tb-surface)" }}
                 />
               )}
             </div>

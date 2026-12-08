@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import incidentApi from "../../api/incidentApi";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/authContextValue";
 import { useToast } from "../../components/ToastProvider";
 import StaffShell from "./StaffShell";
 import AdminShell from "../admin/AdminShell";
@@ -320,7 +320,7 @@ export default function IncidentDetailPage() {
       <Shell title="Incident Dossier">
         <div className="inc-container">
           <div className="inc-empty-state">
-            <div className="inc-empty-icon" style={{ color: "#d63a3a" }}>
+            <div className="inc-empty-icon" style={{ color: "var(--tb-danger)" }}>
               <AlertTriangleIcon />
             </div>
             <div className="inc-empty-title">Incident #{id} Not Found</div>
@@ -402,9 +402,9 @@ export default function IncidentDetailPage() {
                 style={{
                   fontSize: "12px",
                   fontWeight: 700,
-                  color: "#991b1b",
-                  background: "#fef2f2",
-                  border: "1px solid #fecaca",
+                  color: "var(--tb-danger)",
+                  background: "var(--tb-danger-soft)",
+                  border: "1px solid var(--tb-danger)",
                   borderRadius: "6px",
                   padding: "6px 12px",
                   display: "inline-flex",
@@ -450,7 +450,7 @@ export default function IncidentDetailPage() {
                 <h3>Incident Resolution Documentation</h3>
                 <div className="inc-resolution-meta">
                   Resolved By:{" "}
-                  <strong style={{ color: "#065f46" }}>
+                  <strong style={{ color: "var(--tb-success)" }}>
                     {incident.resolvedByName || resolution?.resolvedByName || "System Administrator"}
                   </strong>
                   {" • "}
@@ -523,7 +523,7 @@ export default function IncidentDetailPage() {
                   <div className="inc-info-label">
                     Venue Location
                   </div>
-                  <div className="inc-info-val" style={{ color: "#92400e", fontWeight: 600 }}>
+                  <div className="inc-info-val" style={{ color: "var(--tb-warning)", fontWeight: 600 }}>
                     {incident.location}
                   </div>
                 </div>
@@ -563,7 +563,7 @@ export default function IncidentDetailPage() {
               <div className="inc-card-title">
                 <div className="inc-card-title-left">
                   <span>Attached Evidence Vault</span>
-                  <span style={{ fontSize: "11px", background: "#d8d0e6", color: "#4a4458", padding: "2px 8px", borderRadius: "4px", fontWeight: 600 }}>
+                  <span style={{ fontSize: "11px", background: "var(--tb-surface-3)", color: 'var(--text-secondary)', padding: "2px 8px", borderRadius: "4px", fontWeight: 600 }}>
                     {evidences.length} {evidences.length === 1 ? "file" : "files"}
                   </span>
                 </div>
@@ -717,7 +717,7 @@ export default function IncidentDetailPage() {
                             })}
                           </span>
                         </div>
-                        <div style={{ fontSize: "11px", fontWeight: 700, color: "#4f46e5", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "4px" }}>
+                        <div style={{ fontSize: "11px", fontWeight: 700, color: "var(--tb-primary-dark)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "4px" }}>
                           {item.actionType}
                           {item.newStatus && ` -> ${item.newStatus}`}
                         </div>
@@ -759,7 +759,7 @@ export default function IncidentDetailPage() {
                       >
                         Browse File...
                       </label>
-                      <span style={{ fontSize: "13px", color: uploadFile ? "#1d1730" : "#6b6480" }}>
+                      <span style={{ fontSize: "13px", color: uploadFile ? "var(--text-primary)" : "var(--text-secondary)" }}>
                         {uploadFile ? uploadFile.name : "No file selected"}
                       </span>
                       <input
@@ -976,18 +976,18 @@ export default function IncidentDetailPage() {
                 <div className="inc-modal-body">
                   <div
                     style={{
-                      background: "#fef2f2",
-                      border: "1px solid #fecaca",
+                      background: "var(--tb-danger-soft)",
+                      border: "1px solid var(--tb-danger)",
                       borderRadius: "6px",
                       padding: "12px 14px",
                       marginBottom: "16px",
-                      color: "#991b1b",
+                      color: "var(--tb-danger)",
                       fontSize: "13px",
                       lineHeight: "1.5",
                       fontWeight: 500,
                     }}
                   >
-                    <strong style={{ color: "#7f1d1d" }}>Notice:</strong> Escalating notifies administration and requests intervention for this incident.
+                    <strong style={{ color: "var(--tb-danger)" }}>Notice:</strong> Escalating notifies administration and requests intervention for this incident.
                   </div>
 
                   <div className="inc-form-group">
@@ -1044,12 +1044,12 @@ export default function IncidentDetailPage() {
                 <div className="inc-modal-body">
                   <div
                     style={{
-                      background: "#d3f5e7",
-                      border: "1px solid #0e9e78",
+                      background: "var(--tb-success-soft)",
+                      border: "1px solid var(--tb-success)",
                       borderRadius: "6px",
                       padding: "12px 14px",
                       marginBottom: "16px",
-                      color: "#0b6b52",
+                      color: "var(--tb-success)",
                       fontSize: "13px",
                       lineHeight: "1.5",
                     }}
@@ -1130,7 +1130,7 @@ export default function IncidentDetailPage() {
                   background: "rgba(255, 255, 255, 0.1)",
                   border: "1px solid rgba(255, 255, 255, 0.2)",
                   borderRadius: "8px",
-                  color: "#fff",
+                  color: "var(--text-on-dark)",
                   fontSize: "14px",
                   padding: "6px 14px",
                   cursor: "pointer",

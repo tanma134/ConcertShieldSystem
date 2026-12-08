@@ -3,7 +3,7 @@
   display: grid;
   place-items: center;
   padding: 32px 20px;
-  color: #545161;
+  color: var(--text-secondary);
   background:
     radial-gradient(ellipse at 50% 0%, rgba(142, 45, 210, 0.2), transparent 48%),
     #d2ced7;
@@ -53,13 +53,13 @@
 
 .payment-result-card h1 {
   margin: 0;
-  color: #3c3552;
+  color: var(--text-secondary);
   font-size: clamp(26px, 5vw, 34px);
   letter-spacing: -0.035em;
 }
 
 .payment-result-card > p:not(.payment-result-eyebrow) {
-  color: #524b68;
+  color: var(--text-secondary);
   line-height: 1.65;
 }
 
@@ -85,12 +85,12 @@
 }
 
 .payment-result-details dt {
-  color: #6e6788;
+  color: var(--text-muted);
 }
 
 .payment-result-details dd {
   margin: 0;
-  color: #524e60;
+  color: var(--text-secondary);
   font-weight: 650;
   text-align: right;
   overflow-wrap: anywhere;

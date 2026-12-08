@@ -194,8 +194,8 @@ function ReviewModal({ request, onClose, onDone }) {
             </div>
 
             {request.bankName && (
-              <div style={{ gridColumn: "1 / -1", background: "#f3e8ff", padding: "10px 12px", borderRadius: "8px", border: "1px solid #c084fc" }}>
-                <span style={{ color: "#111827", fontSize: "11px", fontWeight: "700", display: "block", marginBottom: "4px" }}>
+              <div style={{ gridColumn: "1 / -1", background: "var(--tb-surface-3)", padding: "10px 12px", borderRadius: "8px", border: "1px solid var(--tb-primary-2)" }}>
+                <span style={{ color: 'var(--text-primary)', fontSize: "11px", fontWeight: "700", display: "block", marginBottom: "4px" }}>
                   PAYOUT BANK ACCOUNT DETAILS
                 </span>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px", fontSize: "13px" }}>
@@ -205,7 +205,7 @@ function ReviewModal({ request, onClose, onDone }) {
                   </div>
                   <div>
                     <span style={{ color: "var(--org-text-faint)", fontSize: "11px", display: "block" }}>ACCOUNT NUMBER</span>
-                    <strong style={{ color: "#111827" }}>{request.bankAccountNumber}</strong>
+                    <strong style={{ color: 'var(--text-primary)' }}>{request.bankAccountNumber}</strong>
                   </div>
                   <div>
                     <span style={{ color: "var(--org-text-faint)", fontSize: "11px", display: "block" }}>ACCOUNT HOLDER</span>
@@ -235,7 +235,7 @@ function ReviewModal({ request, onClose, onDone }) {
                 <span style={{ color: "var(--org-text-faint)", fontSize: "11px", display: "block" }}>
                   WEBSITE
                 </span>
-                <a href={request.website} target="_blank" rel="noreferrer" style={{ color: "#60a5fa" }}>
+                <a href={request.website} target="_blank" rel="noreferrer" style={{ color: "var(--tb-info)" }}>
                   {request.website} ↗
                 </a>
               </div>
@@ -310,7 +310,7 @@ function ReviewModal({ request, onClose, onDone }) {
                           borderRadius: "4px",
                           overflow: "hidden",
                           cursor: "pointer",
-                          background: "#000",
+                          background: "var(--surface-letterbox)",
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
@@ -354,7 +354,7 @@ function ReviewModal({ request, onClose, onDone }) {
                           flexDirection: "column",
                           alignItems: "center",
                           justifyContent: "center",
-                          color: "#ef4444",
+                          color: "var(--tb-danger)",
                           fontWeight: 700,
                         }}
                         title="Click to preview PDF"
@@ -413,7 +413,7 @@ function ReviewModal({ request, onClose, onDone }) {
                           border: "none",
                           padding: 0,
                           fontSize: "11px",
-                          color: "#60a5fa",
+                          color: "var(--tb-info)",
                           cursor: "pointer",
                           textAlign: "left",
                           textDecoration: "underline",
@@ -469,7 +469,7 @@ function ReviewModal({ request, onClose, onDone }) {
                 >
                   <span
                     style={{
-                      color: "#ef4444",
+                      color: "var(--tb-danger)",
                       fontSize: "11px",
                       display: "block",
                       fontWeight: 700,
@@ -478,7 +478,7 @@ function ReviewModal({ request, onClose, onDone }) {
                   >
                     REJECTION REASON
                   </span>
-                  <span style={{ color: "#fca5a5" }}>{request.rejectionReason}</span>
+                  <span style={{ color: "var(--tb-danger)" }}>{request.rejectionReason}</span>
                 </div>
               )}
 
@@ -531,10 +531,10 @@ function ReviewModal({ request, onClose, onDone }) {
                       if (rejectionError) setRejectionError("");
                     }}
                     placeholder="Enter reason for rejecting this organizer request"
-                    style={rejectionError ? { borderColor: "#ef4444" } : {}}
+                    style={rejectionError ? { borderColor: "var(--tb-danger)" } : {}}
                   />
                   {rejectionError && (
-                    <span style={{ color: "#ef4444", fontSize: "12px", marginTop: "4px", display: "block" }}>
+                    <span style={{ color: "var(--tb-danger)", fontSize: "12px", marginTop: "4px", display: "block" }}>
                       {rejectionError}
                     </span>
                   )}
@@ -659,7 +659,7 @@ function ReviewModal({ request, onClose, onDone }) {
                       height: "70vh",
                       border: "none",
                       borderRadius: "8px",
-                      background: "#fff",
+                      background: "var(--tb-surface)",
                     }}
                   />
                   <div
@@ -669,7 +669,7 @@ function ReviewModal({ request, onClose, onDone }) {
                       border: "0.5px solid rgba(239, 68, 68, 0.3)",
                       borderRadius: "6px",
                       fontSize: "12px",
-                      color: "#fca5a5",
+                      color: "var(--tb-danger)",
                       textAlign: "left",
                       lineHeight: "1.5",
                     }}

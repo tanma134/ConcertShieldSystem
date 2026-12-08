@@ -606,13 +606,13 @@ export default function RefundReconciliationPage() {
                 )}
                 <div className="rf-card-row">
                   <span className="rf-label">Refund Amount</span>
-                  <span className="rf-value highlight" style={{ color: "#0f172a", fontSize: "16px", fontWeight: 800 }}>
+                  <span className="rf-value highlight" style={{ color: 'var(--text-primary)', fontSize: "16px", fontWeight: 800 }}>
                     {formatPrice(inspectRefundItem.amount)}
                   </span>
                 </div>
                 <div className="rf-card-row">
                   <span className="rf-label">Gateway Amount</span>
-                  <span className="rf-value" style={{ color: "#16a34a", fontWeight: 700 }}>
+                  <span className="rf-value" style={{ color: "var(--tb-success)", fontWeight: 700 }}>
                     {formatPrice(inspectRefundItem.gatewayAmount || 0)}
                   </span>
                 </div>
@@ -651,11 +651,11 @@ export default function RefundReconciliationPage() {
                   </div>
                 )}
                 {inspectRefundItem.errorMessage && (
-                  <div className="rf-card-row" style={{ color: "#dc2626" }}>
-                    <span className="rf-label" style={{ color: "#dc2626" }}>
+                  <div className="rf-card-row" style={{ color: "var(--tb-danger)" }}>
+                    <span className="rf-label" style={{ color: "var(--tb-danger)" }}>
                       Error Details
                     </span>
-                    <span className="rf-value" style={{ color: "#dc2626" }}>
+                    <span className="rf-value" style={{ color: "var(--tb-danger)" }}>
                       {inspectRefundItem.errorMessage}
                     </span>
                   </div>

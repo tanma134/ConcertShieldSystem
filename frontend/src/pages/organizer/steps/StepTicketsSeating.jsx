@@ -378,12 +378,12 @@ function DynamicPricingSection({ ticketTypes, event, readOnly }) {
       <form className="ow-inline-form" onSubmit={submit}>
         <div className="ow-grid">
           {isPublished && (
-            <div className="ow-span-2" style={{ background: "#eff6ff", border: "1px solid #bfdbfe", borderRadius: "8px", padding: "10px 14px", color: "#1e40af", fontSize: "12.5px" }}>
+            <div className="ow-span-2" style={{ background: "var(--tb-info-soft)", border: "1px solid var(--tb-info)", borderRadius: "8px", padding: "10px 14px", color: "var(--tb-info)", fontSize: "12.5px" }}>
               <strong>Concert is Published:</strong> You can add or adjust discount promotions (Early Bird, Flash Sale, Last Minute) to boost ticket sales. Ticket price increases are disabled for public events.
             </div>
           )}
           {selectedTicket && (
-            <div className="ow-span-2" style={{ background: "#f0fdf4", border: "1px solid #bbf7d0", borderRadius: "8px", padding: "10px 14px", color: "#166534", fontSize: "12.5px" }}>
+            <div className="ow-span-2" style={{ background: "var(--tb-success-soft)", border: "1px solid var(--tb-success)", borderRadius: "8px", padding: "10px 14px", color: "var(--tb-success)", fontSize: "12.5px" }}>
               <strong>Ticket sales window ({selectedTicket.typeName}):</strong>{" "}
               {selectedTicket.salesStartsAt ? new Date(selectedTicket.salesStartsAt).toLocaleString() : "Immediately upon publish"}{" "}
               → {selectedTicket.salesEndsAt ? new Date(selectedTicket.salesEndsAt).toLocaleString() : (event?.startsAt ? `${new Date(new Date(event.startsAt).getTime() - 5 * 60 * 60 * 1000).toLocaleString()} (5 hours before concert)` : "5 hours before concert")}.
@@ -513,7 +513,7 @@ function DynamicPricingSection({ ticketTypes, event, readOnly }) {
                   }}
                 />
                 {ruleMinStart && (
-                  <span style={{ fontSize: "11.5px", color: "#64748b", marginTop: "3px" }}>
+                  <span style={{ fontSize: "11.5px", color: 'var(--text-muted)', marginTop: "3px" }}>
                     Earliest: <strong>{new Date(ruleMinStart).toLocaleString()}</strong>
                   </span>
                 )}
@@ -530,7 +530,7 @@ function DynamicPricingSection({ ticketTypes, event, readOnly }) {
                   onChange={(e) => setForm({ ...form, triggerTo: e.target.value })}
                 />
                 {ruleMaxEnd && (
-                  <span style={{ fontSize: "11.5px", color: "#64748b", marginTop: "3px" }}>
+                  <span style={{ fontSize: "11.5px", color: 'var(--text-muted)', marginTop: "3px" }}>
                     Latest: <strong>{new Date(ruleMaxEnd).toLocaleString()}</strong> {selectedTicket?.salesEndsAt ? "(Sales close)" : "(Concert start)"}
                   </span>
                 )}
@@ -854,7 +854,7 @@ function TicketTypesSection({ eventId, event, ticketTypes, chart, hasLayout, rea
             <button
               type="button"
               className="tb-btn tb-btn-outline ow-btn-sm"
-              style={{ borderColor: "#a855f7", color: "#7e22ce" }}
+              style={{ borderColor: "var(--tb-primary)", color: "var(--tb-primary-dark)" }}
               onClick={openBatchSale}
             >
               {showBatchSale ? "Close sales phase" : "Schedule sales phase"}
@@ -873,14 +873,14 @@ function TicketTypesSection({ eventId, event, ticketTypes, chart, hasLayout, rea
       </div>
 
       {canEditSales && showBatchSale && (
-        <div style={{ background: "#f8fafc", border: "1px solid #cbd5e1", borderRadius: "10px", padding: "16px", marginBottom: "18px" }}>
-          <div style={{ fontWeight: 600, color: "#1e293b", marginBottom: "8px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <div style={{ background: "var(--tb-surface-2)", border: "1px solid var(--tb-border-strong)", borderRadius: "10px", padding: "16px", marginBottom: "18px" }}>
+          <div style={{ fontWeight: 600, color: 'var(--text-primary)', marginBottom: "8px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
             <span>Schedule sales window ({batchSelectedIds.length}/{ticketTypes.length} tickets selected)</span>
             {defaultSalesEnd && (
               <button
                 type="button"
                 className="ow-shape-pill"
-                style={{ fontSize: "11px", borderColor: "#6366f1", color: "#4f46e5" }}
+                style={{ fontSize: "11px", borderColor: "var(--tb-primary)", color: "var(--tb-primary-dark)" }}
                 onClick={() => setBatchSaleEnd(defaultSalesEnd)}
               >
                 Close 5h before show
@@ -888,8 +888,8 @@ function TicketTypesSection({ eventId, event, ticketTypes, chart, hasLayout, rea
             )}
           </div>
 
-          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px", marginBottom: "14px", padding: "8px 12px", background: "#f1f5f9", borderRadius: "8px" }}>
-            <span style={{ fontSize: "12px", fontWeight: 600, color: "#475569" }}>Tickets in this phase:</span>
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px", marginBottom: "14px", padding: "8px 12px", background: "var(--tb-surface-2)", borderRadius: "8px" }}>
+            <span style={{ fontSize: "12px", fontWeight: 600, color: 'var(--text-secondary)' }}>Tickets in this phase:</span>
             <button
               type="button"
               className="ow-shape-pill"
@@ -914,11 +914,11 @@ function TicketTypesSection({ eventId, event, ticketTypes, chart, hasLayout, rea
                     alignItems: "center",
                     gap: "6px",
                     fontSize: "12px",
-                    background: selected ? "#ede9fe" : "#ffffff",
-                    borderColor: selected ? "#a855f7" : "#cbd5e1",
+                    background: selected ? "var(--tb-surface-3)" : "var(--tb-surface)",
+                    borderColor: selected ? "var(--tb-primary)" : "var(--tb-border-strong)",
                     borderWidth: "1px",
                     borderStyle: "solid",
-                    color: selected ? "#581c87" : "#334155",
+                    color: selected ? "var(--tb-primary-dark)" : "var(--text-primary)",
                     fontWeight: selected ? 600 : 400,
                     borderRadius: "16px",
                     padding: "3px 10px",
@@ -983,7 +983,7 @@ function TicketTypesSection({ eventId, event, ticketTypes, chart, hasLayout, rea
             Default closing time: {defaultSalesEnd ? new Date(new Date(event.startsAt).getTime() - 5 * 60 * 60 * 1000).toLocaleString() : "5 hours before the concert starts"}.
             {" "}Leave Sales end blank to use this default.
           </p>
-          <span className="ow-hint" style={{ marginTop: "8px", display: "block", color: "#64748b" }}>
+          <span className="ow-hint" style={{ marginTop: "8px", display: "block", color: 'var(--text-muted)' }}>
             For separate sale phases, select the ticket types and apply their schedule, then repeat for the remaining types.
           </span>
         </div>
@@ -1045,7 +1045,7 @@ function TicketTypesSection({ eventId, event, ticketTypes, chart, hasLayout, rea
                     <div className="ow-td-sub">{t.description}</div>
                   )}
                   {t.salesStartsAt && (
-                    <div className="ow-td-sub" style={{ color: "#7e22ce", fontSize: "11.5px", marginTop: "3px", fontWeight: 500 }}>
+                    <div className="ow-td-sub" style={{ color: "var(--tb-primary-dark)", fontSize: "11.5px", marginTop: "3px", fontWeight: 500 }}>
                       Sales window: {new Date(t.salesStartsAt).toLocaleString()} {t.salesEndsAt ? `→ ${new Date(t.salesEndsAt).toLocaleString()}` : "→ 5 hours before concert"}
                     </div>
                   )}
@@ -1091,7 +1091,7 @@ function TicketTypesSection({ eventId, event, ticketTypes, chart, hasLayout, rea
       {(canEditSales || !readOnly) && showForm && (
         <form className="ow-inline-form" onSubmit={handleAdd}>
           {isPublished && (
-            <div style={{ background: "#f5f3ff", border: "1px solid #ddd6fe", borderRadius: "8px", padding: "10px 14px", marginBottom: "14px", color: "#6b21a8", fontSize: "12.5px" }}>
+            <div style={{ background: "var(--tb-surface-3)", border: "1px solid var(--tb-primary-2)", borderRadius: "8px", padding: "10px 14px", marginBottom: "14px", color: "var(--tb-primary-dark)", fontSize: "12.5px" }}>
               <strong>Concert is Published:</strong> Ticket price, quantity, and name are locked. You can adjust the sales window (start/end dates) below.
             </div>
           )}
@@ -1177,7 +1177,7 @@ function TicketTypesSection({ eventId, event, ticketTypes, chart, hasLayout, rea
                 <span className="ow-field-error">{fieldErrors.maxPerOrder}</span>
               )}
               {accountMax != null && (
-                <span className="ow-hint" style={{ color: "#7e22ce", fontWeight: 600 }}>
+                <span className="ow-hint" style={{ color: "var(--tb-primary-dark)", fontWeight: 600 }}>
                   Event account ceiling: max {accountMax} tickets / account.
                 </span>
               )}

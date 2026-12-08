@@ -8,6 +8,13 @@ const fmt = (v) => (v ? new Date(v).toLocaleString("en-GB") : "—");
 const getId = (r) => r.id;
 const STATUSES = ["", "Pending", "Completed", "Rejected"];
 
+// Legal grounds the backend accepts for refusing a deletion request.
+const REJECT_REASON_CODES = [
+  { value: "LegalRetention", label: "Legal retention period still applies" },
+  { value: "LegalHold", label: "Data is under legal hold" },
+  { value: "AuthorityRequest", label: "Requested by an authority" },
+];
+
 function Pill({ status }) {
   const key = String(status || "").toLowerCase();
   const cls = ["pending", "completed", "rejected"].includes(key) ? `kyc-pill--${key}` : "kyc-pill--muted";
@@ -24,6 +31,7 @@ export default function KycDeletionAdminPage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [action, setAction] = useState(null); // {type: "approve"|"reject", request}
+  const [reasonCode, setReasonCode] = useState("");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [modalError, setModalError] = useState("");
@@ -49,18 +57,20 @@ export default function KycDeletionAdminPage() {
 
   const openAction = (type, request) => {
     setAction({ type, request });
+    setReasonCode(type === "reject" ? "LegalRetention" : "");
     setNote("");
     setModalError("");
   };
 
   const submit = async () => {
     const { type, request } = action;
+    if (type === "reject" && !reasonCode) return setModalError("Select a legal ground to reject.");
     if (type === "reject" && !note.trim()) return setModalError("A rejection note is required.");
     setBusy(true);
     setModalError("");
     try {
       if (type === "approve") await kycAdminApi.approveDeletion(getId(request));
-      else await kycAdminApi.rejectDeletion(getId(request), note.trim());
+      else await kycAdminApi.rejectDeletion(getId(request), reasonCode, note.trim());
       setSuccess(type === "approve" ? "Request approved. The eKYC data has been deleted." : "Request rejected.");
       setAction(null);
       await load();
@@ -144,10 +154,20 @@ export default function KycDeletionAdminPage() {
               {action.type === "approve" ? (
                 <p>Approving permanently deletes this user's eKYC data (including the original images). This can't be undone.</p>
               ) : (
-                <label>
-                  <span>Rejection note * (shown to the user)</span>
-                  <textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
-                </label>
+                <>
+                  <label>
+                    <span>Legal ground *</span>
+                    <select value={reasonCode} onChange={(e) => setReasonCode(e.target.value)}>
+                      {REJECT_REASON_CODES.map((r) => (
+                        <option key={r.value} value={r.value}>{r.label}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    <span>Rejection note * (shown to the user)</span>
+                    <textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
+                  </label>
+                </>
               )}
             </div>
             <div className="modal-footer">

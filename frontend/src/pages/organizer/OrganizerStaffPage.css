@@ -12,14 +12,14 @@
 }
 
 .osp-title-group h1 {
-  font-size: 1.85rem;
+  font-size: var(--heading-page);
   font-weight: 700;
-  color: #111827;
+  color: var(--text-primary);
   margin: 0 0 6px 0;
 }
 
 .osp-subtitle {
-  color: #6b7280;
+  color: var(--text-muted);
   font-size: 0.95rem;
   margin: 0;
 }
@@ -43,13 +43,7 @@
   border: 1px solid #d1d5db;
   border-radius: 8px;
   font-size: 0.95rem;
-  outline: none;
-  transition: border-color 0.15s ease;
-}
-
-.osp-search-input:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+  transition: border-color var(--state-transition);
 }
 
 .osp-table-card {
@@ -71,7 +65,7 @@
   padding: 14px 18px;
   font-size: 0.82rem;
   font-weight: 600;
-  color: #4b5563;
+  color: var(--text-secondary);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   border-bottom: 1px solid #e5e7eb;
@@ -81,7 +75,7 @@
   padding: 16px 18px;
   border-bottom: 1px solid #f3f4f6;
   font-size: 0.92rem;
-  color: #1f2937;
+  color: var(--text-primary);
   vertical-align: middle;
 }
 
@@ -90,17 +84,17 @@
 }
 
 .osp-table tr:hover td {
-  background: #f8fafc;
+  background: var(--state-hover-bg);
 }
 
 .osp-name {
   font-weight: 600;
-  color: #111827;
+  color: var(--text-primary);
 }
 
 .osp-sub {
   font-size: 0.83rem;
-  color: #6b7280;
+  color: var(--text-muted);
   margin-top: 2px;
 }
 
@@ -130,24 +124,25 @@
 }
 
 .osp-btn {
-  padding: 6px 12px;
-  border-radius: 6px;
-  font-size: 0.83rem;
-  font-weight: 500;
+  min-height: 32px;
+  padding: 7px 14px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-weight: 600;
   cursor: pointer;
   border: 1px solid transparent;
-  transition: all 0.15s ease;
+  transition: all var(--state-transition);
 }
 
 .osp-btn-edit {
   background: #f3f4f6;
-  color: #374151;
+  color: var(--text-secondary);
   border-color: #d1d5db;
 }
 
 .osp-btn-edit:hover {
   background: #e5e7eb;
-  color: #111827;
+  color: var(--text-primary);
 }
 
 .osp-btn-lock {
@@ -226,7 +221,7 @@
 .osp-modal-header h2 {
   font-size: 1.25rem;
   font-weight: 700;
-  color: #111827;
+  color: var(--text-primary);
   margin: 0;
 }
 
@@ -235,12 +230,12 @@
   border: none;
   font-size: 1.5rem;
   line-height: 1;
-  color: #9ca3af;
+  color: var(--text-muted);
   cursor: pointer;
 }
 
 .osp-modal-close:hover {
-  color: #374151;
+  color: var(--text-secondary);
 }
 
 .osp-modal-body {
@@ -255,7 +250,7 @@
   display: block;
   font-size: 0.88rem;
   font-weight: 600;
-  color: #374151;
+  color: var(--text-secondary);
   margin-bottom: 6px;
 }
 
@@ -267,12 +262,6 @@
   border-radius: 8px;
   font-size: 0.95rem;
   box-sizing: border-box;
-  outline: none;
-}
-
-.osp-form-group input:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
 }
 
 .osp-field-error {

@@ -1,6 +1,6 @@
 import AdminShell from "./AdminShell";
 import StaffShell from "../staff/StaffShell";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/authContextValue";
 import "./fraudRisk.css";
 
 export const fmt = (v) => (v ? new Date(v).toLocaleString("en-GB") : "—");

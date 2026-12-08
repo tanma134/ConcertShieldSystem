@@ -693,12 +693,12 @@ export default function MyTicketsPage() {
           onClick={() => !submittingBatch && setBatchModalOpen(false)}
         >
           <div className="bm-card" style={{ maxWidth: "600px", maxHeight: "90vh", display: "flex", flexDirection: "column", overflow: "hidden", padding: 0 }} onClick={(e) => e.stopPropagation()}>
-            <div className="bm-header" style={{ padding: "16px 22px 14px", borderBottom: "1px solid #f1f5f9", flexShrink: 0, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div className="bm-header" style={{ padding: "16px 22px 14px", borderBottom: "1px solid var(--tb-border)", flexShrink: 0, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: "17px", fontWeight: 700, color: "#1e1b2e" }}>
+                <h3 style={{ margin: 0, fontSize: "17px", fontWeight: 700, color: 'var(--text-primary)' }}>
                   Batch Ticket Refund - Order #{selectedOrder.orderId}
                 </h3>
-                <p style={{ margin: "2px 0 0", fontSize: "13px", color: "#6b6480" }}>
+                <p style={{ margin: "2px 0 0", fontSize: "13px", color: 'var(--text-muted)' }}>
                   {selectedOrder.eventName}
                 </p>
               </div>
@@ -707,11 +707,11 @@ export default function MyTicketsPage() {
                 onClick={() => setBatchModalOpen(false)}
                 disabled={submittingBatch}
                 style={{
-                  background: "#f8fafc",
-                  border: "1px solid #e2e8f0",
+                  background: "var(--tb-surface-2)",
+                  border: "1px solid var(--tb-border)",
                   fontSize: "12px",
                   fontWeight: 600,
-                  color: "#64748b",
+                  color: 'var(--text-muted)',
                   cursor: "pointer",
                   padding: "5px 12px",
                   borderRadius: "8px"
@@ -723,7 +723,7 @@ export default function MyTicketsPage() {
 
             <div style={{ padding: "16px 22px", overflowY: "auto", flex: 1 }}>
               <div style={{ marginBottom: "14px" }}>
-                <label style={{ display: "block", marginBottom: "6px", fontSize: "13px", fontWeight: 600, color: "#374151" }}>
+                <label style={{ display: "block", marginBottom: "6px", fontSize: "13px", fontWeight: 600, color: 'var(--text-secondary)' }}>
                   1. Select tickets to refund in this order:
                 </label>
 
@@ -752,17 +752,17 @@ export default function MyTicketsPage() {
                             style={{ cursor: isEligible ? "pointer" : "not-allowed", width: "16px", height: "16px" }}
                           />
                           <div>
-                            <div style={{ fontSize: "13px", fontWeight: 600, color: "#1f2937" }}>
+                            <div style={{ fontSize: "13px", fontWeight: 600, color: 'var(--text-primary)' }}>
                               Ticket #{t.ticketId} · {t.ticketTypeName || "Ticket"}
                             </div>
-                            <div style={{ fontSize: "12px", color: "#6b7280" }}>
+                            <div style={{ fontSize: "12px", color: 'var(--text-muted)' }}>
                               {t.seatId ? `Seat ${t.seatId}` : "General Admission"} · {formatPrice(t.unitPrice)}
                             </div>
                           </div>
                         </div>
 
                         {!isEligible && (
-                          <span style={{ fontSize: "11px", padding: "2px 8px", borderRadius: "4px", background: "#fee2e2", color: "#991b1b" }}>
+                          <span style={{ fontSize: "11px", padding: "2px 8px", borderRadius: "4px", background: "var(--tb-danger-soft)", color: "var(--tb-danger)" }}>
                             {t.checkedInAt ? "Checked-in" : t.status}
                           </span>
                         )}
@@ -771,13 +771,13 @@ export default function MyTicketsPage() {
                   })}
                 </div>
 
-                <div style={{ fontSize: "12px", color: "#7e22ce", fontWeight: 600, marginTop: "6px" }}>
+                <div style={{ fontSize: "12px", color: "var(--tb-primary-dark)", fontWeight: 600, marginTop: "6px" }}>
                   Selected: {selectedTicketIds.length} ticket(s) for refund
                 </div>
               </div>
 
               <div style={{ marginBottom: "12px" }}>
-                <label style={{ display: "block", marginBottom: "6px", fontSize: "13px", fontWeight: 600, color: "#374151" }}>
+                <label style={{ display: "block", marginBottom: "6px", fontSize: "13px", fontWeight: 600, color: 'var(--text-secondary)' }}>
                   2. Refund Reason Category:
                 </label>
                 <select
@@ -787,10 +787,10 @@ export default function MyTicketsPage() {
                     width: "100%",
                     padding: "9px 12px",
                     borderRadius: "8px",
-                    border: "1px solid #d1d5db",
-                    background: "#ffffff",
+                    border: "1px solid var(--tb-border-strong)",
+                    background: "var(--tb-surface)",
                     fontSize: "13px",
-                    color: "#1f2937",
+                    color: 'var(--text-primary)',
                     outline: "none",
                   }}
                 >
@@ -803,9 +803,9 @@ export default function MyTicketsPage() {
               </div>
 
               <div style={{ marginBottom: "12px" }}>
-                <label style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px", fontSize: "13px", fontWeight: 600, color: "#374151" }}>
+                <label style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px", fontSize: "13px", fontWeight: 600, color: 'var(--text-secondary)' }}>
                   <span>3. Detailed Explanation / Notes *</span>
-                  <span style={{ fontSize: "12px", color: "#9ca3af", fontWeight: "normal" }}>
+                  <span style={{ fontSize: "12px", color: 'var(--text-muted)', fontWeight: "normal" }}>
                     {batchReason.trim().length}/10 min characters
                   </span>
                 </label>
@@ -822,8 +822,8 @@ export default function MyTicketsPage() {
                     width: "100%",
                     padding: "9px 12px",
                     borderRadius: "8px",
-                    border: getBatchFieldError("batchReason") ? "1px solid #e11d48" : "1px solid #d1d5db",
-                    boxShadow: getBatchFieldError("batchReason") ? "0 0 0 2px rgba(225, 29, 72, 0.15)" : "none",
+                    border: getBatchFieldError("batchReason") ? "1px solid var(--tb-danger)" : "1px solid var(--tb-border-strong)",
+                    boxShadow: getBatchFieldError("batchReason") ? "0 0 0 2px var(--tb-danger-soft)" : "none",
                     fontSize: "13px",
                     outline: "none",
                     resize: "vertical",
@@ -831,7 +831,7 @@ export default function MyTicketsPage() {
                   }}
                 />
                 {getBatchFieldError("batchReason") && (
-                  <span style={{ display: "block", color: "#e11d48", fontSize: "11.5px", marginTop: "4px", fontWeight: 500 }}>
+                  <span style={{ display: "block", color: "var(--tb-danger)", fontSize: "11.5px", marginTop: "4px", fontWeight: 500 }}>
                     {getBatchFieldError("batchReason")}
                   </span>
                 )}
@@ -846,17 +846,17 @@ export default function MyTicketsPage() {
               />
 
               {/* Bank Account Destination */}
-              <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: "10px", padding: "12px", marginTop: "12px" }}>
-                <strong style={{ display: "block", fontSize: "13px", color: "#0f172a", marginBottom: "2px" }}>
+              <div style={{ background: "var(--tb-surface-2)", border: "1px solid var(--tb-border)", borderRadius: "10px", padding: "12px", marginTop: "12px" }}>
+                <strong style={{ display: "block", fontSize: "13px", color: 'var(--text-primary)', marginBottom: "2px" }}>
                   Bank Account for Refund
                 </strong>
-                <p style={{ margin: "0 0 10px", fontSize: "11.5px", color: "#64748b" }}>
+                <p style={{ margin: "0 0 10px", fontSize: "11.5px", color: 'var(--text-muted)' }}>
                   Approved refunds will be transferred manually to this account
                 </p>
 
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
                   <div>
-                    <label style={{ display: "block", fontSize: "11.5px", fontWeight: 600, color: "#475569", marginBottom: "4px" }}>
+                    <label style={{ display: "block", fontSize: "11.5px", fontWeight: 600, color: 'var(--text-secondary)', marginBottom: "4px" }}>
                       Bank Name *
                     </label>
                     <input
@@ -865,8 +865,8 @@ export default function MyTicketsPage() {
                         width: "100%",
                         padding: "8px 10px",
                         borderRadius: "6px",
-                        border: getBatchFieldError("bankName") ? "1px solid #e11d48" : "1px solid #cbd5e1",
-                        boxShadow: getBatchFieldError("bankName") ? "0 0 0 2px rgba(225, 29, 72, 0.15)" : "none",
+                        border: getBatchFieldError("bankName") ? "1px solid var(--tb-danger)" : "1px solid var(--tb-border-strong)",
+                        boxShadow: getBatchFieldError("bankName") ? "0 0 0 2px var(--tb-danger-soft)" : "none",
                         fontSize: "13px",
                         boxSizing: "border-box"
                       }}
@@ -884,14 +884,14 @@ export default function MyTicketsPage() {
                       ))}
                     </datalist>
                     {getBatchFieldError("bankName") && (
-                      <span style={{ color: "#e11d48", fontSize: "11px", fontWeight: 500, marginTop: "2px", display: "block" }}>
+                      <span style={{ color: "var(--tb-danger)", fontSize: "11px", fontWeight: 500, marginTop: "2px", display: "block" }}>
                         {getBatchFieldError("bankName")}
                       </span>
                     )}
                   </div>
 
                   <div>
-                    <label style={{ display: "block", fontSize: "11.5px", fontWeight: 600, color: "#475569", marginBottom: "4px" }}>
+                    <label style={{ display: "block", fontSize: "11.5px", fontWeight: 600, color: 'var(--text-secondary)', marginBottom: "4px" }}>
                       Account Number *
                     </label>
                     <input
@@ -901,8 +901,8 @@ export default function MyTicketsPage() {
                         width: "100%",
                         padding: "8px 10px",
                         borderRadius: "6px",
-                        border: getBatchFieldError("bankAccountNumber") ? "1px solid #e11d48" : "1px solid #cbd5e1",
-                        boxShadow: getBatchFieldError("bankAccountNumber") ? "0 0 0 2px rgba(225, 29, 72, 0.15)" : "none",
+                        border: getBatchFieldError("bankAccountNumber") ? "1px solid var(--tb-danger)" : "1px solid var(--tb-border-strong)",
+                        boxShadow: getBatchFieldError("bankAccountNumber") ? "0 0 0 2px var(--tb-danger-soft)" : "none",
                         fontSize: "13px",
                         boxSizing: "border-box"
                       }}
@@ -916,14 +916,14 @@ export default function MyTicketsPage() {
                       maxLength={20}
                     />
                     {getBatchFieldError("bankAccountNumber") && (
-                      <span style={{ color: "#e11d48", fontSize: "11px", fontWeight: 500, marginTop: "2px", display: "block" }}>
+                      <span style={{ color: "var(--tb-danger)", fontSize: "11px", fontWeight: 500, marginTop: "2px", display: "block" }}>
                         {getBatchFieldError("bankAccountNumber")}
                       </span>
                     )}
                   </div>
 
                   <div style={{ gridColumn: "1 / -1" }}>
-                    <label style={{ display: "block", fontSize: "11.5px", fontWeight: 600, color: "#475569", marginBottom: "4px" }}>
+                    <label style={{ display: "block", fontSize: "11.5px", fontWeight: 600, color: 'var(--text-secondary)', marginBottom: "4px" }}>
                       Account Holder Name (Uppercase) *
                     </label>
                     <input
@@ -931,8 +931,8 @@ export default function MyTicketsPage() {
                         width: "100%",
                         padding: "8px 10px",
                         borderRadius: "6px",
-                        border: getBatchFieldError("bankAccountName") ? "1px solid #e11d48" : "1px solid #cbd5e1",
-                        boxShadow: getBatchFieldError("bankAccountName") ? "0 0 0 2px rgba(225, 29, 72, 0.15)" : "none",
+                        border: getBatchFieldError("bankAccountName") ? "1px solid var(--tb-danger)" : "1px solid var(--tb-border-strong)",
+                        boxShadow: getBatchFieldError("bankAccountName") ? "0 0 0 2px var(--tb-danger-soft)" : "none",
                         fontSize: "13px",
                         boxSizing: "border-box"
                       }}
@@ -946,7 +946,7 @@ export default function MyTicketsPage() {
                       maxLength={100}
                     />
                     {getBatchFieldError("bankAccountName") && (
-                      <span style={{ color: "#e11d48", fontSize: "11px", fontWeight: 500, marginTop: "2px", display: "block" }}>
+                      <span style={{ color: "var(--tb-danger)", fontSize: "11px", fontWeight: 500, marginTop: "2px", display: "block" }}>
                         {getBatchFieldError("bankAccountName")}
                       </span>
                     )}
@@ -955,7 +955,7 @@ export default function MyTicketsPage() {
               </div>
             </div>
 
-            <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px", padding: "14px 22px", borderTop: "1px solid #f1f5f9", background: "#ffffff", flexShrink: 0 }}>
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px", padding: "14px 22px", borderTop: "1px solid var(--tb-border)", background: "var(--tb-surface)", flexShrink: 0 }}>
               <button
                 type="button"
                 onClick={() => setBatchModalOpen(false)}
@@ -963,9 +963,9 @@ export default function MyTicketsPage() {
                 style={{
                   padding: "9px 18px",
                   borderRadius: "8px",
-                  border: "1px solid #cbd5e1",
-                  background: "#ffffff",
-                  color: "#475569",
+                  border: "1px solid var(--tb-border-strong)",
+                  background: "var(--tb-surface)",
+                  color: 'var(--text-secondary)',
                   fontSize: "13px",
                   fontWeight: 600,
                   cursor: "pointer",
@@ -981,8 +981,8 @@ export default function MyTicketsPage() {
                   padding: "9px 20px",
                   borderRadius: "8px",
                   border: "none",
-                  background: submittingBatch || selectedTicketIds.length === 0 ? "#e2e8f0" : "#7e22ce",
-                  color: submittingBatch || selectedTicketIds.length === 0 ? "#94a3b8" : "#ffffff",
+                  background: submittingBatch || selectedTicketIds.length === 0 ? "var(--tb-surface-3)" : "var(--tb-primary-dark)",
+                  color: submittingBatch || selectedTicketIds.length === 0 ? "var(--text-muted)" : "var(--text-on-dark)",
                   fontSize: "13px",
                   fontWeight: 600,
                   cursor: submittingBatch || selectedTicketIds.length === 0 ? "not-allowed" : "pointer",

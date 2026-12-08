@@ -44,7 +44,7 @@ function JsonCell({ value }) {
   }
   return (
     <details>
-      <summary style={{ cursor: "pointer", color: "var(--kyc-accent, #c026d3)" }}>View</summary>
+      <summary style={{ cursor: "pointer", color: "var(--tb-primary-dark)" }}>View</summary>
       <pre style={{ whiteSpace: "pre-wrap", fontSize: 12, margin: "6px 0 0", maxWidth: 320 }}>{pretty}</pre>
     </details>
   );

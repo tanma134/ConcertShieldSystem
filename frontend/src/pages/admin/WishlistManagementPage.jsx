@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import wishlistApi from "../../api/wishlistApi";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/authContextValue";
 import "./AdminDashboardPage.css";
 import "./ReviewManagementPage.css";
 import AdminShell from "./AdminShell";

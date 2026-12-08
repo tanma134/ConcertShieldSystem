@@ -7,7 +7,7 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
-  color: #1e293b;
+  color: var(--text-primary);
 }
 
 /* 4 KPI Summary Cards */
@@ -26,7 +26,7 @@
   border-radius: 14px;
   padding: 20px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: transform var(--state-transition), box-shadow var(--state-transition);
 }
 
 .gov-stat-card:hover {
@@ -70,7 +70,7 @@
 
 .stat-label {
   font-size: 12.5px;
-  color: #475569;
+  color: var(--text-secondary);
   text-transform: uppercase;
   font-weight: 700;
   letter-spacing: 0.5px;
@@ -79,7 +79,7 @@
 .stat-val {
   font-size: 28px;
   font-weight: 800;
-  color: #0f172a;
+  color: var(--text-primary);
   line-height: 1.2;
 }
 
@@ -101,7 +101,7 @@
 
 .stat-sub {
   font-size: 12px;
-  color: #64748b;
+  color: var(--text-muted);
   font-weight: 500;
 }
 
@@ -122,12 +122,12 @@
   padding: 12px 18px;
   border: 1.5px solid transparent;
   background: transparent;
-  color: #475569;
+  color: var(--text-secondary);
   font-size: 14px;
   font-weight: 700;
   border-radius: 9px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all var(--state-transition);
   white-space: nowrap;
   display: flex;
   align-items: center;
@@ -176,13 +176,13 @@
   margin: 0 0 6px 0;
   font-size: 18px;
   font-weight: 800;
-  color: #0f172a;
+  color: var(--text-primary);
 }
 
 .gov-card-desc {
   margin: 0;
   font-size: 13.5px;
-  color: #64748b;
+  color: var(--text-muted);
   line-height: 1.5;
 }
 
@@ -196,7 +196,7 @@
 .form-label {
   font-size: 13.5px;
   font-weight: 700;
-  color: #1e293b;
+  color: var(--text-primary);
 }
 
 .text-danger {
@@ -208,16 +208,10 @@
   border: 1.5px solid #cbd5e1;
   border-radius: 8px;
   padding: 11px 14px;
-  color: #0f172a;
+  color: var(--text-primary);
   font-size: 14px;
   font-weight: 500;
-  transition: border-color 0.2s, box-shadow 0.2s;
-}
-
-.form-control:focus {
-  outline: none;
-  border-color: #7c3aed;
-  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15);
+  transition: border-color var(--state-transition), box-shadow var(--state-transition);
 }
 
 .event-meta-pill {
@@ -229,7 +223,7 @@
   padding: 12px 16px;
   border-radius: 10px;
   font-size: 13px;
-  color: #475569;
+  color: var(--text-secondary);
 }
 
 .event-meta-pill span {
@@ -239,7 +233,7 @@
 }
 
 .event-meta-pill strong {
-  color: #0f172a !important;
+  color: var(--text-primary) !important;
   font-weight: 700;
 }
 
@@ -265,12 +259,12 @@
   border-radius: 10px;
   padding: 14px 16px;
   cursor: pointer;
-  transition: border-color 0.2s, background 0.2s;
+  transition: border-color var(--state-transition), background var(--state-transition);
 }
 
 .radio-box:hover {
   border-color: #94a3b8;
-  background: #f8fafc;
+  background: var(--state-hover-bg);
 }
 
 .radio-box.selected {
@@ -291,13 +285,13 @@
 
 .box-content strong {
   font-size: 14px;
-  color: #0f172a;
+  color: var(--text-primary);
   font-weight: 700;
 }
 
 .box-content span {
   font-size: 12.5px;
-  color: #64748b;
+  color: var(--text-muted);
   line-height: 1.45;
 }
 
@@ -334,13 +328,13 @@
 
 .checkbox-item strong {
   font-size: 13.5px;
-  color: #0f172a;
+  color: var(--text-primary);
   font-weight: 700;
 }
 
 .help-text {
   font-size: 12.5px;
-  color: #64748b;
+  color: var(--text-muted);
 }
 
 /* Action Buttons */
@@ -349,13 +343,14 @@
 }
 
 .btn {
-  padding: 11px 20px;
-  border-radius: 8px;
+  min-height: 40px;
+  padding: 10px 20px;
+  border-radius: var(--radius-md);
   font-weight: 700;
-  font-size: 14px;
+  font-size: var(--text-md);
   cursor: pointer;
   border: none;
-  transition: all 0.2s ease;
+  transition: all var(--state-transition);
 }
 
 .btn-primary {
@@ -388,30 +383,31 @@
 }
 
 .btn-danger-action:disabled {
-  opacity: 0.5;
+  opacity: var(--disabled-opacity);
   cursor: not-allowed;
 }
 
 .btn-outline {
   background: #ffffff;
   border: 1.5px solid #cbd5e1;
-  color: #475569;
+  color: var(--text-secondary);
 }
 
 .btn-outline:hover:not(:disabled) {
   border-color: #7c3aed;
   color: #7c3aed;
-  background: #f8fafc;
+  background: var(--state-hover-bg);
 }
 
 .btn-outline:disabled {
-  opacity: 0.5;
+  opacity: var(--disabled-opacity);
   cursor: not-allowed;
 }
 
 .btn-sm {
+  min-height: 32px;
   padding: 7px 14px;
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
 }
 
@@ -513,7 +509,7 @@
   font-size: 11px;
   font-weight: 700;
   background: #ffffff;
-  color: #475569;
+  color: var(--text-secondary);
   padding: 3px 8px;
   border-radius: 4px;
   border: 1px solid #cbd5e1;
@@ -523,7 +519,7 @@
   margin: 0;
   font-size: 15px;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--text-primary);
 }
 
 .reconcile-meta {
@@ -531,18 +527,18 @@
   flex-wrap: wrap;
   gap: 14px;
   font-size: 12.5px;
-  color: #64748b;
+  color: var(--text-muted);
 }
 
 .reconcile-meta strong {
-  color: #1e293b;
+  color: var(--text-primary);
   font-weight: 600;
 }
 
 .reconcile-note {
   margin: 0;
   font-size: 13px;
-  color: #334155;
+  color: var(--text-secondary);
   font-style: italic;
   background: #ffffff;
   border: 1px solid #e2e8f0;
@@ -586,7 +582,7 @@
 
 .gov-table th {
   background: #f1f5f9 !important;
-  color: #0f172a !important;
+  color: var(--text-primary) !important;
   text-align: left;
   padding: 13px 15px;
   font-weight: 700 !important;
@@ -600,12 +596,12 @@
 .gov-table td {
   padding: 13px 15px;
   border-bottom: 1px solid #e2e8f0;
-  color: #1e293b !important;
+  color: var(--text-primary) !important;
   vertical-align: middle;
 }
 
 .gov-table tbody tr:hover {
-  background: #f8fafc;
+  background: var(--state-hover-bg);
 }
 
 .ticket-code-tag {
@@ -620,7 +616,7 @@
 
 .event-name-cell {
   font-weight: 700;
-  color: #0f172a !important;
+  color: var(--text-primary) !important;
   max-width: 220px;
 }
 
@@ -660,14 +656,14 @@
   padding: 3px 7px;
   border-radius: 4px;
   background: #f1f5f9;
-  color: #334155;
+  color: var(--text-secondary);
   border: 1px solid #cbd5e1;
   margin-bottom: 4px;
 }
 
 .reason-note-text {
   font-size: 12.5px;
-  color: #475569;
+  color: var(--text-secondary);
   max-width: 260px;
   line-height: 1.4;
 }
@@ -684,7 +680,7 @@
 
 .badge-status-neutral {
   background: #f1f5f9;
-  color: #64748b;
+  color: var(--text-muted);
   padding: 3px 8px;
   border-radius: 4px;
   font-size: 11.5px;
@@ -714,7 +710,7 @@
 .trace-label {
   font-size: 10.5px;
   font-weight: 700;
-  color: #64748b;
+  color: var(--text-muted);
   letter-spacing: 0.5px;
 }
 
@@ -756,7 +752,7 @@
 .arrow-cell {
   text-align: center;
   font-size: 18px;
-  color: #64748b;
+  color: var(--text-muted);
   font-weight: 800;
 }
 
@@ -775,7 +771,7 @@
 
 .reissue-reason-text {
   font-size: 12.5px;
-  color: #334155;
+  color: var(--text-secondary);
   max-width: 260px;
   display: block;
 }
@@ -786,7 +782,7 @@
   justify-content: space-between;
   align-items: center;
   font-size: 13.5px;
-  color: #475569;
+  color: var(--text-secondary);
   padding-top: 12px;
   border-top: 1px solid #e2e8f0;
 }
@@ -818,7 +814,7 @@
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
   display: flex;
   flex-direction: column;
-  color: #0f172a;
+  color: var(--text-primary);
 }
 
 .gov-modal-header {
@@ -841,20 +837,20 @@
   margin: 0;
   font-size: 18px;
   font-weight: 800;
-  color: #0f172a !important;
+  color: var(--text-primary) !important;
 }
 
 .close-btn {
   background: transparent;
   border: none;
-  color: #64748b;
+  color: var(--text-muted);
   font-size: 24px;
   cursor: pointer;
   line-height: 1;
 }
 
 .close-btn:hover {
-  color: #0f172a;
+  color: var(--text-primary);
 }
 
 .gov-modal-body {
@@ -864,7 +860,7 @@
   gap: 16px;
   font-size: 14px;
   line-height: 1.5;
-  color: #1e293b;
+  color: var(--text-primary);
 }
 
 .modal-alert-box {
@@ -897,12 +893,12 @@
 }
 
 .modal-summary-table div span {
-  color: #64748b;
+  color: var(--text-muted);
   font-weight: 500;
 }
 
 .modal-summary-table strong {
-  color: #0f172a;
+  color: var(--text-primary);
 }
 
 .gov-modal-footer {
@@ -916,12 +912,12 @@
 .btn-secondary {
   background: #ffffff;
   border: 1.5px solid #cbd5e1;
-  color: #475569;
+  color: var(--text-secondary);
 }
 
 .btn-secondary:hover {
-  background: #f1f5f9;
-  color: #0f172a;
+  background: var(--state-hover-bg);
+  color: var(--text-primary);
 }
 
 .btn-danger {
@@ -936,7 +932,7 @@
 .empty-state {
   text-align: center;
   padding: 40px;
-  color: #64748b;
+  color: var(--text-muted);
   font-size: 14px;
   font-weight: 500;
   background: #f8fafc;
@@ -947,7 +943,7 @@
 .loading-spinner-box {
   text-align: center;
   padding: 30px;
-  color: #64748b;
+  color: var(--text-muted);
   font-size: 14px;
 }
 
@@ -975,7 +971,7 @@
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
   animation: modalScaleIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   overflow: hidden;
-  color: #0f172a;
+  color: var(--text-primary);
 }
 
 .gov-dialog-header {
@@ -1005,7 +1001,7 @@
   margin: 0;
   font-size: 16px;
   font-weight: 700;
-  color: #0f172a !important;
+  color: var(--text-primary) !important;
   flex: 1;
 }
 
@@ -1015,7 +1011,7 @@
 
 .gov-dialog-body {
   padding: 20px;
-  color: #1e293b;
+  color: var(--text-primary);
   font-size: 14px;
   line-height: 1.5;
 }

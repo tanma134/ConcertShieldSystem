@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import appealApi from "../../api/appealApi";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/authContextValue";
 import { Shell, Banner, Chips, fmt, dash, errMsg, levelPill, statusPill, slaInfo } from "./frCommon";
 
 const MIN_NOTE = 10;

@@ -16,13 +16,13 @@
   gap: 6px;
   font-size: 13px;
   font-weight: 600;
-  color: #334155;
+  color: var(--text-secondary);
   margin: 0;
 }
 
 .evidence-uploader-optional {
   font-size: 11.5px;
-  color: #64748b;
+  color: var(--text-muted);
   font-weight: 400;
 }
 
@@ -34,7 +34,7 @@
   font-weight: 600;
   cursor: pointer;
   padding: 0;
-  transition: all 0.2s;
+  transition: all var(--state-transition);
 }
 
 .evidence-uploader-toggle-btn:hover {
@@ -49,15 +49,9 @@
   border: 1px solid #cbd5e1;
   background: #ffffff;
   font-size: 13px;
-  color: #0f172a;
-  outline: none;
-  transition: all 0.2s;
+  color: var(--text-primary);
+  transition: all var(--state-transition);
   box-sizing: border-box;
-}
-
-.evidence-uploader-input:focus {
-  border-color: #f43f5e;
-  box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.12);
 }
 
 .evidence-uploader-dropzone {
@@ -66,7 +60,7 @@
   background: #f8fafc;
   padding: 10px 14px;
   text-align: center;
-  transition: all 0.2s;
+  transition: all var(--state-transition);
 }
 
 .evidence-uploader-dropzone:hover {
@@ -84,14 +78,14 @@
 }
 
 .evidence-uploader-choose-text {
-  color: #334155;
+  color: var(--text-secondary);
   font-size: 12.5px;
   font-weight: 500;
 }
 
 .evidence-uploader-choose-sub {
   font-size: 11px;
-  color: #94a3b8;
+  color: var(--text-muted);
 }
 
 .evidence-uploader-preview-wrap {
@@ -118,7 +112,7 @@
   justify-content: center;
   padding: 6px 10px;
   background: #f1f5f9;
-  color: #475569;
+  color: var(--text-secondary);
   border: 1px solid #cbd5e1;
   border-radius: 6px;
   font-size: 11px;
@@ -137,7 +131,7 @@
 .evidence-uploader-file-name {
   font-size: 12.5px;
   font-weight: 600;
-  color: #0f172a;
+  color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -145,7 +139,7 @@
 
 .evidence-uploader-file-size {
   font-size: 11px;
-  color: #64748b;
+  color: var(--text-muted);
 }
 
 .evidence-uploader-remove-btn {
@@ -157,7 +151,7 @@
   font-size: 11.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all var(--state-transition);
 }
 
 .evidence-uploader-remove-btn:hover {
@@ -168,6 +162,6 @@
   display: block;
   margin-top: 5px;
   font-size: 11px;
-  color: #64748b;
+  color: var(--text-muted);
   line-height: 1.4;
 }

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import kycApi from "../api/kycApi";
+import { useAuth } from "../context/authContextValue";
 import CameraCapture from "../components/kyc/CameraCapture";
 import { CAPTURE_KINDS, qualityChips } from "../utils/cameraUtils";
 import "../styles/kyc.css";
@@ -72,24 +73,23 @@ function ConsentStep({ state, error, consent, agreed, notice, onAgree, onRetry, 
 function CaptureStep({ kind, onAccept }) {
   const info = CAPTURE_KINDS[kind];
   const [draft, setDraft] = useState(null);
-  const draftRef = useRef(null);
   const acceptedRef = useRef(false);
-  draftRef.current = draft;
 
-  // Release memory if the user leaves the page before using the draft photo
-  useEffect(
-    () => () => {
-      if (draftRef.current && !acceptedRef.current) URL.revokeObjectURL(draftRef.current.url);
-    },
-    []
-  );
+  // Release the object URL whenever the draft is replaced or the step unmounts,
+  // unless the photo was accepted and handed to the parent.
+  useEffect(() => {
+    if (!draft) return undefined;
+    return () => {
+      if (!acceptedRef.current) URL.revokeObjectURL(draft.url);
+    };
+  }, [draft]);
 
-  const handleCapture = (blob, quality) => setDraft({ blob, quality, url: URL.createObjectURL(blob) });
-
-  const handleRetake = () => {
-    URL.revokeObjectURL(draft.url);
-    setDraft(null);
+  const handleCapture = (blob, quality) => {
+    acceptedRef.current = false; // a fresh capture is discardable again
+    setDraft({ blob, quality, url: URL.createObjectURL(blob) });
   };
+
+  const handleRetake = () => setDraft(null); // cleanup revokes the URL
 
   const handleAccept = () => {
     acceptedRef.current = true;
@@ -225,6 +225,7 @@ function ResultStep({ result, onRestart, onHome }) {
  * ---------------------------------------------------------------- */
 export default function KycPage() {
   const navigate = useNavigate();
+  const { refreshUser } = useAuth();
 
   const [step, setStep] = useState("consent");
   const [consent, setConsent] = useState(null);
@@ -240,9 +241,7 @@ export default function KycPage() {
   const [submitError, setSubmitError] = useState("");
   const [result, setResult] = useState(null);
 
-  const shotsRef = useRef(shots);
-  shotsRef.current = shots;
-
+  // Shared with the retry button and the "consent changed" path.
   const loadConsent = useCallback(async () => {
     setConsentState("loading");
     setConsentError("");
@@ -258,11 +257,25 @@ export default function KycPage() {
     }
   }, []);
 
+  // The first load is deferred to a microtask: loadConsent writes state, and
+  // calling it synchronously in the effect body would cascade a render.
   useEffect(() => {
-    loadConsent();
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (!cancelled) loadConsent();
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [loadConsent]);
 
-  // Release any photos still held in memory when leaving the page
+  // Release any photos still held in memory when leaving the page. The ref is
+  // mirrored from state inside an effect (refs must not be written in render).
+  const shotsRef = useRef(shots);
+  useEffect(() => {
+    shotsRef.current = shots;
+  }, [shots]);
+
   useEffect(
     () => () => {
       Object.values(shotsRef.current).forEach((s) => s && URL.revokeObjectURL(s.url));
@@ -278,14 +291,18 @@ export default function KycPage() {
   }, [step]);
 
   const clearShots = () => {
-    Object.values(shotsRef.current).forEach((s) => s && URL.revokeObjectURL(s.url));
-    setShots({ front: null, back: null, selfie: null });
+    setShots((prev) => {
+      Object.values(prev).forEach((s) => s && URL.revokeObjectURL(s.url));
+      return { front: null, back: null, selfie: null };
+    });
   };
 
   const acceptShot = (kind, shot) => {
-    const old = shotsRef.current[kind];
-    if (old) URL.revokeObjectURL(old.url);
-    setShots((prev) => ({ ...prev, [kind]: shot }));
+    setShots((prev) => {
+      const previous = prev[kind];
+      if (previous) URL.revokeObjectURL(previous.url);
+      return { ...prev, [kind]: shot };
+    });
     setStep(fromReview ? "review" : NEXT[kind]);
     setFromReview(false);
   };
@@ -312,6 +329,9 @@ export default function KycPage() {
       setResult(res.data);
       if (res.data.status !== "Failed") clearShots(); // don't keep ID photos in memory once they're no longer needed
       setStep("result");
+      // The backend writes User.EkycStatus during submit: refresh it so the
+      // header badge switches to "Verified"/"Pending" without a page reload.
+      refreshUser().catch(() => { /* badge keeps its previous value */ });
     } catch (err) {
       const data = err.response?.data;
       if (err.response?.status === 400 && data?.currentVersion) {

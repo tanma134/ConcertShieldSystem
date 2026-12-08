@@ -1,10 +1,11 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import OrganizerShell from "./OrganizerShell";
 import checkinApi from "../../api/checkinApi";
 import eventApi from "../../api/eventApi";
 import  { saveBlob } from "../../api/reportApi";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/authContextValue";
+import useCheckinMonitorSocket from "../../hooks/useCheckinMonitorSocket";
 import OfflineConflictModal from "../../components/OfflineConflictModal";
 import "./RealtimeCheckinMonitorPage.css";
 
@@ -33,6 +34,7 @@ export default function RealtimeCheckinMonitorPage() {
   const [lastRefreshedAt, setLastRefreshedAt] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [socketError, setSocketError] = useState("");
 
 
 
@@ -137,16 +139,51 @@ const fetchPendingConflictsCount = useCallback(async () => {
     fetchPendingConflictsCount();
   }, [fetchMonitorData, fetchPendingConflictsCount]);
 
-  // Auto-refresh loop (BR-397)
+  // ── Real-time push (CheckinHub) ─────────────────────────────────────────
+  // Each successful scan is broadcast to `event_monitor_{eventId}`. Gates can
+  // fire many scans per second, and the pushed payload is a single scan while
+  // the page renders aggregates (totals, gate/zone breakdown), so the push is
+  // coalesced into one refetch instead of trying to patch the aggregates from
+  // one row. Polling below stays as the fallback while the socket is down.
+  const pushTimerRef = useRef(null);
+
+  const schedulePushRefresh = useCallback(() => {
+    if (pushTimerRef.current) return;
+    pushTimerRef.current = setTimeout(() => {
+      pushTimerRef.current = null;
+      fetchMonitorData();
+    }, 1500);
+  }, [fetchMonitorData]);
+
+  useEffect(
+    () => () => {
+      if (pushTimerRef.current) clearTimeout(pushTimerRef.current);
+    },
+    []
+  );
+
+  const { status: socketStatus } = useCheckinMonitorSocket({
+    eventId: activeEventId,
+    enabled: autoRefresh && !unauthorized,
+    onEvent: schedulePushRefresh,
+    // A rejected join only means this account may not stream this event; the
+    // HTTP check above owns the "Access Denied" state, so record it instead of
+    // overriding it.
+    onError: (socketError) => setSocketError(socketError?.message || "Live push rejected."),
+  });
+
+  const socketLive = socketStatus === "connected";
+
+  // Fallback polling loop (BR-397): only while the live socket is not connected.
   useEffect(() => {
-    if (!autoRefresh || unauthorized) return;
+    if (!autoRefresh || unauthorized || socketLive) return;
 
     const intervalId = setInterval(() => {
       fetchMonitorData();
     }, refreshIntervalSec * 1000);
 
     return () => clearInterval(intervalId);
-  }, [autoRefresh, refreshIntervalSec, unauthorized, fetchMonitorData]);
+  }, [autoRefresh, refreshIntervalSec, unauthorized, socketLive, fetchMonitorData]);
 
   // Handle Manual Refresh
   const handleManualRefresh = () => {
@@ -229,8 +266,8 @@ const fetchPendingConflictsCount = useCallback(async () => {
     return (
       <div className="rcm-container" style={{ display: "flex", justifyContent: "center", alignItems: "center", height: "100vh" }}>
         <div className="rcm-card" style={{ maxWidth: "480px", textAlign: "center", padding: "40px 24px" }}>
-          <h2 style={{ fontSize: "20px", fontWeight: 800, color: "#38bdf8", margin: "0 0 12px" }}>No Events Available</h2>
-          <p style={{ fontSize: "14px", color: "#cbd5e1", lineHeight: 1.6, margin: "0 0 24px" }}>
+          <h2 style={{ fontSize: "20px", fontWeight: 800, color: "var(--text-primary)", margin: "0 0 12px" }}>No Events Available</h2>
+          <p style={{ fontSize: "14px", color: "var(--text-secondary)", lineHeight: 1.6, margin: "0 0 24px" }}>
             You do not have any events created yet to monitor live check-in. Please create an event and publish tickets to use this feature.
           </p>
           <div style={{ display: "flex", gap: "12px", justifyContent: "center" }}>
@@ -261,8 +298,8 @@ const fetchPendingConflictsCount = useCallback(async () => {
     return (
       <div className="rcm-container" style={{ display: "flex", justifyContent: "center", alignItems: "center", height: "100vh" }}>
         <div className="rcm-card" style={{ maxWidth: "480px", textAlign: "center", padding: "40px 24px" }}>
-          <h2 style={{ fontSize: "20px", fontWeight: 800, color: "#d64545", margin: "0 0 12px" }}>Access Denied (BR-398 / BR-61)</h2>
-          <p style={{ fontSize: "14px", color: "#5f587a", lineHeight: 1.6, margin: "0 0 24px" }}>
+          <h2 style={{ fontSize: "20px", fontWeight: 800, color: "var(--tb-danger)", margin: "0 0 12px" }}>Access Denied (BR-398 / BR-61)</h2>
+          <p style={{ fontSize: "14px", color: 'var(--text-secondary)', lineHeight: 1.6, margin: "0 0 24px" }}>
             {error || "You do not have authorization to view the real-time check-in monitoring dashboard for this concert."}
           </p>
           <button className="rcm-btn rcm-btn-primary" onClick={() => navigate("/organizer/dashboard")}>
@@ -283,6 +320,19 @@ const fetchPendingConflictsCount = useCallback(async () => {
     zones = [],
     recentScans = []
   } = monitorData || {};
+
+  // Reflects the real transport instead of always claiming to be live.
+  const telemetryStatusText = !autoRefresh
+    ? "Live updates paused"
+    : socketLive
+      ? "Connected \u00b7 real-time push"
+      : socketStatus === "connecting"
+        ? "Connecting to live feed\u2026"
+        : socketStatus === "reconnecting"
+          ? "Reconnecting \u00b7 using fallback polling"
+          : socketError && !socketLive
+            ? "Live push unavailable \u00b7 fallback polling"
+            : "Disconnected \u00b7 fallback polling";
 
   return (
     <OrganizerShell title="Check-in Live Monitor">
@@ -333,8 +383,8 @@ const fetchPendingConflictsCount = useCallback(async () => {
             className="rcm-btn"
             style={{
               background: pendingConflictsCount > 0 ? "rgba(245, 158, 11, 0.25)" : undefined,
-              borderColor: pendingConflictsCount > 0 ? "#d98f14" : undefined,
-              color: pendingConflictsCount > 0 ? "#d99a16" : undefined,
+              borderColor: pendingConflictsCount > 0 ? "var(--tb-warning)" : undefined,
+              color: pendingConflictsCount > 0 ? "var(--tb-warning)" : undefined,
               fontWeight: 700,
             }}
             onClick={() => setShowConflictModal(true)}
@@ -345,7 +395,11 @@ const fetchPendingConflictsCount = useCallback(async () => {
           <button
             className={`rcm-btn ${autoRefresh ? "rcm-btn-primary" : ""}`}
             onClick={() => setAutoRefresh(!autoRefresh)}
-            title="Toggle automatic data push updates"
+            title={
+              autoRefresh
+                ? "Live updates are on. Scans are pushed over SignalR; polling only runs if the socket drops."
+                : "Live updates are off. Use Refresh Now to reload."
+            }
           >
             {autoRefresh ? "Live Push: ON" : "Live Push: OFF"}
           </button>
@@ -354,11 +408,11 @@ const fetchPendingConflictsCount = useCallback(async () => {
               className="rcm-select"
               value={refreshIntervalSec}
               onChange={(e) => setRefreshIntervalSec(Number(e.target.value))}
-              title="Auto-refresh polling frequency"
+              title="Fallback polling frequency, used only while the live socket is disconnected"
             >
-              <option value={3}>3 sec refresh</option>
-              <option value={5}>5 sec refresh</option>
-              <option value={10}>10 sec refresh</option>
+              <option value={3}>3 sec fallback</option>
+              <option value={5}>5 sec fallback</option>
+              <option value={10}>10 sec fallback</option>
             </select>
 
           <button className="rcm-btn" onClick={handleManualRefresh} disabled={refreshing}>
@@ -373,9 +427,9 @@ const fetchPendingConflictsCount = useCallback(async () => {
 
       <main className="rcm-content">
         {error && (
-          <div style={{ background: "rgba(239, 68, 68, 0.2)", border: "1px solid #d64545", color: "#d64545", padding: "12px 18px", borderRadius: "10px", marginBottom: "20px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div style={{ background: "var(--tb-danger-soft)", border: "1px solid var(--tb-danger)", color: "var(--tb-danger)", padding: "12px 18px", borderRadius: "10px", marginBottom: "20px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <span>{error}</span>
-            <button onClick={() => setError("")} style={{ background: "none", border: "none", color: "#d64545", cursor: "pointer", fontWeight: 800 }}>Close</button>
+            <button onClick={() => setError("")} style={{ background: "none", border: "none", color: "var(--tb-danger)", cursor: "pointer", fontWeight: 800 }}>Close</button>
           </div>
         )}
 
@@ -389,7 +443,7 @@ const fetchPendingConflictsCount = useCallback(async () => {
             <div className="rcm-metric-value">
               {totalIssued.toLocaleString()} / {checkedIn.toLocaleString()}
             </div>
-            <div style={{ fontSize: "12px", color: "#7a7392" }}>Total Tickets / Used Tickets</div>
+            <div style={{ fontSize: "12px", color: 'var(--text-muted)' }}>Total Tickets / Used Tickets</div>
             <div className="rcm-progress-bar-bg">
               <div className="rcm-progress-bar-fill fill-purple" style={{ width: `${totalIssued > 0 ? Math.min(100, (checkedIn / totalIssued) * 100) : 0}%` }}></div>
             </div>
@@ -400,8 +454,8 @@ const fetchPendingConflictsCount = useCallback(async () => {
             <div className="rcm-metric-label">
               <span>2. Checked-in</span>
             </div>
-            <div className="rcm-metric-value" style={{ color: "#21a87b" }}>{checkedIn.toLocaleString()}</div>
-            <div style={{ fontSize: "12px", color: "#7a7392" }}>Attendees passed gate</div>
+            <div className="rcm-metric-value" style={{ color: "var(--tb-success)" }}>{checkedIn.toLocaleString()}</div>
+            <div style={{ fontSize: "12px", color: 'var(--text-muted)' }}>Attendees passed gate</div>
             <div className="rcm-progress-bar-bg">
               <div className="rcm-progress-bar-fill fill-emerald" style={{ width: `${Math.min(100, occupancyRate)}%` }}></div>
             </div>
@@ -412,8 +466,8 @@ const fetchPendingConflictsCount = useCallback(async () => {
             <div className="rcm-metric-label">
               <span>3. Pending Admission</span>
             </div>
-            <div className="rcm-metric-value" style={{ color: "#d99a16" }}>{pending.toLocaleString()}</div>
-            <div style={{ fontSize: "12px", color: "#7a7392" }}>Tickets yet to enter</div>
+            <div className="rcm-metric-value" style={{ color: "var(--tb-warning)" }}>{pending.toLocaleString()}</div>
+            <div style={{ fontSize: "12px", color: 'var(--text-muted)' }}>Tickets yet to enter</div>
             <div className="rcm-progress-bar-bg">
               <div className="rcm-progress-bar-fill fill-amber" style={{ width: `${totalIssued > 0 ? (pending / totalIssued) * 100 : 0}%` }}></div>
             </div>
@@ -424,8 +478,8 @@ const fetchPendingConflictsCount = useCallback(async () => {
             <div className="rcm-metric-label">
               <span>4. Occupancy Rate</span>
             </div>
-            <div className="rcm-metric-value" style={{ color: "#a855f7" }}>{occupancyRate}%</div>
-            <div style={{ fontSize: "12px", color: "#7a7392" }}>(Checked-in / Total Issued) * 100</div>
+            <div className="rcm-metric-value" style={{ color: "var(--tb-primary)" }}>{occupancyRate}%</div>
+            <div style={{ fontSize: "12px", color: 'var(--text-muted)' }}>(Checked-in / Total Issued) * 100</div>
             <div className="rcm-progress-bar-bg">
               <div className="rcm-progress-bar-fill fill-pink" style={{ width: `${Math.min(100, occupancyRate)}%` }}></div>
             </div>
@@ -438,7 +492,7 @@ const fetchPendingConflictsCount = useCallback(async () => {
             <span className="rcm-pulse-dot" style={{ width: "10px", height: "10px" }}></span>
             <div className="rcm-telemetry-text">
               <div>Telemetry Status</div>
-              <div>Connected &amp; Live Synchronized</div>
+              <div>{telemetryStatusText}</div>
             </div>
           </div>
 
@@ -471,7 +525,7 @@ const fetchPendingConflictsCount = useCallback(async () => {
             </div>
 
             {gates.length === 0 ? (
-              <div style={{ color: "#7a7392", textAlign: "center", padding: "20px" }}>No gate data available.</div>
+              <div style={{ color: 'var(--text-muted)', textAlign: "center", padding: "20px" }}>No gate data available.</div>
             ) : (
               gates.map((g) => (
                 <div key={g.gateId} className="rcm-gate-item">
@@ -512,13 +566,13 @@ const fetchPendingConflictsCount = useCallback(async () => {
             </div>
 
             {zones.length === 0 ? (
-              <div style={{ color: "#7a7392", textAlign: "center", padding: "20px" }}>No zone breakdown available.</div>
+              <div style={{ color: 'var(--text-muted)', textAlign: "center", padding: "20px" }}>No zone breakdown available.</div>
             ) : (
               zones.map((z) => (
                 <div key={z.zoneName} className="rcm-zone-item">
                   <div className="rcm-gate-top">
                     <span className="rcm-gate-name">{z.zoneName}</span>
-                    <span style={{ fontSize: "12px", color: "#a855f7", fontWeight: 700 }}>
+                    <span style={{ fontSize: "12px", color: "var(--tb-primary)", fontWeight: 700 }}>
                       {z.totalIssued} / {z.checkedIn} (Total / Used)
                     </span>
                   </div>
@@ -541,7 +595,7 @@ const fetchPendingConflictsCount = useCallback(async () => {
             <div className="rcm-card-title">
               <span>Recent Scan Telemetry Stream</span>
             </div>
-            <span style={{ fontSize: "12px", color: "#7a7392" }}>Showing latest entrance scans</span>
+            <span style={{ fontSize: "12px", color: 'var(--text-muted)' }}>Showing latest entrance scans</span>
           </div>
 
           <div className="rcm-table-wrap">
@@ -560,18 +614,18 @@ const fetchPendingConflictsCount = useCallback(async () => {
               <tbody>
                 {recentScans.length === 0 ? (
                   <tr>
-                    <td colSpan="7" style={{ textAlign: "center", padding: "20px", color: "#7a7392" }}>
+                    <td colSpan="7" style={{ textAlign: "center", padding: "20px", color: 'var(--text-muted)' }}>
                       No scan events logged yet.
                     </td>
                   </tr>
                 ) : (
                   recentScans.map((s) => (
                     <tr key={s.scanId}>
-                      <td style={{ fontFamily: "monospace", color: "#a855f7" }}>{s.scanId}</td>
+                      <td style={{ fontFamily: "monospace", color: "var(--tb-primary)" }}>{s.scanId}</td>
                       <td>{s.customerName}</td>
                       <td>{s.zoneName}</td>
                       <td>{s.gateName}</td>
-                      <td style={{ color: "#7a7392" }}>{new Date(s.scannedAt).toLocaleTimeString()}</td>
+                      <td style={{ color: 'var(--text-muted)' }}>{new Date(s.scannedAt).toLocaleTimeString()}</td>
                       <td>{s.scanMethod}</td>
                       <td>
                         <span className={`rcm-status-tag tag-${s.status.toLowerCase()}`}>

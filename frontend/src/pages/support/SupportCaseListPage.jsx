@@ -144,15 +144,15 @@ export default function SupportCaseListPage() {
           </div>
           <div className="sc-stat-card">
             <span className="sc-stat-label">Pending / In Progress</span>
-            <span className="sc-stat-value" style={{ color: "#d99a16" }}>{stats.open}</span>
+            <span className="sc-stat-value" style={{ color: "var(--tb-warning)" }}>{stats.open}</span>
           </div>
           <div className="sc-stat-card">
             <span className="sc-stat-label">Critical Priority</span>
-            <span className="sc-stat-value" style={{ color: "#d64545" }}>{stats.critical}</span>
+            <span className="sc-stat-value" style={{ color: "var(--tb-danger)" }}>{stats.critical}</span>
           </div>
           <div className="sc-stat-card">
             <span className="sc-stat-label">Resolved / Closed</span>
-            <span className="sc-stat-value" style={{ color: "#21a87b" }}>{stats.resolved}</span>
+            <span className="sc-stat-value" style={{ color: "var(--tb-success)" }}>{stats.resolved}</span>
           </div>
         </div>
 
@@ -229,14 +229,14 @@ export default function SupportCaseListPage() {
                       <span className="sc-case-number">{c.caseNumber}</span>
                     </td>
                     <td style={{ maxWidth: "260px" }}>
-                      <strong style={{ color: "#1d1730", fontWeight: 700 }}>{c.title}</strong>
+                      <strong style={{ color: 'var(--text-primary)', fontWeight: 700 }}>{c.title}</strong>
                     </td>
                     <td>
-                      <div style={{ fontWeight: 600, color: "#1d1730" }}>{c.customerName}</div>
-                      <small style={{ color: "#5c5474" }}>{c.customerEmail}</small>
+                      <div style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{c.customerName}</div>
+                      <small style={{ color: 'var(--text-secondary)' }}>{c.customerEmail}</small>
                     </td>
                     <td>
-                      <span style={{ fontSize: "12px", color: "#4a4260", fontWeight: 500 }}>
+                      <span style={{ fontSize: "12px", color: 'var(--text-secondary)', fontWeight: 500 }}>
                         {c.category}
                       </span>
                     </td>
@@ -244,7 +244,7 @@ export default function SupportCaseListPage() {
                     <td>{getStatusBadge(c.status)}</td>
                     <td>
                       {c.assignedStaffName ? (
-                        <span style={{ color: "#1d4ed8", fontWeight: 600 }}>
+                        <span style={{ color: "var(--tb-info)", fontWeight: 600 }}>
                           {c.assignedStaffName}
                         </span>
                       ) : (

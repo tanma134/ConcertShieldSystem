@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/authContextValue";
 import organizerRequestApi from "../api/organizerRequestApi";
 import policyApi from "../api/policyApi";
+import Header from "../components/Header";
+import Footer from "../components/Footer";
+import "../styles/theme-dark.css";
 import "../styles/organizerrequest.css";
 
 const STATUS_LABEL = {
@@ -30,7 +33,8 @@ const handleDownloadFile = async (fileUrl, fileName) => {
     link.click();
     document.body.removeChild(link);
     window.URL.revokeObjectURL(blobUrl);
-  } catch (err) {
+  } catch {
+    // Blob fetch failed (CORS / network): fall back to a direct download link.
     let fallbackUrl = fileUrl;
     if (fileUrl.includes("res.cloudinary.com") && fileUrl.includes("/upload/")) {
       fallbackUrl = fileUrl.replace("/upload/", "/upload/fl_attachment/");
@@ -123,7 +127,7 @@ function FileUploadField({ label, required = false, fileData, onSelect, onRemove
             alignItems: "center",
             justifyContent: "center",
             gap: "8px",
-            ...(error ? { borderColor: "#ef4444" } : {}),
+            ...(error ? { borderColor: "var(--tb-danger)" } : {}),
           }}
           onClick={() => inputRef.current?.click()}
         >
@@ -146,8 +150,8 @@ function FileUploadField({ label, required = false, fileData, onSelect, onRemove
               style={{
                 width: "36px",
                 height: "36px",
-                background: "#ef4444",
-                color: "#fff",
+                background: "var(--tb-danger)",
+                color: "var(--text-on-dark)",
                 borderRadius: "6px",
                 display: "flex",
                 alignItems: "center",
@@ -215,7 +219,7 @@ function FileUploadField({ label, required = false, fileData, onSelect, onRemove
         </div>
       )}
       {error && (
-        <span className="org-field-error" style={{ color: "#ef4444", fontSize: "12px", marginTop: "4px", display: "block" }}>
+        <span className="org-field-error" style={{ color: "var(--tb-danger)", fontSize: "12px", marginTop: "4px", display: "block" }}>
           {error}
         </span>
       )}
@@ -284,14 +288,19 @@ export default function RequestOrganizerPage() {
   };
 
   useEffect(() => {
-    fetchHistory();
-    fetchPricingPolicy();
-  }, []);
-
-  useEffect(() => {
-    const handlePolicyUpdated = () => fetchPricingPolicy();
-    window.addEventListener("policy-updated", handlePolicyUpdated);
-    return () => window.removeEventListener("policy-updated", handlePolicyUpdated);
+    let cancelled = false;
+    // Defer past the first paint: the loaders write state, and doing that
+    // synchronously inside the effect would cause a cascading render.
+    const load = async () => {
+      await fetchHistory();
+      if (cancelled) return;
+      await fetchPricingPolicy();
+    };
+    load();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const validateSingleField = (name, value) => {
@@ -447,517 +456,523 @@ export default function RequestOrganizerPage() {
   };
 
   return (
-    <div className="org-page">
-      <div className="org-container">
-        <div className="org-card">
-          <h1 className="org-title">Become an Organizer</h1>
-          <p className="org-subtitle">
-            Tell us about yourself and why you'd like to organize events on our platform.
-          </p>
+    <div className="tb-app">
+      <Header />
 
-          {isOrganizer && (
-            <div className="org-alert org-alert--success">
-              You already have the <strong>Organizer</strong> role!{" "}
-              <Link to="/organizer/events/new">Create your first event</Link>
-            </div>
-          )}
+      <main className="org-page org-page--embedded">
+        <div className="org-container">
+          <div className="org-card">
+            <h1 className="org-title">Become an Organizer</h1>
+            <p className="org-subtitle">
+              Tell us about yourself and why you'd like to organize events on our platform.
+            </p>
 
-          {!isOrganizer && error && <div className="org-alert org-alert--error">{error}</div>}
-          {!isOrganizer && success && <div className="org-alert org-alert--success">{success}</div>}
-
-          {!isOrganizer && hasPending && !success && (
-            <div className="org-alert org-alert--success">
-              You already have a pending request. Please wait for our review.
-            </div>
-          )}
-
-          {!isOrganizer && !hasPending && (
-            <form onSubmit={handleSubmit}>
-              <div className="org-field">
-                <label>Reason *</label>
-                <textarea
-                  name="reason"
-                  rows={4}
-                  placeholder="Enter your reasons for becoming an organizer"
-                  value={form.reason}
-                  onChange={handleChange}
-                  onBlur={handleBlur}
-                  required
-                  maxLength={1000}
-                  style={fieldErrors.reason ? { borderColor: "#ef4444" } : {}}
-                />
-                {fieldErrors.reason && (
-                  <span className="org-field-error" style={{ color: "#ef4444", fontSize: "12px", marginTop: "4px", display: "block" }}>
-                    {fieldErrors.reason}
-                  </span>
-                )}
+            {isOrganizer && (
+              <div className="org-alert org-alert--success">
+                You already have the <strong>Organizer</strong> role!{" "}
+                <Link to="/organizer/events/new">Create your first event</Link>
               </div>
+            )}
 
-              <div className="org-field">
-                <label>
-                  Company name <span className="optional">(optional for individuals)</span>
-                </label>
-                <input
-                  name="companyName"
-                  type="text"
-                  placeholder="Enter company or organization name (leave blank if individual)"
-                  value={form.companyName}
-                  onChange={handleChange}
-                  maxLength={200}
-                />
+            {!isOrganizer && error && <div className="org-alert org-alert--error">{error}</div>}
+            {!isOrganizer && success && <div className="org-alert org-alert--success">{success}</div>}
+
+            {!isOrganizer && hasPending && !success && (
+              <div className="org-alert org-alert--success">
+                You already have a pending request. Please wait for our review.
               </div>
+            )}
 
-              <div className="org-field">
-                <label>Tax code *</label>
-                <input
-                  name="taxCode"
-                  type="text"
-                  placeholder="Enter personal or enterprise tax code"
-                  value={form.taxCode}
-                  onChange={handleChange}
-                  onBlur={handleBlur}
-                  required
-                  maxLength={50}
-                  style={fieldErrors.taxCode ? { borderColor: "#ef4444" } : {}}
-                />
-                {fieldErrors.taxCode && (
-                  <span className="org-field-error" style={{ color: "#ef4444", fontSize: "12px", marginTop: "4px", display: "block" }}>
-                    {fieldErrors.taxCode}
-                  </span>
-                )}
-              </div>
-
-              <div className="org-field">
-                <label>Legal representative full name *</label>
-                <input
-                  name="representativeName"
-                  type="text"
-                  placeholder="Enter legal representative or individual full name"
-                  value={form.representativeName}
-                  onChange={handleChange}
-                  onBlur={handleBlur}
-                  required
-                  maxLength={200}
-                  style={fieldErrors.representativeName ? { borderColor: "#ef4444" } : {}}
-                />
-                {fieldErrors.representativeName && (
-                  <span className="org-field-error" style={{ color: "#ef4444", fontSize: "12px", marginTop: "4px", display: "block" }}>
-                    {fieldErrors.representativeName}
-                  </span>
-                )}
-              </div>
-
-              {/* PAYOUT & BANK ACCOUNT INFORMATION */}
-              <div
-                style={{
-                  background: "#f3e8ff",
-                  border: "1px solid #c084fc",
-                  borderRadius: "10px",
-                  padding: "16px",
-                  margin: "24px 0 16px 0",
-                }}
-              >
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "8px", marginBottom: "6px" }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: "8px", fontWeight: "700", color: "#111827" }}>
-                    Payment & Bank Account Information (Ticket Payout)
-                  </div>
-                  {pricingPolicy?.versionCode && (
-                    <span style={{ fontSize: "11px", color: "#111827", background: "#e9d5ff", padding: "2px 8px", borderRadius: "999px", fontWeight: "700" }}>
-                      Policy {pricingPolicy.versionCode}
+            {!isOrganizer && !hasPending && (
+              <form onSubmit={handleSubmit}>
+                <div className="org-field">
+                  <label>Reason *</label>
+                  <textarea
+                    name="reason"
+                    rows={4}
+                    placeholder="Enter your reasons for becoming an organizer"
+                    value={form.reason}
+                    onChange={handleChange}
+                    onBlur={handleBlur}
+                    required
+                    maxLength={1000}
+                    style={fieldErrors.reason ? { borderColor: "var(--tb-danger)" } : {}}
+                  />
+                  {fieldErrors.reason && (
+                    <span className="org-field-error" style={{ color: "var(--tb-danger)", fontSize: "12px", marginTop: "4px", display: "block" }}>
+                      {fieldErrors.reason}
                     </span>
                   )}
                 </div>
-                <p style={{ margin: 0, fontSize: "13px", color: "#111827", lineHeight: "1.5" }}>
-                  ConcertShield will transfer ticket sales revenue directly to your registered bank account. Net sales (after deducting the platform service fee of <strong>{pricingPolicy?.platformFeePercent ?? 5}%</strong>) will be deposited within <strong>{pricingPolicy?.payoutDays ?? 7} business days</strong> after the post-event sales report is finalized. If you need expedited disbursement, please contact our support team at <a href="mailto:support@concertshield.com" style={{ color: "#be185d", fontWeight: 600, textDecoration: "underline" }}>support@concertshield.com</a>.
-                </p>
-              </div>
 
-              <div className="org-field">
-                <label>Account Holder Name *</label>
-                <input
-                  name="bankAccountHolder"
-                  type="text"
-                  placeholder="Enter full name of account holder (e.g. NGUYEN VAN A)"
-                  value={form.bankAccountHolder}
-                  onChange={handleChange}
-                  onBlur={handleBlur}
-                  required
-                  maxLength={200}
-                  style={fieldErrors.bankAccountHolder ? { borderColor: "#ef4444" } : {}}
-                />
-                {fieldErrors.bankAccountHolder && (
-                  <span className="org-field-error" style={{ color: "#ef4444", fontSize: "12px", marginTop: "4px", display: "block" }}>
-                    {fieldErrors.bankAccountHolder}
-                  </span>
-                )}
-              </div>
+                <div className="org-field">
+                  <label>
+                    Company name <span className="optional">(optional for individuals)</span>
+                  </label>
+                  <input
+                    name="companyName"
+                    type="text"
+                    placeholder="Enter company or organization name (leave blank if individual)"
+                    value={form.companyName}
+                    onChange={handleChange}
+                    maxLength={200}
+                  />
+                </div>
 
-              <div className="org-field">
-                <label>Bank Account Number *</label>
-                <input
-                  name="bankAccountNumber"
-                  type="text"
-                  placeholder="Enter bank account number"
-                  value={form.bankAccountNumber}
-                  onChange={handleChange}
-                  onBlur={handleBlur}
-                  required
-                  maxLength={100}
-                  style={fieldErrors.bankAccountNumber ? { borderColor: "#ef4444" } : {}}
-                />
-                {fieldErrors.bankAccountNumber && (
-                  <span className="org-field-error" style={{ color: "#ef4444", fontSize: "12px", marginTop: "4px", display: "block" }}>
-                    {fieldErrors.bankAccountNumber}
-                  </span>
-                )}
-              </div>
-
-              <div className="org-field">
-                <label>Bank Name *</label>
-                <input
-                  name="bankName"
-                  list="vietnam-banks"
-                  type="text"
-                  placeholder="Select or enter bank name (e.g. Vietcombank)"
-                  value={form.bankName}
-                  onChange={handleChange}
-                  onBlur={handleBlur}
-                  required
-                  maxLength={150}
-                  style={fieldErrors.bankName ? { borderColor: "#ef4444" } : {}}
-                />
-                <datalist id="vietnam-banks">
-                  {VIETNAM_BANKS.map((b) => (
-                    <option key={b} value={b} />
-                  ))}
-                </datalist>
-                {fieldErrors.bankName && (
-                  <span className="org-field-error" style={{ color: "#ef4444", fontSize: "12px", marginTop: "4px", display: "block" }}>
-                    {fieldErrors.bankName}
-                  </span>
-                )}
-              </div>
-
-              <div className="org-field">
-                <label>
-                  Bank Branch <span className="optional">(optional)</span>
-                </label>
-                <input
-                  name="bankBranch"
-                  type="text"
-                  placeholder="Enter bank branch (e.g. Ho Chi Minh City Branch)"
-                  value={form.bankBranch}
-                  onChange={handleChange}
-                  maxLength={150}
-                />
-              </div>
-
-              <div className="org-field">
-                <label>
-                  Website <span className="optional">(optional)</span>
-                </label>
-                <input
-                  name="website"
-                  type="text"
-                  placeholder="Enter website URL"
-                  value={form.website}
-                  onChange={handleChange}
-                  maxLength={255}
-                  style={fieldErrors.website ? { borderColor: "#ef4444" } : {}}
-                />
-                {fieldErrors.website && (
-                  <span className="org-field-error" style={{ color: "#ef4444", fontSize: "12px", marginTop: "4px", display: "block" }}>
-                    {fieldErrors.website}
-                  </span>
-                )}
-              </div>
-
-              <div className="org-field">
-                <label>
-                  Phone number <span className="optional">(optional)</span>
-                </label>
-                <input
-                  name="phoneNumber"
-                  type="tel"
-                  placeholder="Enter contact phone number"
-                  value={form.phoneNumber}
-                  onChange={handleChange}
-                  maxLength={20}
-                  style={fieldErrors.phoneNumber ? { borderColor: "#ef4444" } : {}}
-                />
-                {fieldErrors.phoneNumber && (
-                  <span className="org-field-error" style={{ color: "#ef4444", fontSize: "12px", marginTop: "4px", display: "block" }}>
-                    {fieldErrors.phoneNumber}
-                  </span>
-                )}
-              </div>
-
-              <div className="org-field">
-                <label>
-                  Experience <span className="optional">(optional)</span>
-                </label>
-                <textarea
-                  name="experience"
-                  rows={3}
-                  placeholder="Describe relevant event organization experience"
-                  value={form.experience}
-                  onChange={handleChange}
-                  maxLength={2000}
-                />
-              </div>
-
-              <FileUploadField
-                label="Business registration license (optional for individuals)"
-                required={false}
-                fileData={businessLicense}
-                onSelect={(val) => {
-                  setBusinessLicense(val);
-                  setFieldErrors((prev) => {
-                    const n = { ...prev };
-                    delete n.businessLicense;
-                    return n;
-                  });
-                }}
-                onRemove={() => setBusinessLicense(null)}
-                error={fieldErrors.businessLicense}
-              />
-
-              <FileUploadField
-                label="Representative ID / Passport"
-                required
-                fileData={representativeId}
-                onSelect={(val) => {
-                  setRepresentativeId(val);
-                  setFieldErrors((prev) => {
-                    const n = { ...prev };
-                    delete n.representativeId;
-                    return n;
-                  });
-                }}
-                onRemove={() => setRepresentativeId(null)}
-                error={fieldErrors.representativeId}
-              />
-
-              <FileUploadField
-                label="Portfolio"
-                required={false}
-                fileData={portfolio}
-                onSelect={setPortfolio}
-                onRemove={() => setPortfolio(null)}
-              />
-
-              <button className="org-button" type="submit" disabled={submitting}>
-                {submitting ? <span className="app-loading-spinner" role="status" aria-label="Loading" /> : "Submit request"}
-              </button>
-            </form>
-          )}
-        </div>
-
-        <div className="org-card">
-          <h2 className="org-title" style={{ fontSize: "16px" }}>
-            Your request history
-          </h2>
-
-          {loadingHistory ? (
-            <p className="org-empty"><span className="app-loading-spinner" role="status" aria-label="Loading" /></p>
-          ) : history.length === 0 ? (
-            <p className="org-empty">You haven't submitted any request yet.</p>
-          ) : (
-            <div>
-              {history.map((r) => (
-                <div className="org-history-item" key={r.requestId}>
-                  <div className="org-history-item__top">
-                    <StatusBadge status={r.status} />
-                    <span className="org-history-item__date">
-                      {new Date(r.createdAt).toLocaleDateString()}
+                <div className="org-field">
+                  <label>Tax code *</label>
+                  <input
+                    name="taxCode"
+                    type="text"
+                    placeholder="Enter personal or enterprise tax code"
+                    value={form.taxCode}
+                    onChange={handleChange}
+                    onBlur={handleBlur}
+                    required
+                    maxLength={50}
+                    style={fieldErrors.taxCode ? { borderColor: "var(--tb-danger)" } : {}}
+                  />
+                  {fieldErrors.taxCode && (
+                    <span className="org-field-error" style={{ color: "var(--tb-danger)", fontSize: "12px", marginTop: "4px", display: "block" }}>
+                      {fieldErrors.taxCode}
                     </span>
-                  </div>
-                  <p className="org-history-item__reason">{r.reason}</p>
-                  {r.status === "Rejected" && r.rejectionReason && (
-                    <p className="org-history-item__note">Reason: {r.rejectionReason}</p>
                   )}
-                  {r.reviewNote && (
-                    <p className="org-history-item__note">Note: {r.reviewNote}</p>
-                  )}
+                </div>
 
-                  {r.documents && r.documents.length > 0 && (
-                    <div style={{ marginTop: "8px", display: "flex", flexWrap: "wrap", gap: "8px" }}>
-                      {r.documents.map((doc) => (
-                        <div
-                          key={doc.documentId}
-                          style={{
-                            display: "inline-flex",
-                            alignItems: "center",
-                            background: "var(--org-field-bg)",
-                            border: "0.5px solid var(--org-line)",
-                            borderRadius: "6px",
-                            overflow: "hidden",
-                          }}
-                        >
-                          <button
-                            type="button"
-                            onClick={() => setViewingDoc(doc)}
+                <div className="org-field">
+                  <label>Legal representative full name *</label>
+                  <input
+                    name="representativeName"
+                    type="text"
+                    placeholder="Enter legal representative or individual full name"
+                    value={form.representativeName}
+                    onChange={handleChange}
+                    onBlur={handleBlur}
+                    required
+                    maxLength={200}
+                    style={fieldErrors.representativeName ? { borderColor: "var(--tb-danger)" } : {}}
+                  />
+                  {fieldErrors.representativeName && (
+                    <span className="org-field-error" style={{ color: "var(--tb-danger)", fontSize: "12px", marginTop: "4px", display: "block" }}>
+                      {fieldErrors.representativeName}
+                    </span>
+                  )}
+                </div>
+
+                {/* PAYOUT & BANK ACCOUNT INFORMATION */}
+                <div
+                  style={{
+                    background: "var(--tb-surface-3)",
+                    border: "1px solid var(--tb-primary-2)",
+                    borderRadius: "10px",
+                    padding: "16px",
+                    margin: "24px 0 16px 0",
+                  }}
+                >
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "8px", marginBottom: "6px" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: "8px", fontWeight: "700", color: 'var(--text-primary)' }}>
+                      Payment & Bank Account Information (Ticket Payout)
+                    </div>
+                    {pricingPolicy?.versionCode && (
+                      <span style={{ fontSize: "11px", color: 'var(--text-primary)', background: "var(--tb-surface-3)", padding: "2px 8px", borderRadius: "999px", fontWeight: "700" }}>
+                        Policy {pricingPolicy.versionCode}
+                      </span>
+                    )}
+                  </div>
+                  <p style={{ margin: 0, fontSize: "13px", color: 'var(--text-primary)', lineHeight: "1.5" }}>
+                    ConcertShield will transfer ticket sales revenue directly to your registered bank account. Net sales (after deducting the platform service fee of <strong>{pricingPolicy?.platformFeePercent ?? 5}%</strong>) will be deposited within <strong>{pricingPolicy?.payoutDays ?? 7} business days</strong> after the post-event sales report is finalized. If you need expedited disbursement, please contact our support team at <a href="mailto:support@concertshield.com" style={{ color: "var(--tb-pink)", fontWeight: 600, textDecoration: "underline" }}>support@concertshield.com</a>.
+                  </p>
+                </div>
+
+                <div className="org-field">
+                  <label>Account Holder Name *</label>
+                  <input
+                    name="bankAccountHolder"
+                    type="text"
+                    placeholder="Enter full name of account holder (e.g. NGUYEN VAN A)"
+                    value={form.bankAccountHolder}
+                    onChange={handleChange}
+                    onBlur={handleBlur}
+                    required
+                    maxLength={200}
+                    style={fieldErrors.bankAccountHolder ? { borderColor: "var(--tb-danger)" } : {}}
+                  />
+                  {fieldErrors.bankAccountHolder && (
+                    <span className="org-field-error" style={{ color: "var(--tb-danger)", fontSize: "12px", marginTop: "4px", display: "block" }}>
+                      {fieldErrors.bankAccountHolder}
+                    </span>
+                  )}
+                </div>
+
+                <div className="org-field">
+                  <label>Bank Account Number *</label>
+                  <input
+                    name="bankAccountNumber"
+                    type="text"
+                    placeholder="Enter bank account number"
+                    value={form.bankAccountNumber}
+                    onChange={handleChange}
+                    onBlur={handleBlur}
+                    required
+                    maxLength={100}
+                    style={fieldErrors.bankAccountNumber ? { borderColor: "var(--tb-danger)" } : {}}
+                  />
+                  {fieldErrors.bankAccountNumber && (
+                    <span className="org-field-error" style={{ color: "var(--tb-danger)", fontSize: "12px", marginTop: "4px", display: "block" }}>
+                      {fieldErrors.bankAccountNumber}
+                    </span>
+                  )}
+                </div>
+
+                <div className="org-field">
+                  <label>Bank Name *</label>
+                  <input
+                    name="bankName"
+                    list="vietnam-banks"
+                    type="text"
+                    placeholder="Select or enter bank name (e.g. Vietcombank)"
+                    value={form.bankName}
+                    onChange={handleChange}
+                    onBlur={handleBlur}
+                    required
+                    maxLength={150}
+                    style={fieldErrors.bankName ? { borderColor: "var(--tb-danger)" } : {}}
+                  />
+                  <datalist id="vietnam-banks">
+                    {VIETNAM_BANKS.map((b) => (
+                      <option key={b} value={b} />
+                    ))}
+                  </datalist>
+                  {fieldErrors.bankName && (
+                    <span className="org-field-error" style={{ color: "var(--tb-danger)", fontSize: "12px", marginTop: "4px", display: "block" }}>
+                      {fieldErrors.bankName}
+                    </span>
+                  )}
+                </div>
+
+                <div className="org-field">
+                  <label>
+                    Bank Branch <span className="optional">(optional)</span>
+                  </label>
+                  <input
+                    name="bankBranch"
+                    type="text"
+                    placeholder="Enter bank branch (e.g. Ho Chi Minh City Branch)"
+                    value={form.bankBranch}
+                    onChange={handleChange}
+                    maxLength={150}
+                  />
+                </div>
+
+                <div className="org-field">
+                  <label>
+                    Website <span className="optional">(optional)</span>
+                  </label>
+                  <input
+                    name="website"
+                    type="text"
+                    placeholder="Enter website URL"
+                    value={form.website}
+                    onChange={handleChange}
+                    maxLength={255}
+                    style={fieldErrors.website ? { borderColor: "var(--tb-danger)" } : {}}
+                  />
+                  {fieldErrors.website && (
+                    <span className="org-field-error" style={{ color: "var(--tb-danger)", fontSize: "12px", marginTop: "4px", display: "block" }}>
+                      {fieldErrors.website}
+                    </span>
+                  )}
+                </div>
+
+                <div className="org-field">
+                  <label>
+                    Phone number <span className="optional">(optional)</span>
+                  </label>
+                  <input
+                    name="phoneNumber"
+                    type="tel"
+                    placeholder="Enter contact phone number"
+                    value={form.phoneNumber}
+                    onChange={handleChange}
+                    maxLength={20}
+                    style={fieldErrors.phoneNumber ? { borderColor: "var(--tb-danger)" } : {}}
+                  />
+                  {fieldErrors.phoneNumber && (
+                    <span className="org-field-error" style={{ color: "var(--tb-danger)", fontSize: "12px", marginTop: "4px", display: "block" }}>
+                      {fieldErrors.phoneNumber}
+                    </span>
+                  )}
+                </div>
+
+                <div className="org-field">
+                  <label>
+                    Experience <span className="optional">(optional)</span>
+                  </label>
+                  <textarea
+                    name="experience"
+                    rows={3}
+                    placeholder="Describe relevant event organization experience"
+                    value={form.experience}
+                    onChange={handleChange}
+                    maxLength={2000}
+                  />
+                </div>
+
+                <FileUploadField
+                  label="Business registration license (optional for individuals)"
+                  required={false}
+                  fileData={businessLicense}
+                  onSelect={(val) => {
+                    setBusinessLicense(val);
+                    setFieldErrors((prev) => {
+                      const n = { ...prev };
+                      delete n.businessLicense;
+                      return n;
+                    });
+                  }}
+                  onRemove={() => setBusinessLicense(null)}
+                  error={fieldErrors.businessLicense}
+                />
+
+                <FileUploadField
+                  label="Representative ID / Passport"
+                  required
+                  fileData={representativeId}
+                  onSelect={(val) => {
+                    setRepresentativeId(val);
+                    setFieldErrors((prev) => {
+                      const n = { ...prev };
+                      delete n.representativeId;
+                      return n;
+                    });
+                  }}
+                  onRemove={() => setRepresentativeId(null)}
+                  error={fieldErrors.representativeId}
+                />
+
+                <FileUploadField
+                  label="Portfolio"
+                  required={false}
+                  fileData={portfolio}
+                  onSelect={setPortfolio}
+                  onRemove={() => setPortfolio(null)}
+                />
+
+                <button className="org-button" type="submit" disabled={submitting}>
+                  {submitting ? <span className="app-loading-spinner" role="status" aria-label="Loading" /> : "Submit request"}
+                </button>
+              </form>
+            )}
+          </div>
+
+          <div className="org-card">
+            <h2 className="org-title" style={{ fontSize: "16px" }}>
+              Your request history
+            </h2>
+
+            {loadingHistory ? (
+              <p className="org-empty"><span className="app-loading-spinner" role="status" aria-label="Loading" /></p>
+            ) : history.length === 0 ? (
+              <p className="org-empty">You haven't submitted any request yet.</p>
+            ) : (
+              <div>
+                {history.map((r) => (
+                  <div className="org-history-item" key={r.requestId}>
+                    <div className="org-history-item__top">
+                      <StatusBadge status={r.status} />
+                      <span className="org-history-item__date">
+                        {new Date(r.createdAt).toLocaleDateString()}
+                      </span>
+                    </div>
+                    <p className="org-history-item__reason">{r.reason}</p>
+                    {r.status === "Rejected" && r.rejectionReason && (
+                      <p className="org-history-item__note">Reason: {r.rejectionReason}</p>
+                    )}
+                    {r.reviewNote && (
+                      <p className="org-history-item__note">Note: {r.reviewNote}</p>
+                    )}
+
+                    {r.documents && r.documents.length > 0 && (
+                      <div style={{ marginTop: "8px", display: "flex", flexWrap: "wrap", gap: "8px" }}>
+                        {r.documents.map((doc) => (
+                          <div
+                            key={doc.documentId}
                             style={{
                               display: "inline-flex",
                               alignItems: "center",
-                              gap: "6px",
-                              padding: "4px 8px",
-                              background: "transparent",
-                              border: "none",
-                              fontSize: "12px",
-                              color: "var(--org-primary)",
-                              cursor: "pointer",
+                              background: "var(--org-field-bg)",
+                              border: "0.5px solid var(--org-line)",
+                              borderRadius: "6px",
+                              overflow: "hidden",
                             }}
-                            title="Click to view file in this tab"
                           >
-                            <span>{doc.isImage ? "🖼️" : "📄"}</span>
-                            <span>{DOC_TYPE_LABEL[doc.documentType] || doc.fileName}</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleDownloadFile(doc.fileUrl, doc.fileName);
-                            }}
-                            style={{
-                              padding: "4px 8px",
-                              background: "rgba(255,255,255,0.05)",
-                              border: "none",
-                              borderLeft: "0.5px solid var(--org-line)",
-                              fontSize: "11px",
-                              color: "var(--org-text-faint)",
-                              cursor: "pointer",
-                            }}
-                            title={`Download ${doc.fileName}`}
-                          >
-                            ⬇️
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
+                            <button
+                              type="button"
+                              onClick={() => setViewingDoc(doc)}
+                              style={{
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: "6px",
+                                padding: "4px 8px",
+                                background: "transparent",
+                                border: "none",
+                                fontSize: "12px",
+                                color: "var(--org-primary)",
+                                cursor: "pointer",
+                              }}
+                              title="Click to view file in this tab"
+                            >
+                              <span>{doc.isImage ? "🖼️" : "📄"}</span>
+                              <span>{DOC_TYPE_LABEL[doc.documentType] || doc.fileName}</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleDownloadFile(doc.fileUrl, doc.fileName);
+                              }}
+                              style={{
+                                padding: "4px 8px",
+                                background: "rgba(255,255,255,0.05)",
+                                border: "none",
+                                borderLeft: "0.5px solid var(--org-line)",
+                                fontSize: "11px",
+                                color: "var(--org-text-faint)",
+                                cursor: "pointer",
+                              }}
+                              title={`Download ${doc.fileName}`}
+                            >
+                              ⬇️
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
-      </div>
 
-      {viewingDoc && (
-        <div
-          className="org-modal-backdrop"
-          style={{ zIndex: 70 }}
-          onClick={() => setViewingDoc(null)}
-        >
+        {viewingDoc && (
           <div
-            style={{
-              position: "relative",
-              maxWidth: "92vw",
-              maxHeight: "92vh",
-              width: viewingDoc.isImage ? "auto" : "900px",
-              background: "var(--org-card)",
-              border: "1px solid var(--org-line)",
-              borderRadius: "12px",
-              padding: "20px",
-              display: "flex",
-              flexDirection: "column",
-              gap: "14px",
-              boxShadow: "0 20px 40px rgba(0,0,0,0.6)",
-            }}
-            onClick={(e) => e.stopPropagation()}
+            className="org-modal-backdrop"
+            style={{ zIndex: 70 }}
+            onClick={() => setViewingDoc(null)}
           >
             <div
               style={{
+                position: "relative",
+                maxWidth: "92vw",
+                maxHeight: "92vh",
+                width: viewingDoc.isImage ? "auto" : "900px",
+                background: "var(--org-card)",
+                border: "1px solid var(--org-line)",
+                borderRadius: "12px",
+                padding: "20px",
                 display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                borderBottom: "0.5px solid var(--org-line)",
-                paddingBottom: "12px",
+                flexDirection: "column",
+                gap: "14px",
+                boxShadow: "0 20px 40px rgba(0,0,0,0.6)",
               }}
+              onClick={(e) => e.stopPropagation()}
             >
-              <div>
-                <h3 style={{ margin: 0, fontSize: "16px", color: "var(--org-text)" }}>
-                  {DOC_TYPE_LABEL[viewingDoc.documentType] || viewingDoc.fileName}
-                </h3>
-                <span style={{ fontSize: "12px", color: "var(--org-text-faint)" }}>
-                  {viewingDoc.fileName}
-                </span>
-              </div>
-              <div style={{ display: "flex", gap: "8px" }}>
-                <button
-                  type="button"
-                  className="org-button org-button--ghost"
-                  style={{ height: "30px", padding: "0 10px", fontSize: "12px", display: "inline-flex", alignItems: "center", gap: "4px" }}
-                  onClick={() => handleDownloadFile(viewingDoc.fileUrl, viewingDoc.fileName)}
-                >
-                  ⬇️ Download
-                </button>
-                <button
-                  type="button"
-                  className="org-button org-button--ghost"
-                  style={{ height: "30px", padding: "0 10px", fontSize: "12px" }}
-                  onClick={() => setViewingDoc(null)}
-                >
-                  ✕ Close
-                </button>
-              </div>
-            </div>
-
-            <div
-              style={{
-                flex: 1,
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-                overflow: "hidden",
-              }}
-            >
-              {viewingDoc.isImage || (viewingDoc.previewUrl && viewingDoc.previewUrl.includes(".jpg")) ? (
-                <div style={{ textAlign: "center", width: "100%", maxHeight: "75vh", overflow: "auto" }}>
-                  <img
-                    src={viewingDoc.previewUrl || viewingDoc.fileUrl}
-                    alt={viewingDoc.fileName}
-                    style={{
-                      maxWidth: "100%",
-                      maxHeight: "75vh",
-                      objectFit: "contain",
-                      borderRadius: "8px",
-                    }}
-                  />
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  borderBottom: "0.5px solid var(--org-line)",
+                  paddingBottom: "12px",
+                }}
+              >
+                <div>
+                  <h3 style={{ margin: 0, fontSize: "16px", color: "var(--org-text)" }}>
+                    {DOC_TYPE_LABEL[viewingDoc.documentType] || viewingDoc.fileName}
+                  </h3>
+                  <span style={{ fontSize: "12px", color: "var(--org-text-faint)" }}>
+                    {viewingDoc.fileName}
+                  </span>
                 </div>
-              ) : (
-                <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: "8px" }}>
-                  <iframe
-                    src={viewingDoc.fileUrl}
-                    title={viewingDoc.fileName}
-                    style={{
-                      width: "100%",
-                      height: "70vh",
-                      border: "none",
-                      borderRadius: "8px",
-                      background: "#fff",
-                    }}
-                  />
-                  <div
-                    style={{
-                      padding: "8px 12px",
-                      background: "rgba(239, 68, 68, 0.1)",
-                      border: "0.5px solid rgba(239, 68, 68, 0.3)",
-                      borderRadius: "6px",
-                      fontSize: "12px",
-                      color: "#fca5a5",
-                      textAlign: "left",
-                      lineHeight: "1.5",
-                    }}
+                <div style={{ display: "flex", gap: "8px" }}>
+                  <button
+                    type="button"
+                    className="org-button org-button--ghost"
+                    style={{ height: "30px", padding: "0 10px", fontSize: "12px", display: "inline-flex", alignItems: "center", gap: "4px" }}
+                    onClick={() => handleDownloadFile(viewingDoc.fileUrl, viewingDoc.fileName)}
                   >
-                    ⚠️ <strong>Note:</strong> If the browser fails to render the PDF file from Cloudinary (error <em>deny or ACL failure 401</em>), please navigate to <strong>Cloudinary Console &gt; Settings &gt; Security &gt; Enable "PDF and ZIP files delivery"</strong> and click Save.
-                  </div>
+                    ⬇️ Download
+                  </button>
+                  <button
+                    type="button"
+                    className="org-button org-button--ghost"
+                    style={{ height: "30px", padding: "0 10px", fontSize: "12px" }}
+                    onClick={() => setViewingDoc(null)}
+                  >
+                    ✕ Close
+                  </button>
                 </div>
-              )}
+              </div>
+
+              <div
+                style={{
+                  flex: 1,
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  overflow: "hidden",
+                }}
+              >
+                {viewingDoc.isImage || (viewingDoc.previewUrl && viewingDoc.previewUrl.includes(".jpg")) ? (
+                  <div style={{ textAlign: "center", width: "100%", maxHeight: "75vh", overflow: "auto" }}>
+                    <img
+                      src={viewingDoc.previewUrl || viewingDoc.fileUrl}
+                      alt={viewingDoc.fileName}
+                      style={{
+                        maxWidth: "100%",
+                        maxHeight: "75vh",
+                        objectFit: "contain",
+                        borderRadius: "8px",
+                      }}
+                    />
+                  </div>
+                ) : (
+                  <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: "8px" }}>
+                    <iframe
+                      src={viewingDoc.fileUrl}
+                      title={viewingDoc.fileName}
+                      style={{
+                        width: "100%",
+                        height: "70vh",
+                        border: "none",
+                        borderRadius: "8px",
+                        background: "var(--tb-surface)",
+                      }}
+                    />
+                    <div
+                      style={{
+                        padding: "8px 12px",
+                        background: "var(--tb-danger-soft)",
+                        border: "0.5px solid var(--tb-danger)",
+                        borderRadius: "6px",
+                        fontSize: "12px",
+                        color: "var(--tb-danger)",
+                        textAlign: "left",
+                        lineHeight: "1.5",
+                      }}
+                    >
+                      ⚠️ <strong>Note:</strong> If the browser fails to render the PDF file from Cloudinary (error <em>deny or ACL failure 401</em>), please navigate to <strong>Cloudinary Console &gt; Settings &gt; Security &gt; Enable "PDF and ZIP files delivery"</strong> and click Save.
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </main>
+
+      <Footer />
     </div>
   );
 }

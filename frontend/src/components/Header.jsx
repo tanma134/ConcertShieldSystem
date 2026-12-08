@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/authContextValue";
 import eventApi from "../api/eventApi";
 import notificationApi from "../api/notificationApi";
+import { getEkycBadge } from "../utils/ekycStatus";
 import "./Header.css";
 
 // Quick-pick keywords shown under the search box so users can tap instead
@@ -175,18 +176,15 @@ export default function Header() {
   }, [isAuthenticated, isAdmin]);
 
   // Live suggestions as the user types (debounced).
+  // State is only written from the timer callback, never synchronously in the
+  // effect body; an empty keyword hides the list in render instead.
   useEffect(() => {
     const trimmed = keyword.trim();
     if (debounceRef.current) clearTimeout(debounceRef.current);
+    if (!trimmed) return;
 
-    if (!trimmed) {
-      setSuggestions([]);
-      setSuggestLoading(false);
-      return;
-    }
-
-    setSuggestLoading(true);
     debounceRef.current = setTimeout(() => {
+      setSuggestLoading(true);
       eventApi
         .getList({ search: trimmed, page: 1, pageSize: 5 })
         .then((res) => setSuggestions(res.data?.data?.items || []))
@@ -196,6 +194,14 @@ export default function Header() {
 
     return () => clearTimeout(debounceRef.current);
   }, [keyword]);
+
+  // Stale results from the previous keyword must not leak into the empty state.
+  const hasKeyword = keyword.trim().length > 0;
+  const shownSuggestions = hasKeyword ? suggestions : [];
+  const shownSuggestLoading = hasKeyword && suggestLoading;
+
+  // The profile (and with it `EkycStatus`) is refreshed by AuthProvider once per
+  // session, so a freshly upgraded eKYC status shows up here without a reload.
 
   // Close dropdowns on outside click or Esc
   useEffect(() => {
@@ -229,6 +235,19 @@ export default function Header() {
   }, [menuOpen, searchOpen, notifOpen]);
 
   const closeMenu = () => setMenuOpen(false);
+
+  // Account pill: label, initials, and the eKYC badge. `ekycStatus` is absent
+  // from the login payload, so until the first /auth/me sync it reads as
+  // NotSubmitted — which is the correct "red" state for a brand-new account.
+  const accountLabel = user?.fullName || user?.email || "Account";
+  const accountInitials = accountLabel
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
+  const ekycBadge = getEkycBadge(user?.ekycStatus ?? user?.EkycStatus);
 
   return (
     <header className="tb-header">
@@ -292,22 +311,22 @@ export default function Header() {
           </form>
 
           {searchOpen && (
-            <div className="tb-search-dropdown">
+            <div className="dropdown__menu tb-search-dropdown">
               {keyword.trim() && (
                 <div className="tb-search-section">
                   <span className="tb-search-section-label">Suggestions</span>
-                  {suggestLoading && (
+                  {shownSuggestLoading && (
                     <div className="tb-search-hint"><span className="app-loading-spinner" role="status" aria-label="Loading" /></div>
                   )}
-                  {!suggestLoading && suggestions.length === 0 && (
+                  {!shownSuggestLoading && shownSuggestions.length === 0 && (
                     <div className="tb-search-hint">No matching events</div>
                   )}
-                  {!suggestLoading &&
-                    suggestions.map((ev) => (
+                  {!shownSuggestLoading &&
+                    shownSuggestions.map((ev) => (
                       <Link
                         key={ev.eventId}
                         to={`/events/${ev.slug}`}
-                        className="tb-search-suggestion"
+                        className="dropdown__item tb-search-suggestion"
                         onClick={() => setSearchOpen(false)}
                       >
                         {ev.title}
@@ -394,7 +413,7 @@ export default function Header() {
           )}
 
           {isStaff && (
-            <Link to="/staff/gate-assignment" className="tb-header-link" style={{ color: "#21a87b", fontWeight: 600 }}>
+            <Link to="/staff/gate-assignment" className="tb-header-link" style={{ color: "var(--tb-success)", fontWeight: 600 }}>
               Staff Portal
             </Link>
           )}
@@ -437,7 +456,7 @@ export default function Header() {
               </button>
 
               {notifOpen && (
-                <div className="tb-notif-dropdown">
+                <div className="dropdown__menu dropdown--right tb-notif-dropdown">
                   <div className="tb-notif-header">
                     <strong>Notifications</strong>
                     {unreadCount > 0 && (
@@ -473,7 +492,7 @@ export default function Header() {
                       notifications.slice(0, 6).map((notif) => (
                         <div
                           key={notif.notificationId}
-                          className={`tb-notif-item ${!notif.isRead ? "unread" : ""}`}
+                          className={`dropdown__item tb-notif-item ${!notif.isRead ? "unread" : ""}`}
                           onClick={async () => {
                             if (!notif.isRead) {
                               setNotifications((prev) =>
@@ -554,33 +573,26 @@ export default function Header() {
                   aria-expanded={menuOpen}
                   onClick={() => setMenuOpen((v) => !v)}
                 >
-                  {(() => {
-                    const label = user?.fullName || user?.email || "Account";
-                    const initials = label
-                      .split(/\s+/)
-                      .filter(Boolean)
-                      .slice(0, 2)
-                      .map((part) => part[0])
-                      .join("")
-                      .toUpperCase();
-                    return (
-                      <>
-                        <span className="tb-account-avatar" aria-hidden="true">
-                          {initials}
-                        </span>
-                        <span className="tb-account-info">
-                          <span className="tb-account-name">{label}</span>
-                          <span className="tb-account-sub">
-                            <svg viewBox="0 0 20 20" width="11" height="11" fill="none">
-                              <circle cx="10" cy="10" r="7.5" stroke="currentColor" strokeWidth="1.5" />
-                              <path d="m6.8 10.2 2 2 4.4-4.6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                            </svg>
-                            eKYC Verify
-                          </span>
-                        </span>
-                      </>
-                    );
-                  })()}
+                  <span className="tb-account-avatar" aria-hidden="true">
+                    {accountInitials}
+                  </span>
+                  <span className="tb-account-info">
+                    <span className="tb-account-name">{accountLabel}</span>
+                    <span
+                      className={`tb-account-sub tb-account-sub--${ekycBadge.tone}`}
+                      title={ekycBadge.title}
+                    >
+                      <svg viewBox="0 0 20 20" width="11" height="11" fill="none">
+                        <circle cx="10" cy="10" r="7.5" stroke="currentColor" strokeWidth="1.5" />
+                        {ekycBadge.verified ? (
+                          <path d="m6.8 10.2 2 2 4.4-4.6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                        ) : (
+                          <path d="M10 6.5v4.2M10 13.4v.1" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                        )}
+                      </svg>
+                      {ekycBadge.label}
+                    </span>
+                  </span>
                   <svg
                     viewBox="0 0 20 20"
                     width="12"
@@ -598,45 +610,45 @@ export default function Header() {
                   </svg>
                 </button>
                 {menuOpen && (
-                  <div className="tb-account-menu">
-                    <Link to="/profile" onClick={closeMenu}>
+                  <div className="dropdown__menu dropdown--right tb-account-menu">
+                    <Link to="/profile" className="dropdown__item" onClick={closeMenu}>
                       My Profile
                     </Link>
 
                     {isStaff && (
                       <>
-                        <Link to="/staff/gate-assignment" onClick={closeMenu}>
+                        <Link to="/staff/gate-assignment" className="dropdown__item" onClick={closeMenu}>
                           Gate Assignment
                         </Link>
-                        <Link to="/staff/checkin/1" onClick={closeMenu}>
+                        <Link to="/staff/checkin/1" className="dropdown__item" onClick={closeMenu}>
                           Check-in Scanner Terminal
                         </Link>
                       </>
                     )}
 
                     {isOrganizer && (
-                      <Link to="/organizer/dashboard" onClick={closeMenu}>
+                      <Link to="/organizer/dashboard" className="dropdown__item" onClick={closeMenu}>
                         Organizer Dashboard
                       </Link>
                     )}
 
                     {(isStaff || isAdmin) && (
-                      <Link to={isAdmin ? "/admin/incidents" : "/staff/incidents"} onClick={closeMenu}>
+                      <Link to={isAdmin ? "/admin/incidents" : "/staff/incidents"} className="dropdown__item" onClick={closeMenu}>
                         Incident Command
                       </Link>
                     )}
 
                     {isAdmin && (
-                      <Link to="/admin/vouchers" onClick={closeMenu}>
+                      <Link to="/admin/vouchers" className="dropdown__item" onClick={closeMenu}>
                         Vouchers Admin
                       </Link>
                     )}
 
-                    <Link to="/my-orders" onClick={closeMenu}>
+                    <Link to="/my-orders" className="dropdown__item" onClick={closeMenu}>
                       Order History
                     </Link>
 
-                    <button type="button" onClick={handleLogout}>
+                    <button type="button" className="dropdown__item" onClick={handleLogout}>
                       Log Out
                     </button>
                   </div>

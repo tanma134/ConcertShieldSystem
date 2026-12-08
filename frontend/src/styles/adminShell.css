@@ -10,16 +10,16 @@
   gap: 12px;
   padding: 10px 12px;
   border-radius: 10px;
-  color: var(--admin-muted, #7a7392);
+  color: var(--text-secondary);
   font-size: 13.5px;
   font-weight: 500;
   text-decoration: none;
-  transition: background 160ms ease, color 160ms ease;
+  transition: background var(--state-transition), color var(--state-transition);
 }
 
 .admin-shell .admin-nav .admin-nav-item:hover {
-  background: rgba(148,110,200,0.11);
-  color: var(--admin-ink, #221d33);
+  background: var(--state-hover-bg);
+  color: var(--text-primary);
   transform: none;
 }
 
@@ -49,12 +49,12 @@
   border-radius: 8px;
   background: rgba(148,110,200,0.11);
   color: inherit;
-  transition: background 160ms ease, color 160ms ease;
+  transition: background var(--state-transition), color var(--state-transition);
 }
 
 .admin-nav-icon svg { display: block; }
 
-.admin-shell .admin-nav .admin-nav-item:hover .admin-nav-icon { background: rgba(148,110,200,0.14); }
+.admin-shell .admin-nav .admin-nav-item:hover .admin-nav-icon { background: var(--state-hover-bg); }
 
 .admin-shell .admin-nav .admin-nav-item.active .admin-nav-icon {
   background: linear-gradient(135deg, #a855f7, #ec4899);
@@ -77,7 +77,7 @@
 /* ---------- Topbar / Logout ---------- */
 .admin-shell .admin-topbar .topbar-title {
   border: 0;
-  color: var(--admin-ink, #221d33);
+  color: var(--text-primary);
   font-size: 17px;
   font-weight: 700;
   letter-spacing: -0.2px;
@@ -91,11 +91,11 @@
   border: 1px solid var(--admin-line, #e4daef);
   border-radius: 10px;
   background: var(--admin-surface, #ffffff);
-  color: var(--admin-muted, #7a7392);
+  color: var(--text-secondary);
   font: inherit;
   font-size: 13px;
   cursor: pointer;
-  transition: border-color 160ms ease, color 160ms ease, background 160ms ease;
+  transition: border-color var(--state-transition), color var(--state-transition), background var(--state-transition);
 }
 
 .admin-shell .admin-topbar .admin-logout:hover {
@@ -126,14 +126,14 @@
 .admin-section-text { display: grid; gap: 1px; }
 
 .admin-section-eyebrow {
-  color: var(--admin-muted, #7a7392);
+  color: var(--text-secondary);
   font-size: 11px;
   letter-spacing: 0.8px;
   text-transform: uppercase;
 }
 
 .admin-section-title {
-  color: var(--admin-ink, #221d33);
+  color: var(--text-primary);
   font-size: 18px;
   font-weight: 700;
   line-height: 1.2;
@@ -163,17 +163,17 @@
   flex: 0 0 auto;
   padding: 8px 16px;
   border-radius: 9px;
-  color: var(--admin-muted, #7a7392);
+  color: var(--text-secondary);
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
   text-decoration: none;
-  transition: background 160ms ease, color 160ms ease;
+  transition: background var(--state-transition), color var(--state-transition);
 }
 
 .admin-tabs .admin-tab:hover {
-  background: rgba(148,110,200,0.13);
-  color: var(--admin-ink, #221d33);
+  background: var(--state-hover-bg);
+  color: var(--text-primary);
 }
 
 .admin-tabs .admin-tab.active {
@@ -196,32 +196,4 @@
 
 @media (max-width: 850px) {
   .admin-shell .admin-nav .admin-nav-item.active::before { display: none; }
-}
-
-/* Light theme for admin-main in PanelShell */
-.admin-main.admin-main-light {
-  background: #f8fafc !important;
-  color: #0f172a !important;
-}
-
-.admin-main.admin-main-light .admin-topbar {
-  background: #ffffff !important;
-  border-bottom: 1px solid #e2e8f0 !important;
-  color: #0f172a !important;
-}
-
-.admin-main.admin-main-light .topbar-title {
-  color: #0f172a !important;
-  font-weight: 700 !important;
-}
-
-.admin-main.admin-main-light .admin-logout {
-  background: #f8fafc !important;
-  color: #334155 !important;
-  border: 1px solid #cbd5e1 !important;
-}
-
-.admin-main.admin-main-light .admin-logout:hover {
-  background: #e2e8f0 !important;
-  color: #0f172a !important;
 }

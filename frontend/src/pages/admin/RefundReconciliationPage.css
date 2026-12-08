@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   gap: 18px;
-  color: #1e1b2e;
+  color: var(--text-primary);
   max-width: 1440px;
   width: 100%;
   margin: 0 auto;
@@ -20,7 +20,7 @@
   .rr-table th:last-child, .rr-table td:last-child { display: none !important; }
   body:has(.rr-container) .admin-shell { display: block; height: auto; overflow: visible; }
   body:has(.rr-container) .admin-main { margin: 0; padding: 0; width: 100%; height: auto; overflow: visible; }
-  .rr-container { width: 100%; max-width: none; color: #000; }
+  .rr-container { width: 100%; max-width: none; color: var(--text-primary); }
   body:has(.rr-container) .rr-table-wrapper { overflow: visible; border: 0; }
   body:has(.rr-container) .rr-table { min-width: 0; font-size: 10px; table-layout: fixed; }
   body:has(.rr-container) .rr-table th, body:has(.rr-container) .rr-table td { padding: 6px; white-space: normal; overflow-wrap: anywhere; }
@@ -37,15 +37,16 @@
 }
 
 .rr-header h1 {
-  font-size: 26px;
-  font-weight: 800;
-  color: #3c3552;
+  font-size: var(--heading-page);
+  font-weight: 700;
+  color: var(--text-primary);
   margin: 0 0 6px;
+  line-height: 1.2;
   letter-spacing: -0.02em;
 }
 
 .rr-header p {
-  color: #6b6480;
+  color: var(--text-secondary);
   margin: 0;
   font-size: 14px;
 }
@@ -60,22 +61,23 @@
 .rr-btn-export-csv {
   background: #faf5ff;
   border: 1px solid rgba(148,110,200,0.17);
-  color: #4a4458;
+  color: var(--text-secondary);
   font-weight: 600;
-  font-size: 13px;
-  padding: 10px 16px;
-  border-radius: 10px;
+  font-size: var(--text-sm);
+  min-height: 32px;
+  padding: 7px 14px;
+  border-radius: var(--radius-md);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  transition: all 0.15s ease;
+  transition: all var(--state-transition);
   white-space: nowrap;
 }
 
 .rr-btn-export-csv:hover {
-  background: #faf5ff;
-  color: #3c3552;
+  background: var(--state-hover-bg);
+  color: var(--text-secondary);
   border-color: rgba(148,110,200,0.23);
   transform: translateY(-1px);
 }
@@ -85,12 +87,13 @@
   border: none;
   color: #ffffff;
   font-weight: 700;
-  font-size: 13.5px;
+  font-size: var(--text-md);
+  min-height: 40px;
   padding: 10px 20px;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   cursor: pointer;
   box-shadow: 0 4px 14px rgba(236, 72, 153, 0.35);
-  transition: all 0.15s ease;
+  transition: all var(--state-transition);
   white-space: nowrap;
 }
 
@@ -120,14 +123,14 @@
 
 .rr-kpi-label {
   font-size: 13px;
-  color: #6b6480;
+  color: var(--text-secondary);
   font-weight: 600;
 }
 
 .rr-kpi-val {
   font-size: 26px;
   font-weight: 800;
-  color: #3c3552;
+  color: var(--text-secondary);
   letter-spacing: -0.02em;
   line-height: 1.1;
 }
@@ -142,7 +145,7 @@
 
 .rr-kpi-sub {
   font-size: 12px;
-  color: #524b68;
+  color: var(--text-secondary);
 }
 
 /* Toolbar: Search and Filter Tabs */
@@ -181,21 +184,15 @@
 .rr-event-select {
   background: transparent;
   border: none;
-  color: #1e1b2e;
+  color: var(--text-primary);
   font-size: 13px;
   font-weight: 500;
   padding: 8px 4px;
-  outline: none;
   cursor: pointer;
   max-width: 240px;
 }
 
-.rr-event-select option {
-  background: #ffffff;
-  color: #3c3552;
-}
-
-.rr-event-select:focus {
+.rr-event-select:focus-visible {
   color: #7e22ce;
 }
 
@@ -208,14 +205,14 @@
 }
 
 .rr-dot-separator {
-  color: #94a3b8;
+  color: var(--text-muted);
   font-size: 12px;
 }
 
 .rr-event-subtag {
   margin-top: 3px;
   font-size: 11.5px;
-  color: #64748b;
+  color: var(--text-muted);
   font-weight: 500;
   display: block;
   max-width: 240px;
@@ -230,7 +227,7 @@
   top: 50%;
   transform: translateY(-50%);
   font-size: 14px;
-  color: #6b6480;
+  color: var(--text-secondary);
   pointer-events: none;
 }
 
@@ -240,15 +237,10 @@
   border: 1px solid rgba(148,110,200,0.14);
   border-radius: 10px;
   padding: 10px 36px 10px 38px;
-  color: #3c3552;
+  color: var(--text-secondary);
   font-size: 13.5px;
-  outline: none;
   box-sizing: border-box;
-  transition: border-color 0.15s;
-}
-
-.rr-search-input:focus {
-  border-color: #d946ef;
+  transition: border-color var(--state-transition);
 }
 
 .rr-search-clear {
@@ -258,14 +250,14 @@
   transform: translateY(-50%);
   background: none;
   border: none;
-  color: #82848b;
+  color: var(--text-muted);
   cursor: pointer;
   padding: 4px;
   font-size: 12px;
 }
 
 .rr-search-clear:hover {
-  color: #3c3552;
+  color: var(--text-secondary);
 }
 
 .rr-filter-tabs {
@@ -280,22 +272,23 @@
 .rr-filter-btn {
   background: transparent;
   border: none;
-  color: #6b6480;
-  padding: 8px 18px;
-  border-radius: 8px;
-  font-size: 13px;
+  color: var(--text-secondary);
+  min-height: 32px;
+  padding: 7px 14px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--state-transition);
 }
 
 .rr-filter-btn:hover {
-  color: #3c3552;
+  color: var(--text-secondary);
 }
 
 .rr-filter-btn.active {
   background: #faf5ff;
-  color: #3c3552;
+  color: var(--text-secondary);
   border: 1px solid #d946ef;
   box-shadow: 0 0 10px rgba(217, 70, 239, 0.25);
 }
@@ -322,7 +315,7 @@
 .rr-error-alert {
   background: rgba(239, 68, 68, 0.12);
   border: 1px solid rgba(239, 68, 68, 0.3);
-  color: #a77373;
+  color: var(--text-muted);
   padding: 12px 16px;
   border-radius: 10px;
   font-size: 13.5px;
@@ -347,7 +340,7 @@
 
 .rr-table th {
   background: #faf5ff;
-  color: #64748b;
+  color: var(--text-muted);
   font-weight: 600;
   font-size: 11.5px;
   text-transform: uppercase;
@@ -360,12 +353,12 @@
 .rr-table td {
   padding: 10px 12px;
   border-bottom: 1px solid rgba(148, 110, 200, 0.1);
-  color: #334155;
+  color: var(--text-secondary);
   vertical-align: middle;
 }
 
 .rr-table tr:hover td {
-  background: rgba(148, 110, 200, 0.04);
+  background: var(--state-hover-bg);
 }
 
 .rr-table tr:last-child td {
@@ -375,7 +368,7 @@
 .rr-table-empty {
   text-align: center;
   padding: 40px !important;
-  color: #6b6480;
+  color: var(--text-secondary);
   font-size: 14px;
 }
 
@@ -385,7 +378,7 @@
 
 .rr-cell-id strong {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  color: #0f172a;
+  color: var(--text-primary);
   font-size: 13px;
   font-weight: 600;
 }
@@ -396,7 +389,7 @@
   padding: 2px 6px;
   border-radius: 4px;
   background: #f1f5f9;
-  color: #475569;
+  color: var(--text-secondary);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   font-weight: 600;
   text-transform: uppercase;
@@ -405,7 +398,7 @@
 }
 
 .rr-cell-customer {
-  color: #4b4564;
+  color: var(--text-secondary);
 }
 
 .rr-order-tag {
@@ -414,19 +407,19 @@
 }
 
 .rr-name {
-  color: #0f172a;
+  color: var(--text-primary);
   font-weight: 600;
 }
 
 .rr-cell-amount {
-  color: #0f172a;
+  color: var(--text-primary);
   font-size: 13.5px;
   font-weight: 700;
   white-space: nowrap;
 }
 
 .rr-cell-date {
-  color: #64748b;
+  color: var(--text-muted);
   white-space: nowrap;
   font-size: 13px;
   min-width: 105px;
@@ -487,7 +480,7 @@
   flex-wrap: wrap;
   padding: 12px 4px 4px;
   font-size: 13px;
-  color: #475569;
+  color: var(--text-secondary);
 }
 
 .rr-pagination-controls {
@@ -501,14 +494,14 @@
   border-radius: 6px;
   border: 1px solid #cbd5e1;
   background: #ffffff;
-  color: #334155;
+  color: var(--text-secondary);
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
 }
 
 .rr-pagination-controls button:disabled {
-  opacity: 0.5;
+  opacity: var(--disabled-opacity);
   cursor: not-allowed;
 }
 
@@ -537,7 +530,7 @@
   cursor: pointer;
   padding: 4px 8px;
   border-radius: 6px;
-  transition: color 0.15s;
+  transition: color var(--state-transition);
 }
 
 .rr-action-link:hover {
@@ -550,12 +543,13 @@
   border: 1px solid #1d4ed8;
   color: #ffffff;
   font-weight: 600;
-  font-size: 12.5px;
-  padding: 5px 12px;
-  border-radius: 6px;
+  font-size: var(--text-sm);
+  min-height: 32px;
+  padding: 7px 14px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   margin-right: 8px;
-  transition: all 0.15s;
+  transition: all var(--state-transition);
 }
 
 .rr-action-process-btn:hover {
@@ -568,15 +562,16 @@
   border: 1px solid rgba(239, 68, 68, 0.3);
   color: #d64545;
   font-weight: 600;
-  font-size: 12.5px;
-  padding: 5px 12px;
-  border-radius: 6px;
+  font-size: var(--text-sm);
+  min-height: 32px;
+  padding: 7px 14px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   margin-left: 8px;
-  transition: all 0.15s;
+  transition: all var(--state-transition);
 }
 
 .rr-action-retry-btn:hover {
   background: rgba(239, 68, 68, 0.25);
-  color: #3c3552;
+  color: var(--text-secondary);
 }

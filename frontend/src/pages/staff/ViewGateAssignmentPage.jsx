@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import checkinApi from "../../api/checkinApi";
 import staffApi from "../../api/staffApi";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/authContextValue";
 import StaffShell from "./StaffShell";
 import "./ViewGateAssignmentPage.css";
 
@@ -200,11 +200,11 @@ export default function ViewGateAssignmentPage() {
           </div>
         ) : !hasAssignment ? (
           /* Empty State when Staff is Not Assigned to Any Event */
-          <div style={{ textAlign: "center", padding: "56px 24px", background: "#18181b", borderRadius: "14px", border: "1px dashed #3f3f46", margin: "24px 0" }}>
-            <h2 style={{ color: "#ffffff", fontSize: "1.35rem", fontWeight: 700, marginBottom: "8px" }}>
+          <div style={{ textAlign: "center", padding: "56px 24px", background: "var(--tb-surface-2)", borderRadius: "14px", border: "1px dashed var(--tb-border-strong)", margin: "24px 0" }}>
+            <h2 style={{ color: "var(--text-primary)", fontSize: "1.35rem", fontWeight: 700, marginBottom: "8px" }}>
               No Event Assigned Yet
             </h2>
-            <p style={{ color: "#9ca3af", maxWidth: "520px", margin: "0 auto", fontSize: "0.95rem", lineHeight: "1.6" }}>
+            <p style={{ color: 'var(--text-muted)', maxWidth: "520px", margin: "0 auto", fontSize: "0.95rem", lineHeight: "1.6" }}>
               Your staff account has not been assigned to any concert or admission gate yet. Please contact your Event Organizer to be assigned to a shift schedule and gate.
             </p>
           </div>
@@ -242,10 +242,10 @@ export default function ViewGateAssignmentPage() {
                 {sTime && eTime ? (
                   <div style={{ display: "flex", flexDirection: "column", gap: "6px", margin: "8px 0" }}>
                     <div className="card-meta-line" style={{ fontSize: "1rem" }}>
-                      From: <strong style={{ color: "#0f172a" }}>{shiftFromDisplay}</strong>
+                      From: <strong style={{ color: 'var(--text-primary)' }}>{shiftFromDisplay}</strong>
                     </div>
                     <div className="card-meta-line" style={{ fontSize: "1rem" }}>
-                      To: <strong style={{ color: "#0f172a" }}>{shiftToDisplay}</strong>
+                      To: <strong style={{ color: 'var(--text-primary)' }}>{shiftToDisplay}</strong>
                     </div>
                   </div>
                 ) : (
@@ -253,12 +253,12 @@ export default function ViewGateAssignmentPage() {
                 )}
                 <div className="card-meta-line">
                   Shift Status:{" "}
-                  <strong style={{ color: isShiftActive ? "#0e9e78" : "#d63a3a" }}>
+                  <strong style={{ color: isShiftActive ? "var(--tb-success)" : "var(--tb-danger)" }}>
                     {isShiftActive ? "Active / In Progress" : "Inactive (Outside Shift Window)"}
                   </strong>
                 </div>
                 {!isShiftActive && (
-                  <div style={{ fontSize: "0.78rem", color: "#dc2626", marginTop: "6px", lineHeight: 1.4, fontWeight: 500 }}>
+                  <div style={{ fontSize: "0.78rem", color: "var(--tb-danger)", marginTop: "6px", lineHeight: 1.4, fontWeight: 500 }}>
                     * Check-in terminal entry is only allowed during your scheduled shift (From: {shiftFromDisplay} – To: {shiftToDisplay}).
                   </div>
                 )}
@@ -275,7 +275,7 @@ export default function ViewGateAssignmentPage() {
                 </div>
                 <div className="card-meta-line">
                   Scanned in Shift:{" "}
-                  <strong style={{ color: "#d91a63" }}>
+                  <strong style={{ color: "var(--tb-pink)" }}>
                     {assignment?.totalScannedInShift ?? 0} scans
                   </strong>
                 </div>
@@ -284,14 +284,14 @@ export default function ViewGateAssignmentPage() {
               {/* Card 4: Allowed Ticket Categories */}
               <div className="detail-dark-card">
                 <div className="card-label-gray">Permitted Admission Tiers</div>
-                <div className="card-value-white" style={{ fontSize: "1.1rem", color: "#38bdf8" }}>
+                <div className="card-value-white" style={{ fontSize: "1.1rem", color: "var(--tb-info)" }}>
                   {assignment?.allowedTicketTiers && assignment.allowedTicketTiers.length > 0
                     ? assignment.allowedTicketTiers.join(", ")
                     : "All Ticket Types (Open Gate)"}
                 </div>
                 <div className="card-meta-line">
                   Gate Rule:{" "}
-                  <strong style={{ color: "#facc15" }}>
+                  <strong style={{ color: "var(--tb-warning)" }}>
                     {assignment?.allowedTicketTiers && assignment.allowedTicketTiers.length > 0
                       ? `Gate accepts ticket tier(s): ${assignment.allowedTicketTiers.join(", ")}`
                       : "All valid ticket types accepted at this entrance"}
@@ -316,8 +316,8 @@ export default function ViewGateAssignmentPage() {
           style={{
             position: "fixed",
             inset: 0,
-            background: "rgba(15, 23, 42, 0.65)",
-            backdropFilter: "blur(4px)",
+            background: "var(--overlay-scrim)",
+            backdropFilter: "var(--overlay-blur)",
             zIndex: 10000,
             display: "flex",
             alignItems: "center",
@@ -328,19 +328,19 @@ export default function ViewGateAssignmentPage() {
         >
           <div
             style={{
-              background: "#ffffff",
+              background: "var(--tb-surface)",
               borderRadius: "14px",
               maxWidth: "460px",
               width: "100%",
               padding: "24px",
-              boxShadow: "0 20px 40px rgba(0, 0, 0, 0.35)",
-              borderTop: "4px solid #dc2626",
-              color: "#111827",
+              boxShadow: "var(--shadow-modal)",
+              borderTop: "4px solid var(--tb-danger)",
+              color: 'var(--text-primary)',
             }}
             onClick={(e) => e.stopPropagation()}
           >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
-              <h3 style={{ margin: 0, fontSize: "18px", fontWeight: 700, color: "#dc2626" }}>
+              <h3 style={{ margin: 0, fontSize: "18px", fontWeight: 700, color: "var(--tb-danger)" }}>
                 Outside Assigned Shift Hours
               </h3>
               <button
@@ -351,14 +351,14 @@ export default function ViewGateAssignmentPage() {
                   border: "none",
                   fontSize: "20px",
                   cursor: "pointer",
-                  color: "#6b7280",
+                  color: 'var(--text-muted)',
                   fontWeight: 700,
                 }}
               >
                 ×
               </button>
             </div>
-            <p style={{ margin: "0 0 18px", fontSize: "14px", lineHeight: 1.6, color: "#1f2937" }}>
+            <p style={{ margin: "0 0 18px", fontSize: "14px", lineHeight: 1.6, color: 'var(--text-primary)' }}>
               You cannot enter the Check-in Scan Terminal right now because you are outside your assigned shift schedule (<strong>From: {shiftFromDisplay} – To: {shiftToDisplay}</strong>). Check-in terminal access is only permitted during your scheduled shift hours.
             </p>
             <div style={{ display: "flex", justifyContent: "flex-end" }}>
@@ -366,8 +366,8 @@ export default function ViewGateAssignmentPage() {
                 type="button"
                 onClick={() => setShiftDeniedModal(false)}
                 style={{
-                  background: "#dc2626",
-                  color: "#ffffff",
+                  background: "var(--tb-danger)",
+                  color: "var(--text-on-dark)",
                   border: "none",
                   borderRadius: "8px",
                   padding: "9px 18px",

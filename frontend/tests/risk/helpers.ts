@@ -1,7 +1,57 @@
-import { request, APIRequestContext, expect } from '@playwright/test';
+import { APIRequestContext, expect, request } from '@playwright/test';
+
+/** API context bo qua TLS self-signed tren localhost dev. */
+export function newApi() {
+  return request.newContext({ ignoreHTTPSErrors: true });
+}
 
 export const REAL_UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
+
+// IDs that that verified in dev DB (2026-11-29)
+export const IDS = {
+  eventId: 36, // "Anh Trai Vượt Ngàn Trong Ngai 2026", Published, ReservedSeating
+  ticketTypeVip: 63, // X-VIP, 800000, qty 100
+  ticketTypeSvip: 64, // SVIP-SEATED, 350000, qty 200
+  seatsVip: [1011, 1012, 1013, 1014, 1015, 1016, 1017, 1018, 1019, 1020, 1021, 1022],
+  adminId: 4,
+  staffId: 25, // vovanuy@gmail.com (Staff)
+  staffNewId: 51, // riskoldstaff@test.local (Staff, old account)
+  cust1: 34, // customer1@ticketbox.com Passed
+  cust2: 35, // customer2@ticketbox.com Passed
+  cust3: 36, // customer3@ticketbox.com Passed
+  cust4: 37, // customer4@ticketbox.com Passed
+  custNoKyc: 31, // newbie.demo@gmail.com NotSubmitted
+  custFresh: 49, // riskfresh@test.local Passed, created today
+  custOld: 50, // riskold@test.local Passed, created 200 days ago
+};
+
+function credentials(prefix: string) {
+  return {
+    get email() {
+      const value = process.env[`TEST_${prefix}_EMAIL`];
+      if (!value) throw new Error(`Missing TEST_${prefix}_EMAIL`);
+      return value;
+    },
+    get password() {
+      const value = process.env[`TEST_${prefix}_PASSWORD`];
+      if (!value) throw new Error(`Missing TEST_${prefix}_PASSWORD`);
+      return value;
+    },
+  };
+}
+
+export const CREDS = {
+  admin: credentials('ADMIN'),
+  staff: credentials('STAFF'),
+  cust1: credentials('CUSTOMER_1'),
+  cust2: credentials('CUSTOMER_2'),
+  cust3: credentials('CUSTOMER_3'),
+  cust4: credentials('CUSTOMER_4'),
+  noKyc: credentials('CUSTOMER_NO_KYC'),
+  fresh: credentials('CUSTOMER_NEW'),
+  old: credentials('CUSTOMER_OLD'),
+};
 
 export function realHeaders(tag: string, origin: string) {
   return {
@@ -14,19 +64,22 @@ export function realHeaders(tag: string, origin: string) {
     'X-Had-Input': '1',
     'X-Device-Fp': `dev-${tag}`,
     'X-Session-Id': `sess-${tag}`,
-    'X-Forwarded-For': `10.20.30.${(tag.length % 200) + 10}`,
+    'X-Forwarded-For': `10.200.${tag.length % 250}.${(tag.charCodeAt(0) % 200) + 10}`,
   } as Record<string, string>;
 }
 
-export function botHeaders(kind: string, tag: string) {
-  const h = realHeaders(tag, 'https://evil.example');
+export function botHeaders(kind: string, tag: string, origin: string) {
+  const h = realHeaders(tag, kind === 'origin' ? 'https://evil.example' : origin);
   if (kind === 'cli') h['User-Agent'] = 'curl/8.0';
   if (kind === 'webdriver') h['X-Webdriver'] = '1';
   if (kind === 'no-sec') delete h['sec-ch-ua'];
   if (kind === 'no-lang') delete h['Accept-Language'];
+  if (kind === 'no-input') delete h['X-Had-Input'];
   return h;
 }
 
+let lastLoginAt = 0;
+/** login co gian cach de khong dinh rate-limit 10/phut/IP; retry khi 429. */
 export async function login(
   api: APIRequestContext,
   base: string,
@@ -34,15 +87,108 @@ export async function login(
   password: string,
   headers: Record<string, string>,
 ) {
-  const r = await api.post(`${base}/api/auth/login`, {
-    headers,
-    data: { email, password },
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const wait = 7000 - (Date.now() - lastLoginAt);
+    if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+    lastLoginAt = Date.now();
+    const r = await api.post(`${base}/api/auth/login`, { headers, data: { email, password } });
+    if (r.status() === 429) continue;
+    expect(r.status(), `login ${email}`).toBe(200);
+    const body = await r.json();
+    const token: string = body.accessToken ?? body.token ?? body.data?.accessToken ?? body.data?.token;
+    const userId: number =
+      body.user?.userId ?? body.user?.id ?? body.userId ?? body.data?.user?.userId;
+    expect(token, 'login returns accessToken').toBeTruthy();
+    return { token, userId };
+  }
+  throw new Error(`login ${email} hit 429 three times`);
+}
+
+/** Shape that GET /api/admin/risk/policy: mang phang [{key,value}]. */
+export function policyMap(body: any): Map<string, string> {
+  const raw: any[] = Array.isArray(body) ? body : (body.items ?? body.data?.items ?? body.data ?? []);
+  const m = new Map<string, string>();
+  for (const it of raw) if (it?.key) m.set(String(it.key).toLowerCase(), String(it.value));
+  if (body.mode ?? body.data?.mode) m.set('risk.mode', String(body.mode ?? body.data.mode));
+  return m;
+}
+
+export async function getPolicy(api: APIRequestContext, adminBase: string, adminToken: string) {
+  const r = await api.get(`${adminBase}/api/admin/risk/policy`, {
+    headers: { Authorization: `Bearer ${adminToken}` },
   });
   expect(r.status()).toBe(200);
+  return policyMap(await r.json());
+}
+
+/** Chi huy nhung hold/order do chinh test nay tao (tracked), khong quet sach toan account. */
+export class TestScope {
+  holds = new Set<string>();
+  orders = new Set<number>();
+  constructor(
+    private api: APIRequestContext,
+    private ticketBase: string,
+    private auth: Record<string, string>,
+    private internalKey: string,
+  ) {}
+  trackHold(id: string) {
+    if (id) this.holds.add(id);
+  }
+  trackOrder(id: number) {
+    if (id) this.orders.add(id);
+  }
+  async cleanup() {
+    for (const hid of [...this.holds]) {
+      try {
+        await this.api.post(`${this.ticketBase}/api/Holds/session/${hid}/cancel`, { headers: this.auth });
+      } catch { /* best-effort */ }
+      this.holds.delete(hid);
+    }
+    for (const oid of [...this.orders]) {
+      try {
+        await this.api.post(`${this.ticketBase}/api/Orders/${oid}/cancel-pending`, {
+          headers: { 'X-Internal-Api-Key': this.internalKey },
+        });
+      } catch { /* best-effort */ }
+      this.orders.delete(oid);
+    }
+  }
+}
+
+/** Giua 2 test: huy active hold con sot (test truoc de lai hoac cuoc race) de test sau sach. */
+export async function clearActiveHolds(api: APIRequestContext, ticketBase: string, auth: Record<string, string>) {
+  const r = await api.get(`${ticketBase}/api/Holds/session/active`, { headers: auth });
+  if (r.status() !== 200) return;
   const body = await r.json();
-  const token: string = body.token ?? body.accessToken ?? body.data?.token;
-  expect(token, 'login returns JWT').toBeTruthy();
-  return token as string;
+  const raw = body?.data?.holds ?? body?.data ?? body?.holds ?? [];
+  const holds: any[] = Array.isArray(raw) ? raw : (raw ? [raw] : []);
+  for (const hd of holds) {
+    const hid = hd?.holdId ?? hd?.id;
+    if (hid) await api.post(`${ticketBase}/api/Holds/session/${hid}/cancel`, { headers: auth });
+  }
+}
+
+/** Huy cac Pending order con sot cua user de khong dinh MaxTicketsPerAccount/FRD_T01. */
+export async function clearPendingOrders(
+  api: APIRequestContext,
+  ticketBase: string,
+  auth: Record<string, string>,
+  internalKey: string,
+) {
+  const r = await api.get(`${ticketBase}/api/Orders/my-orders`, { headers: auth });
+  if (r.status() !== 200) return;
+  const body = await r.json();
+  const raw = body?.data?.orders ?? body?.data?.items ?? body?.data ?? body?.orders ?? [];
+  const orders: any[] = Array.isArray(raw) ? raw : [];
+  for (const o of orders) {
+    const oid = o?.orderId ?? o?.id;
+    const st = String(o?.status ?? '').toLowerCase();
+    if (oid && (st === 'pending' || st === 'paymentpending' || st === 'held')) {
+      await api.post(`${ticketBase}/api/Orders/${oid}/cancel-pending`, {
+        headers: { 'X-Internal-Api-Key': internalKey },
+      });
+    }
+  }
 }
 
 export async function withEnforce(
@@ -51,55 +197,70 @@ export async function withEnforce(
   adminToken: string,
   fn: () => Promise<void>,
 ) {
-  const pol = await api.get(`${adminBase}/api/admin/risk/policy`, {
-    headers: { Authorization: `Bearer ${adminToken}` },
-  });
-  expect(pol.status()).toBe(200);
-  const before = await pol.json();
-  const modeBefore =
-    before.mode ?? before.data?.mode ?? before.items?.find?.((i: any) => i.key === 'risk.mode')?.value ?? 'SHADOW';
-  const version = before.ruleVersion ?? before.data?.ruleVersion;
+  const before = await getPolicy(api, adminBase, adminToken);
+  const modeBefore = (before.get('risk.mode') ?? 'SHADOW').toUpperCase();
+  // DB seed hien tai co risk.critical.min_groups=1 (sai, code yeu cau >=2) nen moi PUT
+  // rieng risk.mode deu 400; phai fix kem trong cung PUT. UA ngan de tranh bug audit
+  // EntityId varchar(50) khi audit RISK_POLICY_UPDATED.
+  const shortUA = { Authorization: `Bearer ${adminToken}`, 'User-Agent': 'pw-test' };
   const put = await api.put(`${adminBase}/api/admin/risk/policy`, {
-    headers: { Authorization: `Bearer ${adminToken}` },
+    headers: shortUA,
     data: {
-      items: [{ key: 'risk.mode', value: 'ENFORCE' }],
-      reason: 'Playwright fraud-bot test needs ENFORCE mode for this case run',
-      ...(version ? { version } : {}),
+      items: [
+        { key: 'risk.mode', value: 'ENFORCE' },
+        { key: 'risk.critical.min_groups', value: '2' },
+      ],
+      reason: 'Playwright needs ENFORCE plus fix invalid min groups',
     },
   });
-  // Chấp nhận 200 hoặc 409 version (thử lại 1 lần khi 409)
-  if (put.status() === 409) {
-    const fresh = await (await api.get(`${adminBase}/api/admin/risk/policy`, { headers: { Authorization: `Bearer ${adminToken}` } })).json();
-    const v2 = fresh.ruleVersion ?? fresh.data?.ruleVersion;
-    await api.put(`${adminBase}/api/admin/risk/policy`, {
-      headers: { Authorization: `Bearer ${adminToken}` },
-      data: { items: [{ key: 'risk.mode', value: 'ENFORCE' }], reason: 'Playwright fraud-bot test needs ENFORCE mode retry', ...(v2 ? { version: v2 } : {}) },
-    });
-  }
-  // Chờ cache config TTL 60s: polling đọc lại tới khi ENFORCE
-  for (let i = 0; i < 12; i++) {
-    const cur = await (await api.get(`${adminBase}/api/admin/risk/policy`, { headers: { Authorization: `Bearer ${adminToken}` } })).json();
-    const m = cur.mode ?? cur.data?.mode ?? 'ENFORCE';
-    if (String(m).toUpperCase() === 'ENFORCE') break;
+  expect([200, 409]).toContain(put.status());
+  // wait for 60s config cache: poll until visible
+  for (let i = 0; i < 14; i++) {
+    const cur = await getPolicy(api, adminBase, adminToken);
+    if ((cur.get('risk.mode') ?? '').toUpperCase() === 'ENFORCE') break;
     await new Promise((r) => setTimeout(r, 5000));
   }
   try {
     await fn();
   } finally {
-    const fresh = await (await api.get(`${adminBase}/api/admin/risk/policy`, { headers: { Authorization: `Bearer ${adminToken}` } })).json();
-    const v = fresh.ruleVersion ?? fresh.data?.ruleVersion;
     await api.put(`${adminBase}/api/admin/risk/policy`, {
-      headers: { Authorization: `Bearer ${adminToken}` },
+      headers: shortUA,
       data: {
-        items: [{ key: 'risk.mode', value: String(modeBefore).toUpperCase() }],
-        reason: 'Playwright teardown restores original risk mode value back',
-        ...(v ? { version: v } : {}),
+        items: [{ key: 'risk.mode', value: modeBefore }],
+        reason: 'Playwright teardown restores original risk mode',
       },
     });
   }
 }
 
-/** Polling có điều kiện thay cho sleep cứng. */
+export async function createHold(
+  api: APIRequestContext,
+  ticketBase: string,
+  auth: Record<string, string>,
+  eventId: number,
+  ticketTypeId: number,
+  qty: number,
+  seatIds: number[] = [],
+) {
+  const r = await api.post(`${ticketBase}/api/Holds/session`, {
+    headers: auth,
+    data: { eventId, tickets: [{ ticketTypeId, quantity: qty }], seatIds },
+  });
+  return r;
+}
+
+export function holdIdOf(body: any): string {
+  return body?.data?.holdId ?? body?.data?.id ?? body?.holdId ?? body?.id ?? '';
+}
+
+/** Event test rieng co limit >= 7 de test FRD_T01. Null = chua cap -> skip F-002. */
+export function frdEvent() {
+  const eventId = Number(process.env.TEST_FRD_EVENT_ID ?? '');
+  const ticketTypeId = Number(process.env.TEST_FRD_TICKET_TYPE_ID ?? '');
+  if (!eventId || !ticketTypeId) return null;
+  return { eventId, ticketTypeId };
+}
+
 export async function pollFor<T>(fn: () => Promise<T>, ok: (v: T) => boolean, timeoutMs = 30000, stepMs = 2000) {
   const t0 = Date.now();
   for (;;) {

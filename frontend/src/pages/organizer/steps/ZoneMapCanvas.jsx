@@ -866,9 +866,9 @@ export default function ZoneMapCanvas({
       </div>
 
       {!readOnly && selectedSpecial === "stage" && (
-        <div className="ow-zonemap-shape-tools" style={{ background: "#faf5ff", borderColor: "#d8b4fe", flexDirection: "column", alignItems: "stretch", gap: "8px" }}>
+        <div className="ow-zonemap-shape-tools" style={{ background: "var(--tb-surface-3)", borderColor: "var(--tb-primary-2)", flexDirection: "column", alignItems: "stretch", gap: "8px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap", width: "100%" }}>
-            <span className="ow-shape-label" style={{ color: "#7e22ce" }}>Stage Style:</span>
+            <span className="ow-shape-label" style={{ color: "var(--tb-primary-dark)" }}>Stage Style:</span>
             <button
               type="button"
               className={"ow-shape-pill" + (!stageShape.stageType || stageShape.stageType === "standard" ? " active" : "")}
@@ -907,7 +907,7 @@ export default function ZoneMapCanvas({
             </button>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "10px", width: "100%", fontSize: "12px" }}>
-            <span className="ow-hint" style={{ color: "#581c87" }}>
+            <span className="ow-hint" style={{ color: "var(--tb-primary-dark)" }}>
               Drag to move anywhere. Drag handles to resize runway depth or stage width. Non-ticketing landmark.
             </span>
           </div>
@@ -918,7 +918,7 @@ export default function ZoneMapCanvas({
         <div className="ow-zonemap-shape-tools">
           <span className="ow-shape-label">Zone shape:</span>
           {selected.zone.zoneType === "Seated" ? (
-            <span className="ow-hint" style={{ color: "#0369a1", fontWeight: 500 }}>
+            <span className="ow-hint" style={{ color: "var(--tb-info)", fontWeight: 500 }}>
               Seated zone: Fixed rectangular block (drag to position, use corners to resize or rotate).
             </span>
           ) : (
@@ -954,7 +954,7 @@ export default function ZoneMapCanvas({
       )}
 
       {stageWarning && (
-        <div style={{ background: "#fef2f2", border: "1px solid #fecaca", color: "#b91c1c", borderRadius: "8px", padding: "8px 12px", fontSize: "12.5px", fontWeight: 600, marginBottom: "8px" }}>
+        <div style={{ background: "var(--tb-danger-soft)", border: "1px solid var(--tb-danger)", color: "var(--tb-danger)", borderRadius: "8px", padding: "8px 12px", fontSize: "12.5px", fontWeight: 600, marginBottom: "8px" }}>
           {stageWarning}
         </div>
       )}

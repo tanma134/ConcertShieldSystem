@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import OrganizerShell from "./OrganizerShell";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/authContextValue";
 import eventApi from "../../api/eventApi";
 import { governanceApi } from "../../api/governanceApi";
 import { useToast } from "../../components/ToastProvider";
@@ -338,11 +338,11 @@ export default function MyConcertsPage() {
                 <div>
                   <h3
                     className="admin-confirm-modal-title"
-                    style={{ color: "#991b1b" }}
+                    style={{ color: "var(--tb-danger)" }}
                   >
                     Delete Event Draft
                   </h3>
-                  <p className="admin-confirm-modal-body" style={{ margin: "8px 0 0", color: "#374151" }}>
+                  <p className="admin-confirm-modal-body" style={{ margin: "8px 0 0", color: 'var(--text-secondary)' }}>
                     Are you sure you want to permanently delete <strong>"{deleteModalEvent.title}"</strong>? This action cannot be undone.
                   </p>
                 </div>
@@ -360,7 +360,7 @@ export default function MyConcertsPage() {
                 <button
                   type="button"
                   className="tb-btn tb-btn-primary ow-btn-sm"
-                  style={{ background: "#dc2626", borderColor: "#dc2626", color: "#ffffff" }}
+                  style={{ background: "var(--tb-danger)", borderColor: "var(--tb-danger)", color: "var(--text-on-dark)" }}
                   onClick={confirmDeleteDraft}
                   disabled={!!deletingId}
                 >
@@ -385,7 +385,7 @@ export default function MyConcertsPage() {
                 <div>
                   <h3
                     className="admin-confirm-modal-title"
-                    style={{ color: "#991b1b" }}
+                    style={{ color: "var(--tb-danger)" }}
                   >
                     Concert Cancellation Request
                   </h3>
@@ -397,13 +397,13 @@ export default function MyConcertsPage() {
 
               <div
                 style={{
-                  background: "#fef2f2",
-                  border: "1px solid #fecaca",
+                  background: "var(--tb-danger-soft)",
+                  border: "1px solid var(--tb-danger)",
                   borderRadius: "10px",
                   padding: "12px 14px",
                   margin: "16px 0",
                   fontSize: "13px",
-                  color: "#991b1b",
+                  color: "var(--tb-danger)",
                   lineHeight: 1.5,
                 }}
               >
@@ -423,7 +423,7 @@ export default function MyConcertsPage() {
                     display: "block",
                     fontSize: "13px",
                     fontWeight: 600,
-                    color: "#374151",
+                    color: 'var(--text-secondary)',
                     marginBottom: "6px",
                   }}
                 >
@@ -438,7 +438,7 @@ export default function MyConcertsPage() {
                   style={{
                     width: "100%",
                     padding: "10px 12px",
-                    border: "1px solid #d1d5db",
+                    border: "1px solid var(--tb-border-strong)",
                     borderRadius: "8px",
                     boxSizing: "border-box",
                     fontSize: "14px",
@@ -451,7 +451,7 @@ export default function MyConcertsPage() {
                     justifyContent: "space-between",
                     fontSize: "12px",
                     color:
-                      cancelReason.trim().length < 10 ? "#ef4444" : "#16a34a",
+                      cancelReason.trim().length < 10 ? "var(--tb-danger)" : "var(--tb-success)",
                     marginTop: "4px",
                   }}
                 >
@@ -474,12 +474,12 @@ export default function MyConcertsPage() {
                     justifyContent: "space-between",
                     fontSize: "13px",
                     fontWeight: 600,
-                    color: "#374151",
+                    color: 'var(--text-secondary)',
                     marginBottom: "6px",
                   }}
                 >
                   <span>Legal Evidence Document *</span>
-                  <span style={{ fontSize: "11px", color: "#6b7280" }}>PDF, PNG, JPG (Max 15MB)</span>
+                  <span style={{ fontSize: "11px", color: 'var(--text-muted)' }}>PDF, PNG, JPG (Max 15MB)</span>
                 </label>
                 {!cancelEvidenceFile ? (
                   <label
@@ -489,15 +489,15 @@ export default function MyConcertsPage() {
                       alignItems: "center",
                       justifyContent: "center",
                       padding: "18px 16px",
-                      border: "2px dashed #d1d5db",
+                      border: "2px dashed var(--tb-border-strong)",
                       borderRadius: "10px",
-                      background: "#f9fafb",
+                      background: "var(--tb-surface-2)",
                       cursor: "pointer",
                       transition: "all 0.2s ease",
                       textAlign: "center",
                     }}
-                    onMouseEnter={(e) => (e.currentTarget.style.borderColor = "#93c5fd")}
-                    onMouseLeave={(e) => (e.currentTarget.style.borderColor = "#d1d5db")}
+                    onMouseEnter={(e) => (e.currentTarget.style.borderColor = "var(--tb-primary)")}
+                    onMouseLeave={(e) => (e.currentTarget.style.borderColor = "var(--tb-border-strong)")}
                   >
                     <input
                       type="file"
@@ -514,10 +514,10 @@ export default function MyConcertsPage() {
                         }
                       }}
                     />
-                    <div style={{ fontSize: "13px", fontWeight: 600, color: "#1f2937" }}>
+                    <div style={{ fontSize: "13px", fontWeight: 600, color: 'var(--text-primary)' }}>
                       Click to upload official decree / cancellation notice
                     </div>
-                    <div style={{ fontSize: "12px", color: "#6b7280", marginTop: "2px" }}>
+                    <div style={{ fontSize: "12px", color: 'var(--text-muted)', marginTop: "2px" }}>
                       Government decree, venue contract termination notice, or force majeure certification
                     </div>
                   </label>
@@ -528,16 +528,16 @@ export default function MyConcertsPage() {
                       alignItems: "center",
                       justifyContent: "space-between",
                       padding: "10px 14px",
-                      background: "#eff6ff",
-                      border: "1px solid #bfdbfe",
+                      background: "var(--tb-info-soft)",
+                      border: "1px solid var(--tb-info)",
                       borderRadius: "10px",
                     }}
                   >
                     <div style={{ display: "flex", alignItems: "center", gap: "10px", overflow: "hidden" }}>
                       <span
                         style={{
-                          background: cancelEvidenceFile.name.toLowerCase().endsWith(".pdf") ? "#ef4444" : "#3b82f6",
-                          color: "#fff",
+                          background: cancelEvidenceFile.name.toLowerCase().endsWith(".pdf") ? "var(--tb-danger)" : "var(--tb-info)",
+                          color: "var(--text-on-dark)",
                           fontSize: "11px",
                           fontWeight: 700,
                           padding: "3px 7px",
@@ -552,7 +552,7 @@ export default function MyConcertsPage() {
                           style={{
                             fontSize: "13px",
                             fontWeight: 600,
-                            color: "#1e3a8a",
+                            color: "var(--tb-info)",
                             whiteSpace: "nowrap",
                             overflow: "hidden",
                             textOverflow: "ellipsis",
@@ -562,7 +562,7 @@ export default function MyConcertsPage() {
                         >
                           {cancelEvidenceFile.name}
                         </div>
-                        <div style={{ fontSize: "11px", color: "#2563eb" }}>
+                        <div style={{ fontSize: "11px", color: "var(--tb-info)" }}>
                           {(cancelEvidenceFile.size / (1024 * 1024)).toFixed(2)} MB • Ready for legal verification
                         </div>
                       </div>
@@ -572,7 +572,7 @@ export default function MyConcertsPage() {
                       style={{
                         background: "none",
                         border: "none",
-                        color: "#dc2626",
+                        color: "var(--tb-danger)",
                         fontSize: "12px",
                         fontWeight: 600,
                         cursor: "pointer",
@@ -585,7 +585,7 @@ export default function MyConcertsPage() {
                   </div>
                 )}
                 {!cancelEvidenceFile && (
-                  <div style={{ fontSize: "12px", color: "#ef4444", marginTop: "4px" }}>
+                  <div style={{ fontSize: "12px", color: "var(--tb-danger)", marginTop: "4px" }}>
                     * Official notarized/stamped legal document is required to proceed.
                   </div>
                 )}
@@ -603,10 +603,6 @@ export default function MyConcertsPage() {
                 <button
                   type="button"
                   className="tb-btn tb-btn-primary ow-btn-sm"
-                  style={{
-                    background: (!cancelEvidenceFile || cancelReason.trim().length < 10) ? "#9ca3af" : "#dc2626",
-                    borderColor: (!cancelEvidenceFile || cancelReason.trim().length < 10) ? "#9ca3af" : "#dc2626"
-                  }}
                   onClick={confirmCancelConcert}
                   disabled={
                     cancelSubmitting || cancelReason.trim().length < 10 || !cancelEvidenceFile

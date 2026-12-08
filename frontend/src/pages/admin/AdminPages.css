@@ -17,7 +17,7 @@
 }
 
 .queue-admin-details { display: grid; grid-template-columns: 180px 1fr; gap: 12px 20px; margin: 0 0 24px; }
-.queue-admin-details dt { color: var(--tb-muted, #aaa); }
+.queue-admin-details dt { color: var(--text-muted); }
 .queue-admin-details dd { margin: 0; color: inherit; word-break: break-word; }
 .queue-security-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
 .queue-security-header > div > span { display: block; max-width: 640px; margin-top: 10px; color: var(--admin-muted); font-size: 13px; }
@@ -100,14 +100,9 @@
   font: inherit;
   font-size: 12px;
 }
-.queue-management-page .queue-config-form input:focus,
-.queue-management-page .queue-config-form select:focus,
-.queue-management-page .queue-filter-control select:focus,
-.queue-management-page .queue-filter-control input:focus {
-  border-color: var(--admin-accent-dark);
-  outline: 0;
-  box-shadow: 0 0 0 3px var(--admin-accent-soft);
-}
+.queue-management-page .queue-config-form input:focus-visible,
+.queue-management-page .queue-config-form select:focus-visible,
+.queue-management-page .queue-filter-control select:focus-visible,
 .queue-management-page .queue-config-form button { white-space: nowrap; }
 .queue-management-toolbar {
   display: grid;
@@ -139,13 +134,13 @@
   color: var(--admin-accent);
   background: var(--admin-accent-soft);
 }
-.queue-management-page .danger-button:disabled { opacity: 0.5; cursor: not-allowed; }
+.queue-management-page .danger-button:disabled { opacity: var(--disabled-opacity); cursor: not-allowed; }
 .queue-config-panel { margin-bottom: 20px; }
-.queue-config-panel label { display: grid; gap: 5px; color: var(--tb-muted, #aaa); font-size: 12px; }
+.queue-config-panel label { display: grid; gap: 5px; color: var(--text-muted); font-size: 12px; }
 .queue-config-panel .queue-event-select { min-width: 260px; }
 .queue-session-actions { display: flex; align-items: center; gap: 10px; }
 .queue-session-actions select { min-width: 220px; }
-.queue-filter-caption { margin: 4px 0 0; color: var(--admin-muted, #7a7392); font-size: 12px; }
+.queue-filter-caption { margin: 4px 0 0; color: var(--text-secondary); font-size: 12px; }
 
 .admin-queue-thumb {
   width: 56px;
@@ -197,13 +192,13 @@
 
 .admin-status-draft {
   background: #f3f4f6;
-  color: #374151;
+  color: var(--text-secondary);
   border: 1px solid #d1d5db;
 }
 
 .admin-status-cancelled {
   background: rgba(148, 163, 184, 0.15);
-  color: #6e6788;
+  color: var(--text-muted);
 }
 
 .admin-filter-bar {
@@ -221,11 +216,9 @@
   border: 1px solid var(--tb-border);
   border-radius: 8px;
   padding: 7px 10px;
-  color: var(--admin-ink, #221d33);
+  color: var(--text-primary);
   font-size: 13px;
 }
-.admin-filter-bar select option,
-.queue-session-actions select option { background: var(--tb-surface-2, #f8f2fd); color: var(--admin-ink, #221d33); }
 @media (max-width: 760px) {
   .queue-management-page .queue-config-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .queue-management-page .queue-management-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -265,9 +258,10 @@
 }
 
 .admin-btn-danger:disabled {
-  color: #564d5b !important;
+  /* Nút danger: chữ trắng gốc giữ nguyên khi disabled (nền vẫn đỏ đậm) */
+  color: var(--text-on-dark) !important;
   background: #962020 !important;
-  opacity: 0.65;
+  opacity: var(--disabled-opacity);
 }
 
 .ow-actions .tb-btn-primary:not(.admin-btn-danger) {
@@ -294,7 +288,7 @@
   box-shadow: 0 1px 3px rgba(124, 58, 237, 0.08);
 }
 .admin-template-actions .tb-btn-outline:hover {
-  background: #7e22ce !important;
+  background: var(--tb-primary-dark, #7e22ce) !important;
   color: #ffffff !important;
   border-color: #7e22ce !important;
 }
@@ -323,7 +317,6 @@
   background: transparent;
 }
 
-
 /* Admin View Event Action Button */
 .admin-view-event-btn {
   display: inline-flex;
@@ -338,13 +331,13 @@
   font-weight: 700;
   text-decoration: none !important;
   white-space: nowrap;
-  transition: all 0.15s ease;
+  transition: all var(--state-transition);
   box-shadow: 0 1px 3px rgba(124, 58, 237, 0.08);
 }
 .admin-view-event-btn:hover {
-  background: #7e22ce;
+  background: var(--tb-primary-dark, #7e22ce);
   color: #ffffff !important;
-  border-color: #7e22ce;
+  border-color: var(--tb-primary-dark, #7e22ce);
   box-shadow: 0 4px 12px rgba(126, 34, 206, 0.25);
   text-decoration: none !important;
 }
@@ -433,11 +426,11 @@
   margin: 0;
   font-size: 17px;
   font-weight: 700;
-  color: #1e1b2e;
+  color: var(--text-primary);
 }
 .admin-confirm-modal-body {
   font-size: 13.5px;
-  color: #555169;
+  color: var(--text-secondary);
   line-height: 1.55;
   margin: 0;
 }

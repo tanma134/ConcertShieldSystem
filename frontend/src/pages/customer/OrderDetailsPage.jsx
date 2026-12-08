@@ -4,7 +4,7 @@ import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import ticketApi from "../../api/ticketApi";
 import supportCaseApi from "../../api/supportCaseApi";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/authContextValue";
 import { useToast } from "../../components/ToastProvider";
 import "../../styles/supportCaseManagement.css";
 import "./OrderDetailsPage.css";
@@ -243,8 +243,8 @@ export default function OrderDetailsPage() {
           {isStaffOrAdmin && order && (
             <div
               style={{
-                background: "#eff6ff",
-                border: "1px solid #bfdbfe",
+                background: "var(--tb-info-soft)",
+                border: "1px solid var(--tb-info)",
                 borderRadius: "10px",
                 padding: "14px 18px",
                 marginBottom: "20px",
@@ -263,8 +263,8 @@ export default function OrderDetailsPage() {
                       fontSize: "11px",
                       fontWeight: 700,
                       textTransform: "uppercase",
-                      color: "#1d4ed8",
-                      background: "#dbeafe",
+                      color: "var(--tb-info)",
+                      background: "var(--tb-info-soft)",
                       padding: "2px 8px",
                       borderRadius: "4px",
                       letterSpacing: "0.5px",
@@ -272,11 +272,11 @@ export default function OrderDetailsPage() {
                   >
                     Admin & Staff Inspection Mode
                   </span>
-                  <span style={{ fontSize: "14px", fontWeight: 700, color: "#1e3a8a" }}>
+                  <span style={{ fontSize: "14px", fontWeight: 700, color: "var(--tb-info)" }}>
                     Customer Order #{order.orderId} (User ID: {order.customerId || "N/A"})
                   </span>
                 </div>
-                <div style={{ fontSize: "13px", color: "#2563eb", marginTop: "4px" }}>
+                <div style={{ fontSize: "13px", color: "var(--tb-info)", marginTop: "4px" }}>
                   Customer: <strong>{order.fullName || "Customer"}</strong> • Email:{" "}
                   <strong>{order.email || "N/A"}</strong>
                   {order.phone ? ` • Phone: ${order.phone}` : ""}
@@ -291,9 +291,9 @@ export default function OrderDetailsPage() {
                 style={{
                   padding: "8px 14px",
                   borderRadius: "6px",
-                  border: "1px solid #93c5fd",
-                  background: "#ffffff",
-                  color: "#1d4ed8",
+                  border: "1px solid var(--tb-primary-2)",
+                  background: "var(--tb-surface)",
+                  color: "var(--tb-info)",
                   fontSize: "13px",
                   fontWeight: 600,
                   cursor: "pointer",
@@ -534,13 +534,13 @@ export default function OrderDetailsPage() {
                     alignItems: "center",
                     flexWrap: "wrap",
                     gap: "12px",
-                    background: "#f8fafc",
-                    border: "1px solid #e2e8f0",
+                    background: "var(--tb-surface-2)",
+                    border: "1px solid var(--tb-border)",
                     borderRadius: "8px",
                     padding: "14px 20px",
                   }}
                 >
-                  <div style={{ fontSize: "13px", color: "#475569" }}>
+                  <div style={{ fontSize: "13px", color: 'var(--text-secondary)' }}>
                     <strong>Staff / Admin Inspection View:</strong> Customer Order <strong>#{order.orderId}</strong>.
                   </div>
                   <button
@@ -550,7 +550,7 @@ export default function OrderDetailsPage() {
                       if (window.history.length > 1) window.history.back();
                       else window.close();
                     }}
-                    style={{ background: "#334155", borderColor: "#1e293b", color: "#ffffff" }}
+                    style={{ background: "var(--tb-surface)", borderColor: "var(--tb-border-strong)", color: "var(--text-primary)" }}
                   >
                     ← Return to Dashboard
                   </button>
@@ -563,9 +563,9 @@ export default function OrderDetailsPage() {
                       className="order-details-support-btn"
                       onClick={() => setShowSupportModal(true)}
                       style={{
-                        background: supportCase.status === "Resolved" || supportCase.status === "Closed" ? "#15803d" : "#1d4ed8",
-                        borderColor: supportCase.status === "Resolved" || supportCase.status === "Closed" ? "#166534" : "#1e40af",
-                        color: "#ffffff",
+                        background: supportCase.status === "Resolved" || supportCase.status === "Closed" ? "var(--tb-success)" : "var(--tb-info)",
+                        borderColor: supportCase.status === "Resolved" || supportCase.status === "Closed" ? "var(--tb-success)" : "var(--tb-info)",
+                        color: "var(--text-on-dark)",
                       }}
                     >
                       {supportCase.status === "Resolved" || supportCase.status === "Closed"
@@ -600,7 +600,7 @@ export default function OrderDetailsPage() {
                   <button
                     type="button"
                     onClick={() => setShowSupportModal(false)}
-                    style={{ background: "none", border: "none", color: "#7e7694", cursor: "pointer", fontSize: "18px" }}
+                    style={{ background: "none", border: "none", color: 'var(--text-muted)', cursor: "pointer", fontSize: "18px" }}
                   >
                     Close
                   </button>
@@ -613,13 +613,13 @@ export default function OrderDetailsPage() {
                         style={{
                           padding: "16px",
                           borderRadius: "8px",
-                          background: supportCase.status === "Resolved" || supportCase.status === "Closed" ? "#f0fdf4" : "#eff6ff",
-                          border: `1px solid ${supportCase.status === "Resolved" || supportCase.status === "Closed" ? "#bbf7d0" : "#bfdbfe"}`,
+                          background: supportCase.status === "Resolved" || supportCase.status === "Closed" ? "var(--tb-success-soft)" : "var(--tb-info-soft)",
+                          border: `1px solid ${supportCase.status === "Resolved" || supportCase.status === "Closed" ? "var(--tb-success)" : "var(--tb-info)"}`,
                           marginBottom: "16px",
                         }}
                       >
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
-                          <span style={{ fontSize: "14px", fontWeight: 700, color: supportCase.status === "Resolved" || supportCase.status === "Closed" ? "#166534" : "#1e40af" }}>
+                          <span style={{ fontSize: "14px", fontWeight: 700, color: supportCase.status === "Resolved" || supportCase.status === "Closed" ? "var(--tb-success)" : "var(--tb-info)" }}>
                             Case #{supportCase.caseNumber}
                           </span>
                           <span
@@ -628,39 +628,39 @@ export default function OrderDetailsPage() {
                               borderRadius: "12px",
                               fontSize: "12px",
                               fontWeight: 700,
-                              background: supportCase.status === "Resolved" || supportCase.status === "Closed" ? "#22c55e" : "#3b82f6",
-                              color: "#ffffff",
+                              background: supportCase.status === "Resolved" || supportCase.status === "Closed" ? "var(--tb-success)" : "var(--tb-info)",
+                              color: "var(--text-on-dark)",
                             }}
                           >
                             {supportCase.status}
                           </span>
                         </div>
-                        <div style={{ fontSize: "13px", color: "#334155", marginBottom: "4px" }}>
+                        <div style={{ fontSize: "13px", color: 'var(--text-secondary)', marginBottom: "4px" }}>
                           <strong>Subject:</strong> {supportCase.title}
                         </div>
-                        <div style={{ fontSize: "13px", color: "#334155" }}>
+                        <div style={{ fontSize: "13px", color: 'var(--text-secondary)' }}>
                           <strong>Category:</strong> {supportCase.category}
                         </div>
                         {supportCase.assignedStaffName && (
-                          <div style={{ fontSize: "12px", color: "#64748b", marginTop: "6px" }}>
+                          <div style={{ fontSize: "12px", color: 'var(--text-muted)', marginTop: "6px" }}>
                             Assigned Staff: <strong>{supportCase.assignedStaffName}</strong>
                           </div>
                         )}
                       </div>
 
                       <div style={{ marginBottom: "16px" }}>
-                        <label style={{ fontSize: "12px", fontWeight: 700, color: "#64748b", textTransform: "uppercase" }}>
+                        <label style={{ fontSize: "12px", fontWeight: 700, color: 'var(--text-muted)', textTransform: "uppercase" }}>
                           Your Submitted Inquiry
                         </label>
                         <div
                           style={{
-                            background: "#f8fafc",
+                            background: "var(--tb-surface-2)",
                             padding: "12px 14px",
                             borderRadius: "6px",
                             fontSize: "13px",
                             lineHeight: 1.6,
                             marginTop: "4px",
-                            border: "1px solid #e2e8f0",
+                            border: "1px solid var(--tb-border)",
                             whiteSpace: "pre-wrap",
                           }}
                         >
@@ -669,14 +669,14 @@ export default function OrderDetailsPage() {
                       </div>
 
                       {supportCase.resolution && (
-                        <div style={{ marginBottom: "16px", background: "#f0fdf4", border: "1px solid #86efac", borderRadius: "8px", padding: "14px 16px" }}>
-                          <div style={{ fontSize: "13px", fontWeight: 700, color: "#166534" }}>
+                        <div style={{ marginBottom: "16px", background: "var(--tb-success-soft)", border: "1px solid var(--tb-success)", borderRadius: "8px", padding: "14px 16px" }}>
+                          <div style={{ fontSize: "13px", fontWeight: 700, color: "var(--tb-success)" }}>
                             Official Resolution Outcome:
                           </div>
-                          <div style={{ marginTop: "6px", fontSize: "13px", color: "#15803d", whiteSpace: "pre-wrap", lineHeight: 1.6 }}>
+                          <div style={{ marginTop: "6px", fontSize: "13px", color: "var(--tb-success)", whiteSpace: "pre-wrap", lineHeight: 1.6 }}>
                             {supportCase.resolution}
                           </div>
-                          <div style={{ marginTop: "8px", fontSize: "11px", color: "#166534" }}>
+                          <div style={{ marginTop: "8px", fontSize: "11px", color: "var(--tb-success)" }}>
                             Resolved by <strong>{supportCase.resolvedByName || "Support Desk"}</strong> on {formatDate(supportCase.resolvedAt)}
                           </div>
                         </div>
@@ -762,12 +762,12 @@ export default function OrderDetailsPage() {
                               alignItems: "center",
                               gap: "6px",
                               padding: "8px 14px",
-                              background: "#f1f5f9",
-                              border: "1px solid #cbd5e1",
+                              background: "var(--tb-surface-2)",
+                              border: "1px solid var(--tb-border-strong)",
                               borderRadius: "6px",
                               fontSize: "13px",
                               fontWeight: 600,
-                              color: "#334155",
+                              color: 'var(--text-secondary)',
                               cursor: "pointer",
                             }}
                           >
@@ -779,7 +779,7 @@ export default function OrderDetailsPage() {
                               onChange={handleFileChange}
                             />
                           </label>
-                          <span style={{ fontSize: "13px", color: evidenceFileName ? "#16a34a" : "#64748b", fontWeight: evidenceFileName ? 600 : 400 }}>
+                          <span style={{ fontSize: "13px", color: evidenceFileName ? "var(--tb-success)" : "var(--text-secondary)", fontWeight: evidenceFileName ? 600 : 400 }}>
                             {evidenceFileName ? evidenceFileName : "No file chosen (PNG, JPG, PDF up to 10MB)"}
                           </span>
                           {evidenceFileName && (
@@ -792,7 +792,7 @@ export default function OrderDetailsPage() {
                               style={{
                                 background: "none",
                                 border: "none",
-                                color: "#ef4444",
+                                color: "var(--tb-danger)",
                                 fontSize: "12px",
                                 fontWeight: 600,
                                 cursor: "pointer",

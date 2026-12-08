@@ -1,11 +1,13 @@
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import authApi from "../api/authApi";
+import { AuthContext } from "./authContextValue";
 
-const AuthContext = createContext(null);
-
+// The context object and the useAuth hook live in ./authContextValue so this
+// module only exports the component (required by React Fast Refresh).
 export function AuthProvider({ children }) {
   const initialRoleRefreshStarted = useRef(false);
   const accountStatusCheckInProgress = useRef(false);
+  const profileSynced = useRef(false);
   // =========================
   // USER
   // =========================
@@ -55,6 +57,7 @@ export function AuthProvider({ children }) {
   // =========================
   const login = (loginData) => {
     if (!loginData) return;
+    profileSynced.current = false; // a new session must re-read the profile
     const accessToken = loginData.accessToken || loginData.AccessToken;
     const refreshToken = loginData.refreshToken || loginData.RefreshToken;
     const user = loginData.user || loginData.User;
@@ -98,12 +101,23 @@ export function AuthProvider({ children }) {
     setRoles([]);
     setIsAuthenticated(false);
     setAuthReady(true);
+    profileSynced.current = false; // the next login starts from a clean slate
   };
 
   const updateUser = (nextUser) => {
     if (!nextUser) return;
     localStorage.setItem("user", JSON.stringify(nextUser));
     setUser(nextUser);
+  };
+
+  // Pull the latest profile (e.g. after an eKYC submission) so the header badge
+  // and other `user` consumers see the new EkycStatus without a full page reload.
+  const refreshUser = async () => {
+    const profileResponse = await authApi.getMe();
+    const nextUser = { ...(user || {}), ...profileResponse.data };
+    localStorage.setItem("user", JSON.stringify(nextUser));
+    setUser(nextUser);
+    return nextUser;
   };
 
   // Rotate the refresh token and receive a new JWT whose role claims are read
@@ -138,15 +152,35 @@ export function AuthProvider({ children }) {
     if (initialRoleRefreshStarted.current) return;
     if (!localStorage.getItem("refreshToken")) return;
     initialRoleRefreshStarted.current = true;
+    // refreshRoles() below already re-reads the profile, so mark the one-off
+    // profile sync done to avoid a duplicate GET /auth/me on startup.
+    profileSynced.current = true;
     // This startup refresh synchronizes persisted credentials with React state.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     refreshRoles().catch(() => {
       // Keep the current session state. The normal 401 interceptor will handle
       // an actually expired/revoked session on the next protected request.
+      profileSynced.current = false;
     }).finally(() => setAuthReady(true));
     // Run once on application startup; the ref also protects React StrictMode.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Pull the current profile once per session after the credentials are ready.
+  // The login payload does not carry every profile field (e.g. EkycStatus), so
+  // `user` is rehydrated from localStorage and could stay stale otherwise.
+  // Doing it here (not in Header) keeps it to one request per session instead
+  // of one per page that renders the header.
+  useEffect(() => {
+    if (!authReady || !isAuthenticated) return;
+    if (profileSynced.current) return;
+    profileSynced.current = true;
+    refreshUser().catch(() => {
+      // 401/network: keep the persisted user; the interceptor handles auth.
+      profileSynced.current = false; // allow a retry on the next auth transition
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authReady, isAuthenticated]);
 
   useEffect(() => {
     if (!isAuthenticated) return undefined;
@@ -201,6 +235,7 @@ export function AuthProvider({ children }) {
         login,
         logout,
         updateUser,
+        refreshUser,
         refreshRoles,
 
         isAuthenticated,
@@ -213,19 +248,4 @@ export function AuthProvider({ children }) {
       {children}
     </AuthContext.Provider>
   );
-}
-
-// =========================
-// useAuth HOOK
-// =========================
-export function useAuth() {
-  const context = useContext(AuthContext);
-
-  if (!context) {
-    throw new Error(
-      "useAuth must be used within AuthProvider"
-    );
-  }
-
-  return context;
 }

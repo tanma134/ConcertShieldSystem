@@ -90,8 +90,8 @@ export default function PlatformPolicyModal({ isOpen, onClose, onAgree, onDeclin
         <div className="policy-modal-body">
           {requireConsent && (
             <div style={{
-              background: "#fff1f2",
-              border: "1.5px solid #fecdd3",
+              background: "var(--tb-danger-soft)",
+              border: "1.5px solid var(--tb-danger)",
               borderRadius: "10px",
               padding: "14px 18px",
               marginBottom: "16px",
@@ -102,66 +102,66 @@ export default function PlatformPolicyModal({ isOpen, onClose, onAgree, onDeclin
             }}>
               <span style={{ fontSize: "1.35rem", lineHeight: 1 }}>⚠️</span>
               <div>
-                <strong style={{ color: "#9f1239", fontSize: "0.95rem", display: "block", marginBottom: "3px" }}>
+                <strong style={{ color: "var(--tb-danger)", fontSize: "0.95rem", display: "block", marginBottom: "3px" }}>
                   Updated Terms of Service & Platform Policies
                 </strong>
-                <p style={{ margin: 0, color: "#881337", fontSize: "0.85rem", lineHeight: 1.45 }}>
+                <p style={{ margin: 0, color: "var(--tb-danger)", fontSize: "0.85rem", lineHeight: 1.45 }}>
                   Platform policies have been updated to <strong>{activePolicy.version}</strong>. Please review and accept the latest terms and conditions before continuing to log in.
                 </p>
               </div>
             </div>
           )}
 
-          <p style={{ margin: "0 0 16px 0", color: "#111827", fontSize: "0.88rem", lineHeight: 1.5 }}>
+          <p style={{ margin: "0 0 16px 0", color: 'var(--text-primary)', fontSize: "0.88rem", lineHeight: 1.5 }}>
             Please review the active platform governance policies, financial settlement rules, and terms of service governing ConcertShield.
           </p>
 
           {loading ? (
-            <div style={{ textAlign: "center", padding: "24px", color: "#111827" }}>
+            <div style={{ textAlign: "center", padding: "24px", color: 'var(--text-primary)' }}>
               <span className="app-loading-spinner" role="status" aria-label="Loading" />
             </div>
           ) : (
-            <div className="policy-category-block" style={{ padding: "18px", borderRadius: "10px", background: "#faf5ff", border: "1px solid #e9d5ff" }}>
+            <div className="policy-category-block" style={{ padding: "18px", borderRadius: "10px", background: "var(--tb-bg)", border: "1px solid var(--tb-primary-2)" }}>
               {/* Header Row */}
               <div className="policy-category-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "10px", marginBottom: "12px" }}>
                 <div>
-                  <span className="policy-cat-name" style={{ fontSize: "1.15rem", fontWeight: 700, color: "#111827", display: "block" }}>
+                  <span className="policy-cat-name" style={{ fontSize: "1.15rem", fontWeight: 700, color: 'var(--text-primary)', display: "block" }}>
                     {activePolicy.title}
                   </span>
-                  <span style={{ fontSize: "0.82rem", color: "#111827", marginTop: "2px", display: "block" }}>
-                    Applicable Scope: <strong style={{ color: "#111827" }}>{activePolicy.scope}</strong>
+                  <span style={{ fontSize: "0.82rem", color: 'var(--text-primary)', marginTop: "2px", display: "block" }}>
+                    Applicable Scope: <strong style={{ color: 'var(--text-primary)' }}>{activePolicy.scope}</strong>
                   </span>
                 </div>
-                <span className="policy-version-badge" style={{ background: "#ec4899", color: "#fff", padding: "3px 12px", borderRadius: "999px", fontSize: "0.78rem", fontWeight: 700, whiteSpace: "nowrap" }}>
+                <span className="policy-version-badge" style={{ background: "var(--tb-pink)", color: "var(--text-on-dark)", padding: "3px 12px", borderRadius: "999px", fontSize: "0.78rem", fontWeight: 700, whiteSpace: "nowrap" }}>
                   {activePolicy.version} · Active In-Force
                 </span>
               </div>
 
               {/* Key Metrics Row */}
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "10px", marginBottom: "14px" }}>
-                <div style={{ background: "#eff6ff", border: "1px solid #bfdbfe", padding: "8px 12px", borderRadius: "8px" }}>
-                  <span style={{ fontSize: "0.75rem", color: "#111827", textTransform: "uppercase", fontWeight: 700, display: "block" }}>Effective Start Date</span>
-                  <strong style={{ color: "#111827", fontSize: "0.9rem" }}>{formatEffectiveDate(activePolicy.effectiveDate)}</strong>
+                <div style={{ background: "var(--tb-info-soft)", border: "1px solid var(--tb-info)", padding: "8px 12px", borderRadius: "8px" }}>
+                  <span style={{ fontSize: "0.75rem", color: 'var(--text-primary)', textTransform: "uppercase", fontWeight: 700, display: "block" }}>Effective Start Date</span>
+                  <strong style={{ color: 'var(--text-primary)', fontSize: "0.9rem" }}>{formatEffectiveDate(activePolicy.effectiveDate)}</strong>
                 </div>
 
-                <div style={{ background: "#fdf2f8", border: "1px solid #fbcfe8", padding: "8px 12px", borderRadius: "8px" }}>
-                  <span style={{ fontSize: "0.75rem", color: "#111827", textTransform: "uppercase", fontWeight: 700, display: "block" }}>Platform Service Fee</span>
-                  <strong style={{ color: "#111827", fontSize: "0.9rem" }}>{activePolicy.platformFeePercent}%</strong>
+                <div style={{ background: "var(--tb-pink-light)", border: "1px solid var(--tb-pink-soft)", padding: "8px 12px", borderRadius: "8px" }}>
+                  <span style={{ fontSize: "0.75rem", color: 'var(--text-primary)', textTransform: "uppercase", fontWeight: 700, display: "block" }}>Platform Service Fee</span>
+                  <strong style={{ color: 'var(--text-primary)', fontSize: "0.9rem" }}>{activePolicy.platformFeePercent}%</strong>
                 </div>
 
-                <div style={{ background: "#f5f3ff", border: "1px solid #ddd6fe", padding: "8px 12px", borderRadius: "8px" }}>
-                  <span style={{ fontSize: "0.75rem", color: "#111827", textTransform: "uppercase", fontWeight: 700, display: "block" }}>Payout Settlement</span>
-                  <strong style={{ color: "#111827", fontSize: "0.9rem" }}>{activePolicy.payoutDays} Business Days</strong>
+                <div style={{ background: "var(--tb-surface-3)", border: "1px solid var(--tb-primary-2)", padding: "8px 12px", borderRadius: "8px" }}>
+                  <span style={{ fontSize: "0.75rem", color: 'var(--text-primary)', textTransform: "uppercase", fontWeight: 700, display: "block" }}>Payout Settlement</span>
+                  <strong style={{ color: 'var(--text-primary)', fontSize: "0.9rem" }}>{activePolicy.payoutDays} Business Days</strong>
                 </div>
               </div>
 
               {/* Enactment Reason / Change Summary */}
               {activePolicy.summary && (
-                <div style={{ background: "#ffffff", border: "1px solid #e9d5ff", borderRadius: "8px", padding: "12px 14px", marginBottom: "14px" }}>
-                  <strong style={{ color: "#111827", fontSize: "0.85rem", display: "block", marginBottom: "4px" }}>
+                <div style={{ background: "var(--tb-surface)", border: "1px solid var(--tb-primary-2)", borderRadius: "8px", padding: "12px 14px", marginBottom: "14px" }}>
+                  <strong style={{ color: 'var(--text-primary)', fontSize: "0.85rem", display: "block", marginBottom: "4px" }}>
                     Enactment Reason & Summary of Changes:
                   </strong>
-                  <p style={{ margin: 0, color: "#111827", fontSize: "0.88rem", lineHeight: 1.5 }}>
+                  <p style={{ margin: 0, color: 'var(--text-primary)', fontSize: "0.88rem", lineHeight: 1.5 }}>
                     {activePolicy.summary}
                   </p>
                 </div>
@@ -169,19 +169,19 @@ export default function PlatformPolicyModal({ isOpen, onClose, onAgree, onDeclin
 
               {/* Full Articles & Provisions */}
               {activePolicy.content && (
-                <div style={{ marginTop: "14px", borderTop: "1px solid #e9d5ff", paddingTop: "14px" }}>
-                  <strong style={{ color: "#111827", fontSize: "0.92rem", display: "block", marginBottom: "8px" }}>
+                <div style={{ marginTop: "14px", borderTop: "1px solid var(--tb-primary-2)", paddingTop: "14px" }}>
+                  <strong style={{ color: 'var(--text-primary)', fontSize: "0.92rem", display: "block", marginBottom: "8px" }}>
                     Full Policy Provisions & Articles:
                   </strong>
                   <div style={{
                     maxHeight: "260px",
                     overflowY: "auto",
-                    background: "#ffffff",
+                    background: "var(--tb-surface)",
                     padding: "14px",
                     borderRadius: "8px",
-                    border: "1px solid #d8b4fe",
+                    border: "1px solid var(--tb-primary-2)",
                     fontSize: "0.86rem",
-                    color: "#111827",
+                    color: 'var(--text-primary)',
                     lineHeight: 1.7,
                     whiteSpace: "pre-wrap",
                     fontFamily: "inherit"
@@ -192,8 +192,8 @@ export default function PlatformPolicyModal({ isOpen, onClose, onAgree, onDeclin
               )}
 
               {/* Platform Commitments */}
-              <div style={{ borderTop: "1px solid #e9d5ff", paddingTop: "12px", marginTop: "14px", fontSize: "0.82rem", color: "#111827" }}>
-                <strong style={{ color: "#111827", display: "block", marginBottom: "6px" }}>Platform Commitments:</strong>
+              <div style={{ borderTop: "1px solid var(--tb-primary-2)", paddingTop: "12px", marginTop: "14px", fontSize: "0.82rem", color: 'var(--text-primary)' }}>
+                <strong style={{ color: 'var(--text-primary)', display: "block", marginBottom: "6px" }}>Platform Commitments:</strong>
                 <ul style={{ margin: 0, paddingLeft: "18px", lineHeight: 1.5 }}>
                   <li>Guaranteed 100% attendee refunds if an event is officially cancelled or rescheduled.</li>
                   <li>Real-time dynamic rotating QR codes to eliminate secondary ticket scalping.</li>
@@ -206,12 +206,12 @@ export default function PlatformPolicyModal({ isOpen, onClose, onAgree, onDeclin
 
         <div className="policy-modal-footer" style={{ display: "flex", flexDirection: requireConsent ? "column" : "row", gap: "12px", alignItems: requireConsent ? "stretch" : "center", justifyContent: "space-between" }}>
           {requireConsent && (
-            <label style={{ display: "flex", alignItems: "center", gap: "10px", cursor: "pointer", fontSize: "0.88rem", color: "#111827", fontWeight: 600, background: "#f8fafc", padding: "10px 14px", borderRadius: "8px", border: "1px solid #e2e8f0" }}>
+            <label style={{ display: "flex", alignItems: "center", gap: "10px", cursor: "pointer", fontSize: "0.88rem", color: 'var(--text-primary)', fontWeight: 600, background: "var(--tb-surface-2)", padding: "10px 14px", borderRadius: "8px", border: "1px solid var(--tb-border)" }}>
               <input
                 type="checkbox"
                 checked={agreedCheckbox}
                 onChange={(e) => setAgreedCheckbox(e.target.checked)}
-                style={{ width: "16px", height: "16px", accentColor: "#6366f1", cursor: "pointer" }}
+                style={{ width: "16px", height: "16px", accentColor: "var(--tb-primary)", cursor: "pointer" }}
               />
               <span>I have read, understood, and agree to the updated Platform Policies & Terms of Service ({activePolicy.version}).</span>
             </label>
@@ -228,7 +228,7 @@ export default function PlatformPolicyModal({ isOpen, onClose, onAgree, onDeclin
                   onClose();
                 }
               }}
-              style={{ padding: "8px 18px", fontSize: "0.85rem", color: "#111827", borderColor: "#9ca3af", background: "#fff" }}
+              style={{ padding: "8px 18px", fontSize: "0.85rem", color: 'var(--text-primary)', borderColor: "var(--tb-border-strong)", background: "var(--tb-surface)" }}
             >
               {requireConsent ? "Decline & Cancel" : "Close"}
             </button>

@@ -3,7 +3,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import incidentApi from "../../api/incidentApi";
 import eventApi from "../../api/eventApi";
 import staffApi from "../../api/staffApi";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/authContextValue";
 import { useToast } from "../../components/ToastProvider";
 import StaffShell from "./StaffShell";
 import AdminShell from "../admin/AdminShell";
@@ -271,7 +271,7 @@ export default function IncidentReportPage() {
                 <span>Incident Particulars</span>
               </div>
               <span style={{ fontSize: "12px", color: "var(--inc-text-muted)" }}>
-                Reporting Officer: <strong style={{ color: "#1d1730" }}>{user?.fullName || user?.email || "On-site Staff"}</strong>
+                Reporting Officer: <strong style={{ color: 'var(--text-primary)' }}>{user?.fullName || user?.email || "On-site Staff"}</strong>
               </span>
             </div>
 
@@ -317,7 +317,7 @@ export default function IncidentReportPage() {
 
               {/* Assignment or Selection Details Info Bar */}
               {!isAdmin && assignments.length === 0 && (
-                <div style={{ marginTop: "6px", fontSize: "12px", color: "#d64545" }}>
+                <div style={{ marginTop: "6px", fontSize: "12px", color: "var(--tb-danger)" }}>
                   Note: You currently have no active concert assignments. An organizer must assign you to an event gate before you can report incidents.
                 </div>
               )}
@@ -333,7 +333,7 @@ export default function IncidentReportPage() {
                         Assigned Duty
                       </span>
                       <span>
-                        Assigned Post: <strong style={{ color: "#2fa4e0" }}>{matched.gateName}</strong> • Venue: {matched.city || matched.locationName || "On-site Venue"}
+                        Assigned Post: <strong style={{ color: "var(--tb-info)" }}>{matched.gateName}</strong> • Venue: {matched.city || matched.locationName || "On-site Venue"}
                       </span>
                     </div>
                   );
@@ -402,17 +402,17 @@ export default function IncidentReportPage() {
             {severity === "Critical" && (
               <div
                 style={{
-                  background: "#fef2f2",
-                  border: "1px solid #fecaca",
+                  background: "var(--tb-danger-soft)",
+                  border: "1px solid var(--tb-danger-soft)",
                   borderRadius: "8px",
                   padding: "12px 16px",
                   marginBottom: "18px",
-                  color: "#991b1b",
+                  color: "var(--tb-danger)",
                   fontSize: "13px",
                   fontWeight: 500,
                 }}
               >
-                <strong style={{ color: "#7f1d1d" }}>Critical Severity:</strong> Immediate escalation to executive administration is recommended.
+                <strong style={{ color: "var(--tb-danger)" }}>Critical Severity:</strong> Immediate escalation to executive administration is recommended.
               </div>
             )}
 
@@ -451,7 +451,7 @@ export default function IncidentReportPage() {
               <div className="inc-card-title-left">
                 <span>Evidence Vault Attachments</span>
               </div>
-              <span style={{ fontSize: "11px", background: "#d8d0e6", color: "#4a4458", padding: "2px 8px", borderRadius: "4px", fontWeight: 600 }}>
+              <span style={{ fontSize: "11px", background: "var(--tb-surface-3)", color: 'var(--text-secondary)', padding: "2px 8px", borderRadius: "4px", fontWeight: 600 }}>
                 Cloudinary Storage
               </span>
             </div>
@@ -477,7 +477,7 @@ export default function IncidentReportPage() {
 
             {selectedFiles.length > 0 && (
               <div style={{ marginTop: "20px" }}>
-                <h4 style={{ fontSize: "13px", color: "#1d1730", marginBottom: "12px", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700 }}>
+                <h4 style={{ fontSize: "13px", color: 'var(--text-primary)', marginBottom: "12px", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 700 }}>
                   Selected Files ({selectedFiles.length}):
                 </h4>
                 <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
@@ -485,8 +485,8 @@ export default function IncidentReportPage() {
                     <div
                       key={idx}
                       style={{
-                        background: "#f8f1fe",
-                        border: "1px solid #ece0f8",
+                        background: "var(--tb-surface-2)",
+                        border: "1px solid var(--tb-border)",
                         borderRadius: "10px",
                         padding: "12px",
                         display: "flex",
@@ -510,7 +510,7 @@ export default function IncidentReportPage() {
                           style={{
                             width: "56px",
                             height: "56px",
-                            background: "#06090e",
+                            background: "var(--surface-letterbox)",
                             borderRadius: "8px",
                             display: "flex",
                             alignItems: "center",
@@ -523,7 +523,7 @@ export default function IncidentReportPage() {
                       )}
 
                       <div style={{ flex: 1 }}>
-                        <div style={{ fontSize: "13px", fontWeight: 700, color: "#1d1730" }}>
+                        <div style={{ fontSize: "13px", fontWeight: 700, color: 'var(--text-primary)' }}>
                           {item.file.name}
                         </div>
                         <div style={{ fontSize: "11px", color: "var(--inc-text-muted)", marginBottom: "6px" }}>
